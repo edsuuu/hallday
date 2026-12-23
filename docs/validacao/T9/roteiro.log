@@ -1,6 +1,6 @@
 
 ## login e rotas que não existem
-ok   [19] tela de login sem link de senha esquecida nem de cadastro -> Pular para o conteúdo, Festa
+ok   [19] tela de login sem link de senha esquecida nem de cadastro -> Pular para o conteúdo, hallday
 ok   [19] /register não existe -> HTTP 404
 ok   [19] /forgot-password não existe -> HTTP 404
 ok   [1] login cai no painel -> /hoje
@@ -28,7 +28,7 @@ ok   [2] recusa não grava nada
 ## orçamento: total, preço congelado e impressão
 ok   [9] 120 convidados: R$ 13.237,99 -> Orçamento salvo.
 ok   [9] 121 convidados: R$ 13.327,89
-ok   [9] desconto maior que os itens é recusado ao editar -> O desconto não pode passar da soma dos itens
+ok   [9] desconto maior que os itens é recusado ao editar -> O desconto não pode passar da soma dos itens 
 ok   [9] desconto maior que os itens é recusado ao criar -> Desconto (R$) O desconto não pode passar da soma dos itens (R$ 2.
 ok   [10] mudar o preço do pacote não altera o orçamento
 ok   [10] mudar o preço do espaço não altera o orçamento
@@ -51,8 +51,8 @@ ok   [16] festa confirmada recebe as tarefas do modelo -> 4 tarefas
 ok   [16] concluir tarefa
 ok   [16] adicionar e atribuir tarefa
 ok   [17] passo 4: festa realizada -> Festa marcada como realizada.
-ok   [17] histórico mostra quem fez cada passo e quando -> Histórico Marcou como realizada, Gerente de demonstração 23/12/2026 03:38 Registrou a assinatura e confirmou, Gerente de demonstração 23/12/2026 03:38 Assinado em 23/12/2026 Gerou o contrato, Gerente de demonstração 23/12/2026 03:38 Registrou um pagamento, Gerente de demonstração 23/12/2026 03:38 Parcela 1, R$ 500,00 Gerou o plano de parcelas, Gerente de demonstração 23/12/2026 03:38 Reservou a da
-vídeo: 301 quadros
+ok   [17] histórico mostra quem fez cada passo e quando -> Histórico Marcou como realizada, Gerente de demonstração 23/12/2026 16:41 Registrou a assinatura e confirmou, Gerente de demonstração 23/12/2026 16:41 Assinado em 23/12/2026 Gerou o contrato, Gerente de demonstração 23/12/2026 16:41 Registrou um pagamento, Gerente de demonstração 23/12/2026 16:41 Parcela 1, R$ 500,00 Gerou o plano de parcelas, Gerente de demonstração 23/12/2026 16:41 Reservou a da
+vídeo: 318 quadros
 ok   [20] ciclo inteiro pelo teclado com foco sempre visível -> 223 paradas de foco, todas com contorno
 obs: o foco voltou para o começo da página depois de: Novo orçamento, Criar orçamento
 ok   [15] contrato tem página de impressão sem menus
@@ -102,12 +102,16 @@ ok   [3] em 10 datas, exatamente um dos dois usuários vence
 ok   [19] usuário novo entra
 ok   [19] desativado vai para o login no clique seguinte -> /login?desativado=1
 ok   [19] chamada do Livewire do desativado também cai no login -> /login?desativado=1
-ok   [19] desativado não entra de novo -> Festa Entrar E-mail Essas credenciais não foram encontradas em nossos registros.
+ok   [19] desativado não entra de novo -> hallday Entrar E-mail Essas credenciais não foram encontradas em nossos registros.
 
 ## 375 px, tema escuro e movimento reduzido
 ok   [20] 375 px sem rolagem horizontal -> 15 telas
+ok   [20] nenhum texto cortado, com o menu e a conta abertos
 ok   [20] tema escuro segue o sistema -> luminosidade do fundo 21 de 255
-ok   [20] movimento reduzido: nenhuma animação (controle: com movimento há) -> quadros com animação: normal 24, reduzido 0
+ok   [20] movimento reduzido: nenhuma animação (controle: com movimento há) -> quadros com animação: normal 25, reduzido 0
+
+## todas as telas em três larguras e dois temas (evidências)
+ok   [20] nenhuma tela com rolagem lateral em 375, 768 e 1440, claro e escuro -> 126 prints
 
 ## banco sozinho e integridade
 ok   [4] INSERT direto repetido falha pelo índice único -> Error in 2nd command line argument: UNIQUE constraint failed: occupancies.space_id, occupancies.slot
@@ -121,8 +125,8 @@ ok   [1] restauração: calendário abre
 ok   [1] restauração: app:check-integrity sai com 0 -> Tudo certo em 44 festa(s).
 
 ## página do projeto aberta do disco
-7 imagens, vídeo de 24.3 s
+9 imagens, vídeo de 24.0 s
 ok   [22] site/ abre do disco com as imagens e o vídeo, sem rolagem lateral, em 375, 768 e 1440, claro e escuro
 ok   [20] nenhum erro no console do navegador
 
-85 de 85 conferências passaram.
+87 de 87 conferências passaram.

@@ -201,3 +201,14 @@ Onde a correção ficou diferente da sugerida, e por quê:
 - Nome e e-mail no menu da conta quebram em linhas em vez de terminar em reticências: a coluna é estreita e o nome é o que diz quem está na conta.
 - O roteiro de QA passou a procurar texto cortado nas telas que já percorre, com o menu e a conta abertos.
 - Caminhos da máquina nos documentos viraram relativos. O histórico do Git não foi reescrito: é decisão do dono, antes do primeiro push.
+
+## Troca de nome (2026-12-23)
+
+- O produto se chama hallday, sempre em minúsculas. "Festa" continua onde é a festa do cliente: textos, marcadores do contrato, endereço `/festas` e dados de exemplo. Tabela, coluna, regra e rota não mudaram.
+- A migration que levava o nome antigo no arquivo foi renomeada. Ela não faz nada se a tabela `parties` já existe, senão quem instalou antes veria erro no próximo `migrate`. O teste é o `RenamedMigrationTest`.
+- As contas de demonstração passam a ser `gerente@hallday.test` e `atendente@hallday.test`. Quem já semeou o banco de exemplo e rodar o `DemoSeeder` de novo ganha um segundo conjunto de dados: apague o banco de exemplo antes.
+- O nome virou desenho: "hall" é o salão e "day" é a célula de hoje do calendário. No símbolo, o arco do "h" é a porta, com o dia dentro. O livro de reservas em papel e vermelhão fica.
+- A primeira dobra da página vira o próprio nome em uso: a pessoa escolhe o salão e vê os dias dele. São prints do produto trocados por `:has()`, sem JavaScript. No tema escuro, o calendário e o painel Hoje aparecem escuros.
+- Os prints e registros com o nome antigo saíram do repositório. O roteiro de QA grava os novos em `docs/evidencias/design/`, em três larguras e dois temas.
+- O roteiro reaproveita a sessão do gerente no lugar de entrar em cada tela: o limite de tentativas de login do produto o barrava com 429.
+- Com movimento reduzido, a página usa `transition: none`. A duração de 0,01 ms em `*` ligava transição em tudo e deixava a orelha errada marcada por um quadro.

@@ -1,72 +1,449 @@
-$ php artisan test --filter='HoldPartyTest'
-  Tests:    14 passed (61 assertions)
-  Duration: 1.25s
-saida=0
-$ php artisan test --filter='ConcurrentHoldTest'
-  Tests:    2 passed (51 assertions)
-  Duration: 6.71s
-saida=0
-$ php artisan test --filter='OccupancyIndexTest'
-  Tests:    4 passed (7 assertions)
-  Duration: 0.91s
-saida=0
-$ php artisan test --filter='RescheduleAndCancelTest'
-  Tests:    23 passed (107 assertions)
-  Duration: 1.27s
-saida=0
-$ php artisan test --filter='MidnightTest|MonthTest'
-  Tests:    18 passed (36 assertions)
-  Duration: 0.76s
-saida=0
-$ php artisan test --filter='RandomOperationsTest'
-  Tests:    1 passed (5972 assertions)
-  Duration: 1.51s
-saida=0
-$ php artisan test --filter='MonthTest'
-  Tests:    11 passed (26 assertions)
-  Duration: 0.64s
-saida=0
-$ php artisan test --filter='PartyTotalTest'
-  Tests:    4 passed (8 assertions)
-  Duration: 0.45s
-saida=0
-$ php artisan test --filter='PriceSnapshotTest'
-  Tests:    1 passed (7 assertions)
-  Duration: 0.67s
-saida=0
-$ php artisan test --filter='MoneyTest'
-  Tests:    31 passed (33 assertions)
-  Duration: 0.25s
-saida=0
-$ php artisan test --filter='PaymentPlanTest|InstallmentTest'
-  Tests:    38 passed (121 assertions)
-  Duration: 1.61s
-saida=0
-$ php artisan test --filter='InstallmentTest'
-  Tests:    25 passed (106 assertions)
-  Duration: 1.28s
-saida=0
-$ php artisan test --filter='ContractTest'
-  Tests:    26 passed (77 assertions)
-  Duration: 1.03s
-saida=0
-$ php artisan test --filter='TaskTest'
-  Tests:    17 passed (80 assertions)
-  Duration: 0.87s
-saida=0
-$ php artisan test --filter='LifecycleTest'
-  Tests:    5 passed (21 assertions)
-  Duration: 0.52s
-saida=0
-$ php artisan test --filter='TodayTest'
-  Tests:    6 passed (22 assertions)
-  Duration: 0.58s
-saida=0
-$ php artisan test --filter='AccessTest|UsersTest'
-  Tests:    33 passed (181 assertions)
-  Duration: 2.97s
-saida=0
-$ composer ci:check
-  Tests:    339 passed (7284 assertions)
-  Duration: 24.10s
-saida=0
+
+> build
+> vite build
+
+vite v8.4.5 building client environment for production...
+transforming...
+✓ 3 modules transformed.
+rendering chunks...
+computing gzip size...
+public/build/manifest.json                                                      2.24 kB │ gzip: 0.39 kB
+public/build/assets/instrument-sans-latin-ext-wght-normal-B5bTHO_g.woff2       11.14 kB
+public/build/assets/bricolage-grotesque-vietnamese-wdth-normal-CqHxubUb.woff2  13.67 kB
+public/build/assets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2           30.09 kB
+public/build/assets/bricolage-grotesque-latin-ext-wdth-normal-DsQVJ8XO.woff2   32.14 kB
+public/build/assets/bricolage-grotesque-latin-wdth-normal-C0xvxw_x.woff2       78.79 kB
+public/build/assets/app-C3jSKKqg.css                                           42.15 kB │ gzip: 9.65 kB
+public/build/assets/app-Ddf1tMWR.js                                             1.03 kB │ gzip: 0.56 kB
+
+✓ built in 321ms
+{"tool":"pint","result":"passed"}
+ [OK] Rector is done!
+Note: Using configuration file phpstan.neon.
+   0/145 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0%
+ 145/145 [▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓] 100%
+
+
+ [OK] No errors                                                                 
+
+
+   INFO  Configuration cache cleared successfully.  
+
+
+   PASS  Tests\Unit\Domain\ContractRendererTest
+  ✓ troca os marcadores pelos valores                                    0.02s  
+  ✓ valor com cara de marcador não é trocado de novo
+  ✓ HTML no modelo fica como texto
+  ✓ aceita todos os marcadores conhecidos
+  ✓ aponta marcador desconhecido, com espaço ou sem fechar, uma vez cada
+
+   PASS  Tests\Unit\Domain\MoneyTest
+  ✓ aceita o formato brasileiro with ('1.234,56', 123456)                0.01s  
+  ✓ aceita o formato brasileiro with ('1234,5', 123450)
+  ✓ aceita o formato brasileiro with ('1234', 123400)
+  ✓ aceita o formato brasileiro with ('0,05', 5)
+  ✓ aceita o formato brasileiro with ('0', 0)
+  ✓ aceita o formato brasileiro with (' 89,90 ', 8990)
+  ✓ aceita o formato brasileiro with ('999.999.999,99', 99999999999)
+  ✓ recusa o resto with ('1,234.56')
+  ✓ recusa o resto with ('12,345')
+  ✓ recusa o resto with ('-5')
+  ✓ recusa o resto with ('abc')
+  ✓ recusa o resto with ('')
+  ✓ recusa o resto with (' ')
+  ✓ recusa o resto with ('1.23')
+  ✓ recusa o resto with ('12.34,5')
+  ✓ recusa o resto with ('1,')
+  ✓ recusa o resto with (',50')
+  ✓ recusa o resto with ('1020')
+  ✓ recusa o resto with ('1e3')
+  ✓ recusa o resto with ('R$ 10')
+  ✓ recusa o resto with ('1000000000')
+  ✓ recusa o resto with ('99999999999999999999')
+  ✓ formata centavos with (0, 'R$ 0,00')
+  ✓ formata centavos with (5, 'R$ 0,05')
+  ✓ formata centavos with (123456, 'R$ 1.234,56')
+  ✓ formata centavos with (1323799, 'R$ 13.237,99')
+  ✓ formata centavos with (100000000, 'R$ 1.000.000,00')
+  ✓ formata centavos with (-15000, '-R$ 150,00')
+  ✓ divide com o resto nas primeiras partes
+  ✓ não divide em zero partes nem valor negativo with (100, 0)
+  ✓ não divide em zero partes nem valor negativo with (-1, 2)
+
+   PASS  Tests\Unit\Domain\PartyStatusTest
+  ✓ só passa para os estados do fluxo                                    0.07s  
+  ✓ ocupa o espaço da pré-reserva em diante
+  ✓ itens e valores só mudam em orçamento e pré-reserva
+
+   PASS  Tests\Unit\Domain\PaymentPlanTest
+  ✓ R$ 10.000,00 com sinal de R$ 1.000,00 e 7 parcelas
+  ✓ de 1 a 2000 centavos em 1 a 12 parcelas, a soma é o total e a difer… 0.83s  
+  ✓ vencimentos mensais partem da data original e não pulam mês with dataset "dia 31"
+  ✓ vencimentos mensais partem da data original e não pulam mês with dataset "ano bissexto"
+  ✓ vencimentos mensais partem da data original e não pulam mês with dataset "virada do ano"
+  ✓ o sinal vence no primeiro vencimento e a primeira mensal um mês depois
+  ✓ a numeração começa onde pedirem
+  ✓ sinal igual ao total não deixa parcela zerada, e total zero não tem parcela
+  ✓ plano que não fecha é recusado with dataset "sinal maior que o total"
+  ✓ plano que não fecha é recusado with dataset "sem parcela e sinal menor que o total"
+  ✓ plano que não fecha é recusado with dataset "sinal negativo"
+  ✓ plano que não fecha é recusado with dataset "parcelas negativas"
+  ✓ plano que não fecha é recusado with dataset "total negativo"
+
+   PASS  Tests\Unit\Domain\SlotRangeTest
+  ✓ ocupa um slot por meia hora, sem o do fim                            0.01s  
+  ✓ períodos encostados não têm slot em comum
+  ✓ meia-noite e virada de ano não quebram a sequência
+  ✓ horário fora da grade é inválido, não conflito with ('2027-03-06 18:15', '2027-03-06 23:00')
+  ✓ horário fora da grade é inválido, não conflito with ('2027-03-06 18:00', '2027-03-06 18:15')
+  ✓ horário fora da grade é inválido, não conflito with ('2027-03-06 18:00:01', '2027-03-06 23:00')
+  ✓ fim igual ou anterior ao início é inválido with ('2027-03-06 18:00')
+  ✓ fim igual ou anterior ao início é inválido with ('2027-03-06 17:30')
+  ✓ aceita até 72 horas
+
+   PASS  Tests\Unit\RestoreInstructionsTest
+  ✓ it keeps the WAL when the copy is missing and drops it after restor… 0.06s  
+  ✓ it keeps the WAL when the copy is missing and drops it after restor… 0.05s  
+
+   PASS  Tests\Feature\AccessTest
+  ✓ visitante só vê o login                                              0.30s  
+  ✓ atendente usa o sistema e recebe 403 nas configurações               0.19s  
+  ✓ gerente abre as configurações                                        0.08s  
+  ✓ só gerente configura, cancela confirmada e desfaz pagamento with ('… 0.01s  
+  ✓ só gerente configura, cancela confirmada e desfaz pagamento with ('… 0.01s  
+  ✓ só gerente configura, cancela confirmada e desfaz pagamento with ('… 0.02s  
+  ✓ usuário nasce atendente e o papel não entra por atribuição em massa  0.01s  
+  ✓ não existe cadastro, senha esquecida nem verificação de e-mail       0.02s  
+  ✓ a tela de perfil não apaga a conta                                   0.03s  
+
+   PASS  Tests\Feature\ArchTest
+  ✓ domínio não conhece o framework                                      5.61s  
+  ✓ só as actions de festa escrevem slots                                0.41s  
+  ✓ sem função de depuração                                              0.02s  
+  ✓ dinheiro nunca passa por ponto flutuante                             0.08s  
+
+   PASS  Tests\Feature\Auth\AuthenticationTest
+  ✓ login screen can be rendered                                         0.04s  
+  ✓ erro de login aparece na tela com o e-mail digitado                  0.27s  
+  ✓ sexta tentativa em um minuto é barrada                               1.05s  
+  ✓ users can authenticate using the login screen                        0.02s  
+  ✓ users can not authenticate with invalid password                     0.23s  
+  ✓ users with two factor enabled are redirected to two factor challeng… 0.02s  
+  ✓ users can logout                                                     0.02s  
+
+   PASS  Tests\Feature\Auth\PasswordConfirmationTest
+  ✓ confirm password screen can be rendered                              0.03s  
+  ✓ confirmar a senha libera a tela de segurança                         0.24s  
+
+   PASS  Tests\Feature\Auth\TwoFactorChallengeTest
+  ✓ two factor challenge redirects to login when not authenticated       0.02s  
+  ✓ two factor challenge can be rendered                                 0.02s  
+  ✓ o desafio envia para a rota do Fortify e aceita código de recuperaç… 0.04s  
+
+   PASS  Tests\Feature\Calendar\MonthTest
+  ✓ festa de sexta a domingo aparece nos três dias                       0.05s  
+  ✓ festa que cruza a virada do mês aparece em janeiro e em fevereiro w… 0.05s  
+  ✓ festa que cruza a virada do mês aparece em janeiro e em fevereiro w… 0.04s  
+  ✓ festa que começa antes do primeiro dia da grade ainda aparece        0.04s  
+  ✓ fim à meia-noite não entra no dia seguinte                           0.03s  
+  ✓ orçamentos da mesma data aparecem juntos e cancelada não aparece     0.04s  
+  ✓ navega entre meses, mostra a situação por texto e ignora mês inváli… 0.17s  
+  ✓ a continuação é marcada e a festa fica na mesma linha em todos os d… 0.25s  
+  ✓ a linha liberada por uma festa é usada pela próxima da mesma semana  0.04s  
+  ✓ filtra por espaço e ignora espaço que não existe                     0.11s  
+  ✓ no celular o mês vira lista por dia, com os dias sem festa agrupado… 0.07s  
+
+   PASS  Tests\Feature\Concurrency\ConcurrentHoldTest
+  ✓ 20 processos sobrepostos: 1 reserva, 19 conflitos, nenhum outro err… 3.85s  
+  ✓ 20 processos em períodos separados: 20 reservas                      3.15s  
+
+   PASS  Tests\Feature\Console\CheckIntegrityTest
+  ✓ banco coerente sai com 0                                             0.03s  
+  ✓ acusa cada incoerência com código 1 with dataset "slot faltando"     0.03s  
+  ✓ acusa cada incoerência com código 1 with dataset "orçamento com slo… 0.03s  
+  ✓ acusa cada incoerência com código 1 with dataset "slot em outro esp… 0.03s  
+  ✓ acusa cada incoerência com código 1 with dataset "período fora da g… 0.02s  
+  ✓ acusa cada incoerência com código 1 with dataset "centavos quebrado… 0.03s  
+  ✓ acusa cada incoerência com código 1 with dataset "centavos negativo… 0.03s  
+  ✓ acusa cada incoerência com código 1 with dataset "total negativo"    0.03s  
+  ✓ acusa cada incoerência com código 1 with dataset "parcelas da confi… 0.03s  
+  ✓ acusa cada incoerência com código 1 with dataset "parcela paga e ca… 0.03s  
+  ✓ acusa cada incoerência com código 1 with dataset "contrato assinado… 0.03s  
+
+   PASS  Tests\Feature\Console\CreateManagerTest
+  ✓ cria o gerente, que entra mesmo com e-mail digitado em maiúsculas    0.05s  
+  ✓ e-mail que já existe volta como gerente ativo, com senha nova e sem… 0.02s  
+  ✓ sem confirmação ou com senha diferente nada muda                     0.02s  
+
+   PASS  Tests\Feature\Contracts\ContractTest
+  ✓ o contrato sai com os dados reais da festa                           0.03s  
+  ✓ mudar o modelo depois não muda o contrato gerado                     0.02s  
+  ✓ gerar de novo antes da assinatura substitui o texto                  0.03s  
+  ✓ contrato assinado não é gerado de novo e o texto fica igual with (A… 0.03s  
+  ✓ contrato assinado não é gerado de novo e o texto fica igual with (A… 0.03s  
+  ✓ gerar fora de pré-reserva é recusado with (App\Domain\PartyStatus E… 0.02s  
+  ✓ gerar fora de pré-reserva é recusado with (App\Domain\PartyStatus E… 0.02s  
+  ✓ gerar fora de pré-reserva é recusado with (App\Domain\PartyStatus E… 0.02s  
+  ✓ gerar fora de pré-reserva é recusado with (App\Domain\PartyStatus E… 0.02s  
+  ✓ parcelas que não somam o total impedem o contrato                    0.03s  
+  ✓ parcela alterada depois do contrato recusa a confirmação, mesmo com… 0.03s  
+  ✓ convidados alterados depois do contrato recusam a confirmação with…  0.03s  
+  ✓ convidados alterados depois do contrato recusam a confirmação with…  0.03s  
+  ✓ mudança só no vencimento também recusa, pelo texto                   0.03s  
+  ✓ parcelas mexidas com a mesma soma recusam a confirmação, mesmo sem…  0.03s  
+  ✓ parcelas mexidas com a mesma soma recusam a confirmação, mesmo sem…  0.03s  
+  ✓ receber o sinal e passar do dia não desatualizam o contrato          0.03s  
+  ✓ assinatura no futuro é recusada                                      0.02s  
+  ✓ confirmar com a tela mostrando um contrato que já foi trocado é rec… 0.07s  
+  ✓ a aba Contrato gera, avisa que ficou desatualizado e confirma        0.07s  
+  ✓ a impressão mostra o texto escapado                                  0.03s  
+  ✓ a impressão sem contrato avisa em vez de quebrar                     0.02s  
+  ✓ o gerente salva o modelo e os dados do negócio                       0.03s  
+  ✓ modelo com marcador desconhecido não é salvo                         0.03s  
+  ✓ o modelo de exemplo só usa marcadores conhecidos                     0.01s  
+  ✓ atendente não mexe no modelo                                         0.02s  
+
+   PASS  Tests\Feature\Dashboard\TodayTest
+  ✓ festa que começou ontem e termina hoje aparece                       0.04s  
+  ✓ mostra as festas dos próximos 7 dias que ocupam o espaço             0.03s  
+  ✓ separa parcelas atrasadas das que vencem em 7 dias                   0.02s  
+  ✓ mostra pré-reserva vencida, e a que vence hoje ainda vale            0.03s  
+  ✓ mostra tarefas atrasadas, sem as feitas nem as de festa cancelada    0.03s  
+  ✓ painel vazio diz o que não há                                        0.02s  
+
+   PASS  Tests\Feature\Database\OccupancyIndexTest
+  ✓ o banco recusa o mesmo espaço e slot, sem passar pela aplicação      0.02s  
+  ✓ o banco recusa apagar quem criou uma festa, o espaço e o cliente de… 0.01s  
+  ✓ o banco recusa apagar quem criou uma festa, o espaço e o cliente de… 0.02s  
+  ✓ o banco recusa apagar quem criou uma festa, o espaço e o cliente de… 0.04s  
+
+   PASS  Tests\Feature\Database\RenamedMigrationTest
+  ✓ quem instalou com o nome antigo da migration atualiza sem perder da… 0.02s  
+
+   PASS  Tests\Feature\Finance\FinanceTest
+  ✓ atrasada é a vencida antes de hoje, sem pagamento e sem cancelament… 0.03s  
+  ✓ recebidas são as pagas dentro do mês corrente                        0.03s  
+  ✓ cada linha leva para as parcelas da festa                            0.03s  
+  ✓ lista vazia diz o que não há with ('atrasadas', 'Nenhuma parcela at… 0.03s  
+  ✓ lista vazia diz o que não há with ('a-receber', 'Nada a receber')    0.02s  
+  ✓ lista vazia diz o que não há with ('recebidas', 'Nenhum pagamento r… 0.02s  
+  ✓ muitas parcelas saem em páginas, e o total soma todas                0.07s  
+  ✓ filtro desconhecido no endereço cai nas atrasadas                    0.02s  
+  ✓ a rota do financeiro abre para o atendente                           0.02s  
+
+   PASS  Tests\Feature\Installments\InstallmentTest
+  ✓ gera sinal e parcelas somando o total e registra no histórico        0.02s  
+  ✓ gerar de novo com o sinal pago mantém o pagamento e a soma fecha     0.03s  
+  ✓ pago maior que o total é recusado sem apagar nada                    0.02s  
+  ✓ tudo pago: gerar de novo só tira as parcelas em aberto               0.02s  
+  ✓ sinal ou número de parcelas fora do limite é recusado sem gravar wi… 0.02s  
+  ✓ sinal ou número de parcelas fora do limite é recusado sem gravar wi… 0.02s  
+  ✓ plano em festa que não é orçamento nem pré-reserva é recusado with…  0.02s  
+  ✓ plano em festa que não é orçamento nem pré-reserva é recusado with…  0.02s  
+  ✓ plano em festa que não é orçamento nem pré-reserva é recusado with…  0.02s  
+  ✓ pagar registra data, forma e usuário, e só uma vez                   0.02s  
+  ✓ forma desconhecida e data futura são recusadas with ('fiado', '2026… 0.02s  
+  ✓ forma desconhecida e data futura são recusadas with ('pix', '2026-1… 0.02s  
+  ✓ parcela cancelada por outra aba não é paga                           0.02s  
+  ✓ parcela apagada por um plano novo não é paga nem editada             0.03s  
+  ✓ só o gerente desfaz um pagamento                                     0.02s  
+  ✓ desfazer pagamento em festa cancelada deixa a parcela cancelada e f… 0.03s  
+  ✓ edita vencimento e valor de parcela em aberto                        0.02s  
+  ✓ não edita parcela paga, nem deixa valor zero                         0.02s  
+  ✓ editar parcela com a festa confirmada em outra aba é recusado        0.02s  
+  ✓ a tela gera o plano, avisa quando a soma deixa de fechar e paga uma… 0.14s  
+  ✓ a tela mostra no diálogo o plano que não fecha e o valor mal digita… 0.15s  
+  ✓ a tela edita uma parcela e desiste quando a festa foi confirmada em… 0.13s  
+  ✓ a tela não age sobre parcela de outra festa                          0.06s  
+  ✓ a tela só oferece desfazer ao gerente e recusa o atendente que forç… 0.11s  
+  ✓ depois de pagar, desfazer e refazer o plano, a conferência do banco… 0.05s  
+
+   PASS  Tests\Feature\Parties\CreateQuoteTest
+  ✓ cria o orçamento com itens e histórico, sem ocupar o espaço          0.04s  
+  ✓ guarda a data no fuso do sistema mesmo que chegue em outro           0.02s  
+  ✓ horário fora da grade é recusado e nada é criado with ('2027-03-06…  0.02s  
+  ✓ horário fora da grade é recusado e nada é criado with ('2027-03-06…  0.02s  
+  ✓ horário fora da grade é recusado e nada é criado with ('2027-03-06…  0.02s  
+  ✓ valor negativo, com casas ou em espaço desativado é recusado with (… 0.02s  
+  ✓ valor negativo, com casas ou em espaço desativado é recusado with (… 0.02s  
+  ✓ valor negativo, com casas ou em espaço desativado é recusado with (… 0.02s  
+  ✓ valor negativo, com casas ou em espaço desativado é recusado with (… 0.02s  
+  ✓ valor negativo, com casas ou em espaço desativado é recusado with (… 0.02s  
+  ✓ valor negativo, com casas ou em espaço desativado é recusado with (… 0.02s  
+  ✓ a tela cria o orçamento e abre a ficha                               0.13s  
+  ✓ a tela mostra horário inválido e desconto inválido no campo with ('… 0.12s  
+  ✓ a tela mostra horário inválido e desconto inválido no campo with ('… 0.10s  
+  ✓ a tela mostra horário inválido e desconto inválido no campo with ('… 0.10s  
+
+   PASS  Tests\Feature\Parties\HoldPartyTest
+  ✓ reserva grava situação, um slot por meia hora e o histórico          0.02s  
+  ✓ período sobreposto é recusado, cita a festa e não grava nada with d… 0.02s  
+  ✓ período sobreposto é recusado, cita a festa e não grava nada with d… 0.02s  
+  ✓ período sobreposto é recusado, cita a festa e não grava nada with d… 0.03s  
+  ✓ período sobreposto é recusado, cita a festa e não grava nada with d… 0.02s  
+  ✓ período sobreposto é recusado, cita a festa e não grava nada with d… 0.02s  
+  ✓ período encostado passa with dataset "começa no fim da outra"        0.03s  
+  ✓ período encostado passa with dataset "termina no início da outra"    0.03s  
+  ✓ mesmo horário em outro espaço passa                                  0.02s  
+  ✓ festa confirmada ou realizada também bloqueia with (App\Domain\Part… 0.02s  
+  ✓ festa confirmada ou realizada também bloqueia with (App\Domain\Part… 0.02s  
+  ✓ clique duplo ou aba velha não reserva duas vezes                     0.01s  
+  ✓ liberar devolve o horário                                            0.01s  
+  ✓ a ficha reserva, mostra o conflito e libera                          0.12s  
+
+   PASS  Tests\Feature\Parties\LifecycleTest
+  ✓ da cotação à festa realizada, com quem fez cada passo e quando       0.04s  
+  ✓ confirmar sem contrato é recusado                                    0.02s  
+  ✓ confirmar um orçamento é recusado, mesmo com contrato de uma pré-re… 0.03s  
+  ✓ passos inválidos são recusados                                       0.02s  
+  ✓ confirmada trava itens, parcelas, contrato e o segundo clique        0.04s  
+
+   PASS  Tests\Feature\Parties\MidnightTest
+  ✓ a festa que vira a noite bloqueia a madrugada do dia seguinte with…  0.03s  
+  ✓ a festa que vira a noite bloqueia a madrugada do dia seguinte with…  0.02s  
+  ✓ a festa que vira a noite bloqueia a madrugada do dia seguinte with…  0.03s  
+  ✓ quem encosta antes ou depois passa with dataset "começa quando a ou… 0.02s  
+  ✓ quem encosta antes ou depois passa with dataset "termina quando a o… 0.02s  
+  ✓ período que acaba à meia-noite não ocupa o dia seguinte              0.02s  
+  ✓ remarcar para a madrugada ocupada é recusado, e cancelar libera os…  0.02s  
+
+   PASS  Tests\Feature\Parties\PartyTotalTest
+  ✓ soma locação, pacote por convidado e extras, menos o desconto with…  0.02s  
+  ✓ soma locação, pacote por convidado e extras, menos o desconto with…  0.02s  
+  ✓ desconto maior que a soma dos itens é recusado e nada é gravado      0.02s  
+  ✓ desconto igual à soma é cortesia                                     0.01s  
+
+   PASS  Tests\Feature\Parties\RandomOperationsTest
+  ✓ 300 operações sorteadas batem com o conferidor par a par             1.80s  
+
+   PASS  Tests\Feature\Parties\RescheduleAndCancelTest
+  ✓ remarcar orçamento muda os campos, sem ocupar o espaço               0.02s  
+  ✓ remarcar pré-reserva troca os slots e devolve o horário antigo       0.03s  
+  ✓ o novo período pode se sobrepor ao da própria festa                  0.03s  
+  ✓ conflito não muda nada: a festa continua com o período antigo        0.03s  
+  ✓ horário fora da grade é recusado, em orçamento e em pré-reserva wit… 0.02s  
+  ✓ horário fora da grade é recusado, em orçamento e em pré-reserva wit… 0.02s  
+  ✓ festa confirmada, realizada ou cancelada não é remarcada, nem por a… 0.02s  
+  ✓ festa confirmada, realizada ou cancelada não é remarcada, nem por a… 0.02s  
+  ✓ festa confirmada, realizada ou cancelada não é remarcada, nem por a… 0.02s  
+  ✓ espaço desativado não recebe festa de outro espaço, mas a que já es… 0.05s  
+  ✓ remarcar para o mesmo período e espaço não grava passo no histórico  0.02s  
+  ✓ cancelar libera o horário, cancela as parcelas em aberto e mantém a… 0.03s  
+  ✓ cancelar exige motivo                                                0.02s  
+  ✓ festa confirmada só o gerente cancela                                0.02s  
+  ✓ festa realizada ou já cancelada não é cancelada with (App\Domain\Pa… 0.01s  
+  ✓ festa realizada ou já cancelada não é cancelada with (App\Domain\Pa… 0.01s  
+  ✓ realizar só depois do início e só festa confirmada                   0.01s  
+  ✓ a ficha remarca, e no conflito mantém o período e mostra quem ocupa  0.16s  
+  ✓ reabrir a remarcação traz o que está gravado, não o que ficou digit… 0.05s  
+  ✓ a ficha cancela com motivo e mostra o motivo                         0.05s  
+  ✓ atendente não vê nem consegue cancelar festa confirmada pela ficha   0.04s  
+  ✓ a ficha só oferece realizar depois do início                         0.04s  
+  ✓ o histórico conta o que mudou, por quem e quando                     0.02s  
+
+   PASS  Tests\Feature\Quotes\PriceSnapshotTest
+  ✓ mudar o preço do espaço ou do pacote não mexe em orçamento já criad… 0.19s  
+
+   PASS  Tests\Feature\Quotes\QuoteScreenTest
+  ✓ cadastra o cliente junto com o orçamento                             0.11s  
+  ✓ cliente novo não fica gravado quando o orçamento é recusado          0.09s  
+  ✓ a busca de cliente filtra a lista                                    0.02s  
+  ✓ avisa se o horário está livre, ocupado ou inválido                   0.07s  
+  ✓ a lista busca por título ou cliente e filtra por situação            0.04s  
+  ✓ cadastro de clientes cria, edita e busca, sem apagar                 0.05s  
+  ✓ a impressão do orçamento mostra itens, total e validade, sem menus   0.04s  
+
+   PASS  Tests\Feature\Quotes\UpdateQuoteTest
+  ✓ grava os campos permitidos, troca os itens e registra no histórico   0.02s  
+  ✓ período e espaço de uma pré-reserva não mudam por aqui with ('start… 0.01s  
+  ✓ período e espaço de uma pré-reserva não mudam por aqui with ('ends_… 0.01s  
+  ✓ período e espaço de uma pré-reserva não mudam por aqui with ('space… 0.01s  
+  ✓ período e espaço de uma pré-reserva não mudam por aqui with ('statu… 0.01s  
+  ✓ pré-reserva ainda aceita itens e mantém os slots                     0.01s  
+  ✓ confirmada em outra aba não aceita itens with (App\Domain\PartyStat… 0.01s  
+  ✓ confirmada em outra aba não aceita itens with (App\Domain\PartyStat… 0.01s  
+  ✓ confirmada em outra aba não aceita itens with (App\Domain\PartyStat… 0.01s  
+  ✓ total negativo é recusado e nada muda with dataset "desconto maior…  0.01s  
+  ✓ total negativo é recusado e nada muda with dataset "item removido"   0.01s  
+  ✓ total negativo é recusado e nada muda with dataset "todos os itens…  0.01s  
+  ✓ convidados reduzidos não deixam o total negativo                     0.01s  
+  ✓ a tela edita itens, adiciona pacote e mostra o desconto recusado no… 0.15s  
+  ✓ a tela de uma festa confirmada em outra aba não grava e passa a só…  0.03s  
+  ✓ uma aba velha não apaga os itens gravados por outra                  0.12s  
+  ✓ item por convidado grava mesmo com a quantidade vazia ou zero with…  0.06s  
+  ✓ item por convidado grava mesmo com a quantidade vazia ou zero with…  0.08s  
+
+   PASS  Tests\Feature\Settings\PackagesTest
+  ✓ gerente cria, edita e desativa pacote, que sai dos orçamentos novos  0.08s  
+  ✓ preço inválido não grava e atendente não usa o componente            0.03s  
+
+   PASS  Tests\Feature\Settings\ProfileUpdateTest
+  ✓ profile page is displayed                                            0.02s  
+  ✓ profile information can be updated                                   0.02s  
+  ✓ e-mail é guardado em minúsculas e não repete o de outra pessoa       0.02s  
+
+   PASS  Tests\Feature\Settings\SecurityTest
+  ✓ security settings page can be rendered                               0.02s  
+  ✓ security settings page requires password confirmation when enabled   0.01s  
+  ✓ security settings page renders without two factor when feature is d… 0.02s  
+  ✓ two factor authentication disabled when confirmation abandoned betw… 0.02s  
+  ✓ password can be updated                                              0.04s  
+  ✓ correct password must be provided to update password                 0.04s  
+
+   PASS  Tests\Feature\Settings\SpacesTest
+  ✓ gerente cria, edita e desativa espaço sem apagar                     0.06s  
+  ✓ dados inválidos não gravam with ('name', '')                         0.03s  
+  ✓ dados inválidos não gravam with ('capacity', '0')                    0.02s  
+  ✓ dados inválidos não gravam with ('capacity', 'muitos')               0.02s  
+  ✓ dados inválidos não gravam with ('price', '-1')                      0.02s  
+  ✓ dados inválidos não gravam with ('price', '1,234.56')                0.03s  
+  ✓ atendente não usa o componente                                       0.01s  
+
+   PASS  Tests\Feature\Settings\UsersTest
+  ✓ desativado não entra e continua visitante                            0.22s  
+  ✓ inativo com 2FA não chega ao desafio                                 0.22s  
+  ✓ com sessão aberta, a próxima página manda para o login               0.04s  
+  ✓ com sessão aberta, a próxima chamada do Livewire manda para o login… 0.05s  
+  ✓ o login explica por que a sessão caiu, sem depender de mensagem na…  0.02s  
+  ✓ gerente cria usuário que entra com a senha definida                  0.08s  
+  ✓ dados inválidos não criam usuário with ('name', '')                  0.09s  
+  ✓ dados inválidos não criam usuário with ('email', 'nada')             0.09s  
+  ✓ dados inválidos não criam usuário with ('email', 'CHEFE@hallday.tes… 0.08s  
+  ✓ dados inválidos não criam usuário with ('role', 'admin')             0.08s  
+  ✓ dados inválidos não criam usuário with ('password', 'curta')         0.08s  
+  ✓ dados inválidos não criam usuário with ('password_confirmation', 'o… 0.07s  
+  ✓ gerente edita nome, e-mail e papel                                   0.05s  
+  ✓ gerente define nova senha e o usuário entra com ela                  0.27s  
+  ✓ a própria senha não muda pela tela de usuários, que não pede a atua… 0.09s  
+  ✓ gerente desativa e reativa outro usuário                             0.06s  
+  ✓ tela velha que manda desativar quem já foi desativado não reativa    0.06s  
+  ✓ edição aberta antes de outro gerente mudar o usuário não desfaz a m… 0.12s  
+  ✓ o último gerente ativo não é desativado nem rebaixado                0.06s  
+  ✓ dois gerentes se desativando ao mesmo tempo não deixam o sistema se… 0.03s  
+  ✓ dois gerentes se desativando ao mesmo tempo não deixam o sistema se… 0.06s  
+  ✓ ninguém desativa nem rebaixa a si mesmo, mesmo com outro gerente     0.10s  
+  ✓ não existe ação de apagar usuário                                    0.02s  
+  ✓ atendente não usa o componente de usuários                           0.01s  
+
+   PASS  Tests\Feature\Tasks\TaskTest
+  ✓ ao confirmar, a festa recebe as tarefas do modelo com prazo nunca a… 0.04s  
+  ✓ na ficha dá para adicionar, atribuir, concluir e reabrir             0.07s  
+  ✓ usuário desativado mantém a tarefa e não é oferecido como responsáv… 0.04s  
+  ✓ troca de responsável recusada recria o select, para a tela não most… 0.03s  
+  ✓ tarefa inválida não grava with ('title', '')                         0.03s  
+  ✓ tarefa inválida não grava with ('dueDate', '')                       0.05s  
+  ✓ tarefa inválida não grava with ('dueDate', '2025-12-28')             0.05s  
+  ✓ tarefa inválida não grava with ('assigneeId', '999')                 0.05s  
+  ✓ tarefa de outra festa não muda pela ficha desta                      0.03s  
+  ✓ festa cancelada mostra as tarefas e não deixa mexer                  0.05s  
+  ✓ a tela de tarefas separa atrasadas e próximos 7 dias                 0.03s  
+  ✓ gerente mantém o modelo de tarefas, que se desativa sem apagar       0.05s  
+  ✓ modelo inválido não grava with ('title', '')                         0.04s  
+  ✓ modelo inválido não grava with ('daysBefore', '-1')                  0.03s  
+  ✓ modelo inválido não grava with ('daysBefore', '366')                 0.03s  
+  ✓ modelo inválido não grava with ('daysBefore', 'trinta')              0.03s  
+  ✓ atendente não mantém o modelo de tarefas                             0.01s  
+
+  Tests:    340 passed (7287 assertions)
+  Duration: 29.50s
+

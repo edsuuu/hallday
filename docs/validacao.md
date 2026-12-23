@@ -2,6 +2,8 @@
 
 Validação final em 2026-12-23, das 04h52 às 05h10, por um QA que não escreveu o código nem o roteiro. macOS ARM64, PHP 8.4.20, Composer 2.9.7, Node 24.15.0, Chrome sem janela. Clone novo da `main` (commit `5d15d80`, já com a correção do B2) em pasta temporária, com os caches do Composer e do npm vazios. Tudo abaixo foi executado de novo.
 
+**Atualização de 2026-12-23, 16h41:** o produto trocou de nome e o roteiro, a suíte e as mídias foram refeitos. Ver [Troca de nome](#troca-de-nome).
+
 **Resultado: os 22 critérios passaram.** O B2 foi conferido por outra pessoa e está resolvido. O B1 também: a publicação parte de um histórico novo. Ver [Defeitos](#defeitos).
 
 ## Passos do README
@@ -22,10 +24,10 @@ Validação final em 2026-12-23, das 04h52 às 05h10, por um QA que não escreve
 ```bash
 git clone <repositório> /private/tmp/hallday-qa && (cd /private/tmp/hallday-qa && composer setup)
 npm ci
-QA_APP=/private/tmp/hallday-qa node qa/roteiro.mjs   # apaga o banco do clone e regrava site/media/
+QA_APP=/private/tmp/hallday-qa node qa/roteiro.mjs   # apaga o banco do clone e regrava site/media/ e docs/evidencias/design/
 ```
 
-Nesta rodada: `86 de 86 conferências passaram.`, saída 0. O roteiro foi rodado de dentro do clone, para não trocar as mídias versionadas. A saída completa guardada é a da T9, com 85 conferências, anterior à que entrou com o B2: [`roteiro.log`](validacao/T9/roteiro.log) e [`testes.log`](validacao/T9/testes.log).
+Nesta rodada: `86 de 86 conferências passaram.`, saída 0. O roteiro foi rodado de dentro do clone, para não trocar as mídias versionadas. As saídas guardadas são as da troca de nome, com 87 conferências e a suíte inteira: [`roteiro.log`](validacao/T9/roteiro.log) e [`testes.log`](validacao/T9/testes.log).
 
 ## Os 22 critérios
 
@@ -43,22 +45,39 @@ Nesta rodada: `86 de 86 conferências passaram.`, saída 0. O roteiro foi rodado
 | 8 | Visão mensal | teste `MonthTest`: 11 passed. Roteiro: situação em texto nas 16 entradas; borda tracejada no orçamento e pontilhada na pré-reserva; filtro e troca de mês; em 375 px vira lista sem rolagem lateral. Prints [calendário](../site/media/calendario.png) e [celular](../site/media/calendario-375.png) | passou |
 | 9 | Total do orçamento | teste `PartyTotalTest`: 4 passed. Pela tela: R$ 13.237,99 com 120 convidados, R$ 13.327,89 com 121; desconto maior que os itens recusado ao criar e ao editar | passou |
 | 10 | Preço congelado | teste `PriceSnapshotTest`: 1 passed. Pela tela: mudar o preço do pacote e o do espaço não mudou o total | passou |
-| 11 | Impressão do orçamento | Roteiro em modo de impressão: sem menus nem botões, com itens, total e validade. [Print](validacao/T9/orcamento-impressao.jpg) | passou |
+| 11 | Impressão do orçamento | Roteiro em modo de impressão: sem menus nem botões, com itens, total e validade. [Print](evidencias/design/papel-orcamento.jpg) | passou |
 | 12 | Dinheiro em centavos inteiros | teste `MoneyTest`: 31 passed. `grep -rnE '\bfloatval\b\|\bround\(\|\bfloat\b' app/`: nada. As seis colunas `*_cents` só têm inteiros | passou |
 | 13 | Plano de parcelas | teste `PaymentPlanTest\|InstallmentTest`: 38 passed. Pela tela: 100000, três de 128572 e quatro de 128571 centavos; 31/01, 28/02, 31/03, 30/04 | passou |
 | 14 | Pagamento | teste `InstallmentTest`: 25 passed. Pela tela: data, forma e usuário gravados; atrasada aparece; pagar de novo em aba velha: `Parcela já paga ou cancelada, ou o plano foi gerado de novo. Nada foi registrado.` | passou |
-| 15 | Contrato | teste `ContractTest`: 26 passed. Pela tela: texto com os dados reais, confirma a festa, assinado não oferece gerar de novo. [Impressão](validacao/T9/contrato-impressao.jpg) | passou |
+| 15 | Contrato | teste `ContractTest`: 26 passed. Pela tela: texto com os dados reais, confirma a festa, assinado não oferece gerar de novo. [Impressão](evidencias/design/papel-contrato.jpg) | passou |
 | 16 | Tarefas | teste `TaskTest`: 17 passed. Pela tela: 4 tarefas na confirmação, concluir, adicionar e atribuir | passou |
 | 17 | Ciclo e histórico | teste `LifecycleTest`: 5 passed. Roteiro: orçamento a realizada, com autor e hora no histórico; clique duplo em Reservar grava uma vez (`quote_created,held`) | passou |
 | 18 | Painel Hoje | teste `TodayTest`: 6 passed. Pela tela: as cinco listas e link em cada item. [Print](../site/media/hoje.png) | passou |
-| 19 | Acesso | teste `AccessTest\|UsersTest`: 33 passed. Pela tela: `/register` e `/forgot-password` 404; atendente recebe 403 nas cinco telas de configuração; desativado vai para `/login?desativado=1` no clique seguinte, inclusive na chamada do Livewire, e não entra de novo. [Print](validacao/T9/desativado.jpg) | passou |
+| 19 | Acesso | teste `AccessTest\|UsersTest`: 33 passed. Pela tela: `/register` e `/forgot-password` 404; atendente recebe 403 nas cinco telas de configuração; desativado vai para `/login?desativado=1` no clique seguinte, inclusive na chamada do Livewire, e não entra de novo. [Print](evidencias/design/estado-desativado.jpg) | passou |
 | 20 | Teclado, contraste, movimento, temas | Roteiro: ciclo só com teclado, 223 paradas de foco, todas com contorno; quadros com animação: 24 normal, 0 com movimento reduzido; fundo escuro 21/255; 15 telas em 375 px sem rolagem lateral; console sem erro. `node qa/contrast.mjs`: `86 pares passam em AA.` | passou |
 | 21 | `composer ci:check` | Pint `passed`, Rector e PHPStan sem erro, `339 passed (7284 assertions)`, saída 0 | passou |
 | 22 | Página e arquivos do repositório | `node qa/check-site.mjs`: `16 arquivos locais conferidos.` Roteiro: `site/index.html` aberto do disco com 7 imagens e vídeo de 24,8 s, que toca, em 375, 768 e 1440 px, claro e escuro. `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, modelos, CI e primeiras tarefas presentes | passou |
 
 ## Mídia da página
 
-Os 7 prints e o vídeo versionados existem, são do produto atual, com dados fictícios, e aparecem em `site/index.html`. O roteiro os regravou no clone para comparar: `calendario.png`, `calendario-375.png`, `conflito.png`, `hoje.png` e `parcelas.png` saíram idênticos, byte a byte. `contrato.png` muda só na linha com a hora em que o contrato foi gerado, `orcamento.png` só no serrilhado das letras, e o vídeo mostra o mesmo ciclo. Por isso não foram trocados. Os prints, os quadros do vídeo e a página em 1440 e 375 px foram olhados, não só conferidos pelo roteiro.
+Na validação da v1, os 7 prints e o vídeo versionados eram do produto da época, com dados fictícios, e apareciam em `site/index.html`. O roteiro os regravou no clone para comparar: `calendario.png`, `calendario-375.png`, `conflito.png`, `hoje.png` e `parcelas.png` saíram idênticos, byte a byte. `contrato.png` muda só na linha com a hora em que o contrato foi gerado, `orcamento.png` só no serrilhado das letras, e o vídeo mostra o mesmo ciclo. Por isso não foram trocados. Os prints, os quadros do vídeo e a página em 1440 e 375 px foram olhados, não só conferidos pelo roteiro.
+
+## Troca de nome
+
+O produto passou a se chamar hallday em 2026-12-23. Regra, tabela, coluna e rota não mudaram. Rodado de novo: o roteiro contra um clone novo da `main` com `composer setup`, a suíte na pasta do projeto:
+
+| Conferência | Obtido |
+|---|---|
+| `node qa/roteiro.mjs` | `87 de 87 conferências passaram.`, saída 0: 86 de antes e uma nova, que abre 21 telas em 375, 768 e 1440 px, claro e escuro (126 prints), sem rolagem lateral |
+| `npm run build && composer ci:check` | `340 passed (7287 assertions)`, saída 0. O teste a mais cobre quem instalou com o nome antigo e roda `migrate` |
+| `node qa/contrast.mjs` | `86 pares passam em AA.` |
+| `node qa/check-site.mjs` | `28 arquivos locais conferidos.` |
+| Página aberta do disco | 9 imagens e vídeo de 24,0 s em 375, 768 e 1440 px, claro e escuro, sem rolagem lateral e sem erro no console |
+| Calendário da primeira dobra | setas do teclado trocam o salão, com foco visível; sem JavaScript também troca |
+
+Os 18 prints de `site/media/`, os quadros do vídeo de segundo em segundo e as telas de [`evidencias/design/`](evidencias/design/) foram olhados: todos com a assinatura nova. Os prints de antes da troca saíram do repositório.
+
+"Festa" continua nos textos, nos marcadores do contrato (`{{festa.titulo}}`) e no endereço `/festas`: é a festa do cliente, não o nome do produto.
 
 ## Além do roteiro
 
@@ -93,7 +112,7 @@ contrast: saida=0                   86 pares passam em AA.
 - **Causa:** o nome e o e-mail do menu da conta tinham reticências forçadas numa coluna de 240 px.
 - **Correção:** quebram em quantas linhas precisar, inclusive palavra sem espaço.
 - **Prova:** o roteiro ganhou a conferência `nenhum texto cortado, com o menu e a conta abertos`, em 15 telas de 375 px e 4 de 1440 px. Antes da correção ela falhou com `Gerente de demonstração` (85 de 86); depois, `86 de 86 conferências passaram.`
-- **Telas:** [375 px](evidencias/design/menu-375.png), [1440 px escuro](evidencias/design/menu-1440-escuro.png) e nome de 83 letras em [375](evidencias/design/menu-nome-longo-375.png), [768](evidencias/design/menu-nome-longo-768.png) e [1440 px](evidencias/design/menu-nome-longo-1440.png). Os prints e o vídeo de `site/media/` foram regravados.
+- **Telas:** [375 px](evidencias/design/menu-375-claro.jpg), [1440 px escuro](evidencias/design/menu-1440-escuro.jpg) e nome de 83 letras em [375](evidencias/design/menu-nome-longo-375.jpg), [768](evidencias/design/menu-nome-longo-768.jpg) e [1440 px](evidencias/design/menu-nome-longo-1440.jpg). Os prints e o vídeo de `site/media/` foram regravados.
 - **Conferência do QA:** `86 de 86` no clone novo, mais um nome de 90 caracteres digitado no `app:create-manager`, visto inteiro nas três larguras.
 
 ## Para o dono decidir
