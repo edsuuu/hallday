@@ -1,16 +1,16 @@
-# Festa
+# hallday
 
 Booking system for party venues and caterers: calendar, quotes, contracts, instalments and event tasks. The same room can never be booked twice for the same time: each occupied half hour is a row under a unique index in the database. The interface and documentation are in Brazilian Portuguese.
 
-[Versão em português](README.md) · [Project page](https://edsuuu.github.io/festa/) · [MIT license](LICENSE)
+[Versão em português](README.md) · [Project page](https://edsuuu.github.io/hallday/) · [MIT license](LICENSE)
 
 ## Install
 
 Requires PHP 8.4 (with `pdo_sqlite`), Composer 2 and Node 24.
 
 ```bash
-git clone https://github.com/edsuuu/festa.git
-cd festa
+git clone https://github.com/edsuuu/hallday.git
+cd hallday
 composer setup
 php artisan app:create-manager   # prompts for e-mail (E-mail), name (Nome) and password (Senha)
 php artisan serve

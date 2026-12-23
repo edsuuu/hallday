@@ -10,7 +10,7 @@ it('keeps the WAL when the copy is missing and drops it after restoring', functi
 
     expect($command)->not->toBeEmpty();
 
-    $folder = sys_get_temp_dir().'/festa-restore-'.bin2hex(random_bytes(6));
+    $folder = sys_get_temp_dir().'/hallday-restore-'.bin2hex(random_bytes(6));
     mkdir($folder.'/database', recursive: true);
 
     $files = ['database.sqlite', 'database.sqlite-wal', 'database.sqlite-shm'];

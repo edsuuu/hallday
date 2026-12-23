@@ -20,7 +20,7 @@ final class InstallmentsDemoSeeder extends Seeder
      */
     public function run(GeneratePlan $generatePlan, PayInstallment $payInstallment): void
     {
-        $user = User::query()->where('email', 'gerente@festa.test')->firstOrFail();
+        $user = User::query()->where('email', 'gerente@hallday.test')->firstOrFail();
         $today = CarbonImmutable::today();
         $parties = Party::query()->where('status', PartyStatus::Held)->orderBy('id')->get();
 

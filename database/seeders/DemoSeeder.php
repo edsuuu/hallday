@@ -28,7 +28,7 @@ final class DemoSeeder extends Seeder
             return;
         }
 
-        if (User::query()->where('email', 'gerente@festa.test')->exists()) {
+        if (User::query()->where('email', 'gerente@hallday.test')->exists()) {
             $this->command?->warn('Os dados de demonstração já estão no banco.');
 
             return;
@@ -39,7 +39,7 @@ final class DemoSeeder extends Seeder
         foreach (['gerente' => UserRole::Manager, 'atendente' => UserRole::Attendant] as $login => $role) {
             (new User)->forceFill([
                 'name' => $role->label().' de demonstração',
-                'email' => $login.'@festa.test',
+                'email' => $login.'@hallday.test',
                 'password' => $password,
                 'role' => $role,
             ])->save();
@@ -54,6 +54,6 @@ final class DemoSeeder extends Seeder
             CalendarDemoSeeder::class,
         ]);
 
-        $this->command?->info('Entre com gerente@festa.test ou atendente@festa.test. Senha: '.$password);
+        $this->command?->info('Entre com gerente@hallday.test ou atendente@hallday.test. Senha: '.$password);
     }
 }

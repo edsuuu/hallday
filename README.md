@@ -1,18 +1,18 @@
-# Festa
+# hallday
 
 Sistema para salão de festas e buffet: calendário, orçamento, contrato, parcelas e tarefas, do primeiro contato à festa realizada. O mesmo espaço nunca é reservado duas vezes no mesmo horário: cada meia hora ocupada é uma linha com índice único no banco, então nem dois atendentes clicando juntos passam.
 
-[English version](README.en.md) · [Página do projeto](https://edsuuu.github.io/festa/) · Licença [MIT](LICENSE)
+[English version](README.en.md) · [Página do projeto](https://edsuuu.github.io/hallday/) · Licença [MIT](LICENSE)
 
-O nome é provisório. Uma instalação atende um negócio, e quem usa é a equipe do salão.
+Uma instalação atende um negócio, e quem usa é a equipe do salão.
 
 ## Instalar
 
 Precisa de PHP 8.4 (com `pdo_sqlite`), Composer 2 e Node 24. O banco é um arquivo SQLite, sem serviço para configurar.
 
 ```bash
-git clone https://github.com/edsuuu/festa.git
-cd festa
+git clone https://github.com/edsuuu/hallday.git
+cd hallday
 composer setup
 php artisan app:create-manager
 php artisan serve

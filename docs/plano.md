@@ -1,4 +1,4 @@
-# Festa: plano
+# hallday: plano
 
 **Objetivo:** o salão controla do orçamento à festa realizada, com a garantia de que o mesmo espaço nunca é reservado duas vezes no mesmo horário, nem com pedidos simultâneos.
 
@@ -16,7 +16,7 @@ Resultado esperado: os 22 critérios de `docs/objetivo.md` com evidência, `comp
 
 - Máquina dividida com outros 14 times. `vez` é `python3 ../programa/bin/vez`. Todo comando de prova, `composer install`, `npm ci`, `npm run build`, PHPStan e suíte roda com `vez pesado 3` na frente. Tudo que captura ou grava tela roda com `vez tela 1` e só enxerga a página do produto. Nunca usar `vez` para subir servidor.
 - Servidor só em `127.0.0.1`, na primeira porta livre de 4190 a 4199 (`lsof -iTCP:<porta> -sTCP:LISTEN`). Vite em modo dev, se precisar, com `--port` nessa faixa e `--strictPort`. Encerrar pelo PID só o que você subiu.
-- Temporários só em pasta criada com `mktemp -d /private/tmp/festa-XXXXXX`. Escrever só nela e na pasta do projeto.
+- Temporários só em pasta criada com `mktemp -d /private/tmp/hallday-XXXXXX`. Escrever só nela e na pasta do projeto.
 - Sem `sudo`, sem instalar programa no sistema, sem mexer no macOS. Navegador do Playwright fica dentro do projeto (`PLAYWRIGHT_BROWSERS_PATH=0`).
 - Dependência nova só da T1. Se outra tarefa precisar, registra o motivo em `docs/decisoes.md` e a versão exata.
 - Código em inglês; rota, tela, mensagem e comentário em português. `declare(strict_types=1)`, classes `final`, early return, sem abreviação. Skills: `ponytail`, `style-edsu`, `clean-code`, `clean-architecture`, `laravel-best-practices`; tela usa também `front-end-design-system` e `design-motion-principles`.
@@ -81,7 +81,7 @@ T2, T3, T4 e T6 rodam em paralelo. T5 começa quando a T2 termina e pode rodar j
 - **Papel:** staff · **Modelo:** opus · **Effort:** high · **Depende:** nada
 - **Arquivos:**
   - Base: cópia do template conforme `docs/arquitetura.md` ("Base"), com o que sai removido, inclusive a senha esquecida por e-mail e o apagar a própria conta; o formulário de login envia para `login.store`. `composer.json`, `composer.lock`, `package.json`, `package-lock.json` com versões exatas da stack, fontes e Playwright; `.env.example`, `.env.testing` (chave de teste feita de zeros), `.gitignore`, `phpstan.neon`, `config/database.php` (SQLite: `journal_mode` WAL, `busy_timeout` 10000, `synchronous` FULL, `transaction_mode` IMMEDIATE, `pragmas` com `fullfsync` 1), `config/app.php`, `config/fortify.php`.
-  - Esquema: `database/migrations/2026_12_22_000000_create_festa_tables.php` com todas as tabelas da arquitetura; a migration de `users` copiada do template ganha `role` e `active` e perde `password_reset_tokens`; referências a usuário com `restrict`; todos os models de `app/Models`; factories de `Space`, `Customer`, `Package`, `Party`, `PartyItem`, `Installment`, `Task`, `TaskTemplate`.
+  - Esquema: `database/migrations/2026_12_22_000000_create_hallday_tables.php` com todas as tabelas da arquitetura; a migration de `users` copiada do template ganha `role` e `active` e perde `password_reset_tokens`; referências a usuário com `restrict`; todos os models de `app/Models`; factories de `Space`, `Customer`, `Package`, `Party`, `PartyItem`, `Installment`, `Task`, `TaskTemplate`.
   - Domínio: `app/Domain/{Money,SlotRange,PartyStatus}.php`, `app/Domain/Exceptions/{SpaceUnavailable,InvalidTransition,InvalidPeriod,PlanMismatch}.php`.
   - Actions: `app/Actions/Parties/{CreateQuote,HoldParty,ReleaseHold}.php`; `app/Actions/Tasks/GenerateTasksFromTemplates.php` sem efeito, para a T6 preencher.
   - Console: `app/Console/Commands/{CreateManager,CheckIntegrity}.php`. `CreateManager` com e-mail que já existe pede confirmação e então redefine a senha, reativa e desliga o 2FA. `CheckIntegrity` completo, com as conferências da linha "Estado gravado incoerente" da tabela de falhas da arquitetura.

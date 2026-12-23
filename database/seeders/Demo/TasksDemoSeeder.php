@@ -23,7 +23,7 @@ final class TasksDemoSeeder extends Seeder
             TaskTemplate::query()->create(['title' => $title, 'days_before' => $daysBefore]);
         }
 
-        $attendant = User::query()->where('email', 'atendente@festa.test')->firstOrFail();
+        $attendant = User::query()->where('email', 'atendente@hallday.test')->firstOrFail();
         $party = Party::query()->where('status', PartyStatus::Held)->orderBy('id')->firstOrFail();
         $today = CarbonImmutable::today();
 

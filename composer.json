@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "edsuuu/festa",
+    "name": "edsuuu/hallday",
     "type": "project",
     "description": "Controle de salão de festas: do orçamento à festa realizada, sem reserva dupla.",
     "keywords": [

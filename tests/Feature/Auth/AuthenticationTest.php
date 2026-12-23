@@ -18,9 +18,9 @@ test('login screen can be rendered', function (): void {
 test('erro de login aparece na tela com o e-mail digitado', function (): void {
     $this->followingRedirects()
         ->from(route('login'))
-        ->post(route('login.store'), ['email' => 'ninguem@festa.test', 'password' => 'errada'])
+        ->post(route('login.store'), ['email' => 'ninguem@hallday.test', 'password' => 'errada'])
         ->assertSee(__('auth.failed'))
-        ->assertSee('ninguem@festa.test');
+        ->assertSee('ninguem@hallday.test');
 });
 
 test('sexta tentativa em um minuto é barrada', function (): void {

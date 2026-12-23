@@ -1,4 +1,4 @@
-# Festa: decisões
+# hallday: decisões
 
 Tomadas no planejamento, sem aprovação prévia. Alternativas e motivos em `docs/arquitetura.md`. O `style-edsu` manda perguntar antes de criar migration, regra de negócio e teste unitário; aqui a resposta fica registrada para o dono rever.
 
@@ -182,7 +182,7 @@ Onde a correção ficou diferente da sugerida, e por quê:
 - A primeira dobra é o print do calendário. O movimento da página é a disputa: três pedidos para o mesmo sábado numa faixa de meias horas, com a mesma regra e a mesma mensagem de recusa do produto. Sem JavaScript ela mostra o resultado parado.
 - A página tem CSS próprio em `site/`, com os valores de `tokens.css` copiados, porque o GitHub Pages publica só `site/`. Segue o tema do sistema.
 - Mídia para a T9: `calendario.png`, `conflito.png`, `orcamento.png` e `hoje.png` em 1440x900; `contrato.png` e `parcelas.png` em 1024x768, para o texto continuar legível; `calendario-375.png` em 375x812 ou mais alto. A página corta pelo topo.
-- Os links para README e limites apontam para `github.com/edsuuu/festa`, que só existe depois da publicação. Conduta e segurança usam o aviso privado do GitHub, que precisa ser ligado no repositório.
+- Os links para README e limites apontam para `github.com/edsuuu/hallday`, que só existe depois da publicação. Conduta e segurança usam o aviso privado do GitHub, que precisa ser ligado no repositório.
 - O CI roda também `qa/contrast.mjs` e `qa/check-site.mjs --sem-midia`. Depois que a T9 gravar a mídia, `--sem-midia` pode sair.
 - `site/` vai para o GitHub Pages por `.github/workflows/pages.yml`, com envio e publicação em jobs separados.
 

@@ -118,13 +118,13 @@ test('gerente cria usuário que entra com a senha definida', function (): void {
 
     $screen = Livewire::test(Users::class);
 
-    $screen->set('name', 'Bia Atendente')->set('email', 'Bia@Festa.test')->set('role', 'attendant')
+    $screen->set('name', 'Bia Atendente')->set('email', 'Bia@hallday.test')->set('role', 'attendant')
         ->set('password', 'segredo-da-bia')->set('password_confirmation', 'segredo-da-bia')
         ->call('save')->assertHasNoErrors();
 
     $screen->assertSet('password', '')->assertSee('Bia Atendente');
 
-    $user = User::query()->where('email', 'bia@festa.test')->sole();
+    $user = User::query()->where('email', 'bia@hallday.test')->sole();
 
     expect($user->role)->toBe(UserRole::Attendant)->and($user->active)->toBeTrue();
 
@@ -134,16 +134,16 @@ test('gerente cria usuário que entra com a senha definida', function (): void {
 });
 
 test('dados inválidos não criam usuário', function (string $field, string $value): void {
-    $this->actingAs(User::factory()->manager()->create(['email' => 'chefe@festa.test']));
+    $this->actingAs(User::factory()->manager()->create(['email' => 'chefe@hallday.test']));
 
     Livewire::test(Users::class)
-        ->set('name', 'Bia')->set('email', 'bia@festa.test')->set('role', 'attendant')
+        ->set('name', 'Bia')->set('email', 'bia@hallday.test')->set('role', 'attendant')
         ->set('password', 'segredo-da-bia')->set('password_confirmation', 'segredo-da-bia')
         ->set($field, $value)
         ->call('save')->assertHasErrors();
 
     $this->assertDatabaseCount('users', 1);
-})->with([['name', ''], ['email', 'nada'], ['email', 'CHEFE@festa.test'], ['role', 'admin'], ['password', 'curta'], ['password_confirmation', 'outra-senha']]);
+})->with([['name', ''], ['email', 'nada'], ['email', 'CHEFE@hallday.test'], ['role', 'admin'], ['password', 'curta'], ['password_confirmation', 'outra-senha']]);
 
 test('gerente edita nome, e-mail e papel', function (): void {
     $this->actingAs(User::factory()->manager()->create());

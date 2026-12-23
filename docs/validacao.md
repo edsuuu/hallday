@@ -1,4 +1,4 @@
-# Festa: validação da v1
+# hallday: validação da v1
 
 Validação final em 2026-12-23, das 04h52 às 05h10, por um QA que não escreveu o código nem o roteiro. macOS ARM64, PHP 8.4.20, Composer 2.9.7, Node 24.15.0, Chrome sem janela. Clone novo da `main` (commit `5d15d80`, já com a correção do B2) em pasta temporária, com os caches do Composer e do npm vazios. Tudo abaixo foi executado de novo.
 
@@ -20,9 +20,9 @@ Validação final em 2026-12-23, das 04h52 às 05h10, por um QA que não escreve
 ## Como repetir
 
 ```bash
-git clone <repositório> /private/tmp/festa-qa && (cd /private/tmp/festa-qa && composer setup)
+git clone <repositório> /private/tmp/hallday-qa && (cd /private/tmp/hallday-qa && composer setup)
 npm ci
-QA_APP=/private/tmp/festa-qa node qa/roteiro.mjs   # apaga o banco do clone e regrava site/media/
+QA_APP=/private/tmp/hallday-qa node qa/roteiro.mjs   # apaga o banco do clone e regrava site/media/
 ```
 
 Nesta rodada: `86 de 86 conferências passaram.`, saída 0. O roteiro foi rodado de dentro do clone, para não trocar as mídias versionadas. A saída completa guardada é a da T9, com 85 conferências, anterior à que entrou com o B2: [`roteiro.log`](validacao/T9/roteiro.log) e [`testes.log`](validacao/T9/testes.log).

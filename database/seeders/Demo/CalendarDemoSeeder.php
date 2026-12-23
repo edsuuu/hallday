@@ -33,7 +33,7 @@ final class CalendarDemoSeeder extends Seeder
         ConfirmParty $confirmParty,
         CompleteParty $completeParty,
     ): void {
-        $user = User::query()->where('email', 'gerente@festa.test')->firstOrFail();
+        $user = User::query()->where('email', 'gerente@hallday.test')->firstOrFail();
         $spaces = Space::query()->orderBy('id')->get();
         $customers = Customer::query()->orderBy('id')->get();
         $today = CarbonImmutable::today();

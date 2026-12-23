@@ -10,7 +10,7 @@ test('cria o gerente, que entra mesmo com e-mail digitado em maiúsculas', funct
     $password = Str::password(16);
 
     $this->command('app:create-manager')
-        ->expectsQuestion('E-mail', 'Dona@Festa.test')
+        ->expectsQuestion('E-mail', 'Dona@hallday.test')
         ->expectsQuestion('Nome', 'Dona do Salão')
         ->expectsQuestion('Senha', $password)
         ->expectsQuestion('Repita a senha', $password)
@@ -18,7 +18,7 @@ test('cria o gerente, que entra mesmo com e-mail digitado em maiúsculas', funct
 
     expect(User::query()->sole()->isManager())->toBeTrue();
 
-    $this->post(route('login.store'), ['email' => 'Dona@Festa.test', 'password' => $password])->assertRedirect(route('today'));
+    $this->post(route('login.store'), ['email' => 'Dona@hallday.test', 'password' => $password])->assertRedirect(route('today'));
     $this->assertAuthenticated();
 });
 
@@ -51,7 +51,7 @@ test('sem confirmação ou com senha diferente nada muda', function (): void {
         ->assertExitCode(0);
 
     $this->command('app:create-manager')
-        ->expectsQuestion('E-mail', 'outra@festa.test')
+        ->expectsQuestion('E-mail', 'outra@hallday.test')
         ->expectsQuestion('Nome', 'Outra')
         ->expectsQuestion('Senha', Str::password(16))
         ->expectsQuestion('Repita a senha', Str::password(16))

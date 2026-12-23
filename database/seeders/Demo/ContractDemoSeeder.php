@@ -21,7 +21,7 @@ final class ContractDemoSeeder extends Seeder
     {
         Setting::query()->updateOrCreate(['key' => 'company_name'], ['value' => 'Salão de Demonstração']);
 
-        $user = User::query()->where('email', 'gerente@festa.test')->firstOrFail();
+        $user = User::query()->where('email', 'gerente@hallday.test')->firstOrFail();
         $party = Party::query()->where('status', PartyStatus::Held)->orderBy('id')->firstOrFail();
 
         $generateContract->handle($party, $user);

@@ -1,4 +1,4 @@
-# Festa: arquitetura
+# hallday: arquitetura
 
 Critérios em `docs/objetivo.md`. Tarefas em `docs/plano.md`. Decisões tomadas sem o dono em `docs/decisoes.md`.
 

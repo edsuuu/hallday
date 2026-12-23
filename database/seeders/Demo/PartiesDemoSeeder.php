@@ -20,7 +20,7 @@ final class PartiesDemoSeeder extends Seeder
      */
     public function run(CreateQuote $createQuote, HoldParty $holdParty): void
     {
-        $user = User::query()->where('email', 'gerente@festa.test')->firstOrFail();
+        $user = User::query()->where('email', 'gerente@hallday.test')->firstOrFail();
         $spaces = Space::query()->orderBy('id')->get();
         $customers = Customer::query()->orderBy('id')->get();
         $saturday = CarbonImmutable::today()->next(CarbonImmutable::SATURDAY);

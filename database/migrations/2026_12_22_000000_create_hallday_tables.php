@@ -8,8 +8,16 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Este arquivo mudou de nome com o produto. Quem instalou antes já tem as
+     * tabelas, e o Laravel tentaria criá-las de novo no próximo migrate.
+     */
     public function up(): void
     {
+        if (Schema::hasTable('parties')) {
+            return;
+        }
+
         Schema::create('spaces', function (Blueprint $table): void {
             $table->id();
             $table->string('name');

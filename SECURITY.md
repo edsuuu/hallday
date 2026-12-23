@@ -2,7 +2,7 @@
 
 ## Avisar uma falha
 
-Não abra issue pública. Use [Report a vulnerability](https://github.com/edsuuu/festa/security/advisories/new), na aba Security do repositório. Diga o que acontece, como repetir e o que alguém conseguiria fazer. Não inclua dados de clientes reais.
+Não abra issue pública. Use [Report a vulnerability](https://github.com/edsuuu/hallday/security/advisories/new), na aba Security do repositório. Diga o que acontece, como repetir e o que alguém conseguiria fazer. Não inclua dados de clientes reais.
 
 A resposta vem por ali. O projeto é mantido em tempo livre e não promete prazo.
 

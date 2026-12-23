@@ -1,6 +1,6 @@
-# Festa: objetivo
+# hallday: objetivo
 
-Nome provisório. Slug `festa`. Licença MIT.
+Slug `hallday`. Licença MIT.
 
 ## Para quem
 
@@ -94,7 +94,7 @@ Cada um se confere com sim ou não. O comando ou a evidência vai para `docs/val
 
 ## Depende do dono
 
-- Publicar em `edsuuu/festa` e ligar o GitHub Pages. O CI só roda de verdade depois disso.
+- Publicar em `edsuuu/hallday` e ligar o GitHub Pages. O CI só roda de verdade depois disso.
 - Nome definitivo.
 - Revisão jurídica do modelo de contrato. O que vem no sistema é um exemplo, não aconselhamento.
 - Teste de queda de energia na máquina do salão. Aqui só se prova a configuração do banco (`synchronous` FULL) e a restauração da cópia.

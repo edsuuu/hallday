@@ -31,11 +31,11 @@ test('profile information can be updated', function (): void {
 });
 
 test('e-mail é guardado em minúsculas e não repete o de outra pessoa', function (): void {
-    User::factory()->create(['email' => 'ana@festa.test']);
+    User::factory()->create(['email' => 'ana@hallday.test']);
     $this->actingAs($user = User::factory()->create());
 
-    Livewire::test(Profile::class)->set('email', 'ANA@festa.test')->call('updateProfileInformation')->assertHasErrors('email');
-    Livewire::test(Profile::class)->set('email', 'Bia@festa.test')->call('updateProfileInformation')->assertHasNoErrors();
+    Livewire::test(Profile::class)->set('email', 'ANA@hallday.test')->call('updateProfileInformation')->assertHasErrors('email');
+    Livewire::test(Profile::class)->set('email', 'Bia@hallday.test')->call('updateProfileInformation')->assertHasNoErrors();
 
-    expect($user->fresh()?->email)->toBe('bia@festa.test');
+    expect($user->fresh()?->email)->toBe('bia@hallday.test');
 });
