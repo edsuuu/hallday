@@ -569,6 +569,12 @@ main section[id],
     font-weight: 600;
 }
 
+@media (width >= 60rem) {
+    .verdict {
+        min-height: 0;
+    }
+}
+
 .verdict.is-danger {
     color: var(--danger-ink);
 }
