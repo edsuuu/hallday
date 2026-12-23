@@ -471,6 +471,17 @@ main section[id],
     gap: 0.5rem;
 }
 
+@media (width < 23rem) {
+    .line {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: 'who' 'act' 'time';
+    }
+
+    .act {
+        justify-content: flex-start;
+    }
+}
+
 .slots,
 .span {
     grid-area: time;
@@ -553,7 +564,7 @@ main section[id],
 
 .verdict {
     min-height: 3.1em;
-    margin-top: 1rem;
+    margin-block: 1rem;
     color: var(--ink);
     font-weight: 600;
 }
@@ -665,6 +676,11 @@ article p,
 
 .install p {
     margin-bottom: 0.75rem;
+}
+
+.install p a {
+    display: inline-block;
+    padding-block: 0.25rem;
 }
 
 pre {

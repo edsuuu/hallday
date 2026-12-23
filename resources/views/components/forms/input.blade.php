@@ -5,9 +5,9 @@
     'field' => $attributes->wire('model')->value() ?: $attributes->get('name'),
 ])
 
-<div class="grid content-start gap-1.5">
+<div class="grid grid-cols-1 content-start gap-1.5">
     <div class="relative" @if ($viewable) x-data="{ visible: false }" @endif>
-        <label class="grid gap-1.5">
+        <label class="grid grid-cols-1 gap-1.5">
             @if (filled($label))
                 <span class="text-sm font-semibold leading-tight">{{ $label }}</span>
             @endif

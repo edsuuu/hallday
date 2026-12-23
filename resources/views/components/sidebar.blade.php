@@ -34,7 +34,7 @@
         type="button"
         x-on:click="sidebarOpen = false"
         aria-label="Fechar menu"
-        class="flex size-10 cursor-pointer items-center justify-center self-end rounded-sm hover:bg-(--cover-strong) lg:hidden"
+        class="flex size-10 shrink-0 cursor-pointer items-center justify-center self-end rounded-sm hover:bg-(--cover-strong) lg:hidden"
     >
         <x-icon name="x-mark" />
     </button>

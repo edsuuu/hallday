@@ -15,7 +15,7 @@
                 ])
             >
                 <span class="block text-sm font-medium">{{ $item['label'] }}</span>
-                <span class="block font-display text-2xl font-bold tabular-nums">{{ $item['total'] }}</span>
+                <span class="block font-display text-2xl font-bold sm:max-xl:text-xl tabular-nums">{{ $item['total'] }}</span>
                 <span class="block text-sm text-ink-2 tabular-nums">{{ $item['count'] }}</span>
             </button>
         @endforeach

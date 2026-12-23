@@ -38,16 +38,16 @@
             <thead>
                 <tr class="border-b border-ink text-start">
                     <th scope="col" class="py-2 text-start">Item</th>
-                    <th scope="col" class="w-12 py-2 text-end">Qtd.</th>
-                    <th scope="col" class="hidden w-28 py-2 text-end sm:table-cell print:table-cell">Unitário</th>
-                    <th scope="col" class="w-28 py-2 text-end">Valor</th>
+                    <th scope="col" class="w-12 py-2 pe-2 text-end">Qtd.</th>
+                    <th scope="col" class="hidden w-32 py-2 text-end sm:table-cell print:table-cell">Unitário</th>
+                    <th scope="col" class="w-28 py-2 text-end sm:w-32 print:w-32">Valor</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach ($lines as $line)
                     <tr class="break-inside-avoid border-b border-line align-top">
                         <td class="break-words py-2 pe-2">{{ $line['description'] }}</td>
-                        <td class="py-2 text-end tabular-nums">{{ $line['quantity'] }}</td>
+                        <td class="py-2 pe-2 text-end tabular-nums">{{ $line['quantity'] }}</td>
                         <td class="hidden py-2 text-end tabular-nums sm:table-cell print:table-cell">{{ $line['unit'] }}</td>
                         <td class="py-2 text-end tabular-nums">{{ $line['subtotal'] }}</td>
                     </tr>

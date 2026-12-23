@@ -116,6 +116,11 @@ h3,
     color: var(--confirmed-ink);
 }
 
+/* A recusa fica aberta até a pessoa fechar: no fim da página sobra lugar para o botão que ela cobriria. */
+body:has(.toasts .notice-danger) main {
+    margin-bottom: 9rem;
+}
+
 /* Botões e campos */
 
 .btn {
@@ -462,6 +467,17 @@ h3,
     }
 }
 
+@media (width < 22rem) {
+    .tabs {
+        gap: 0.125rem;
+    }
+
+    .tab {
+        padding-inline: 0.125rem;
+        font-size: 0.75rem;
+    }
+}
+
 /* Calendário do mês */
 
 .month {
@@ -526,7 +542,7 @@ h3,
 
 .month-day .day-number {
     justify-self: start;
-    padding: 0.5rem 0.5rem 0.375rem;
+    padding: 0.5rem;
     font-size: 1.625rem;
 }
 
@@ -739,7 +755,7 @@ h3,
         animation-duration: 0.01ms !important;
         animation-delay: 0s !important;
         animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+        transition: none !important;
         scroll-behavior: auto !important;
     }
 }

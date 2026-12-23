@@ -88,7 +88,7 @@
             <ul class="divide-y divide-line">
                 @foreach ($lines as $line)
                     <li wire:key="line-{{ $line['id'] }}" class="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-4 px-4 py-3 text-sm">
-                        <span class="min-w-0 break-words"><strong>{{ $line['description'] }}</strong> <span class="text-ink-2 tabular-nums">{{ $line['detail'] }}</span></span>
+                        <span class="min-w-0 break-words"><strong>{{ $line['description'] }}</strong> <span class="inline-block text-ink-2 tabular-nums">{{ $line['detail'] }}</span></span>
                         <span class="tabular-nums">{{ $line['subtotal'] }}</span>
                     </li>
                 @endforeach

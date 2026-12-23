@@ -8,7 +8,7 @@
     </header>
 
     <div class="mt-8 grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_23rem]">
-        <div class="grid min-w-0 gap-8">
+        <div class="grid min-w-0 grid-cols-1 gap-8">
             <section aria-labelledby="today-parties">
                 <h2 id="today-parties" class="section-title border-b-2 border-ink pb-2">Festas em andamento e nos próximos 7 dias</h2>
 

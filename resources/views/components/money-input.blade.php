@@ -1,4 +1,4 @@
-@props(['label', 'hint' => 'Exemplo: 1.234,56'])
+@props(['label', 'hint' => '1.234,56'])
 
 <x-forms.input
     :label="$label.' (R$)'"

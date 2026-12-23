@@ -21,7 +21,7 @@
 
     <dl class="mt-6 flex flex-wrap border-y-2 border-ink">
         @foreach ($facts as $label => $value)
-            <div class="w-1/2 border-line py-3 pe-6 max-md:first:w-full md:w-1/3 lg:w-auto lg:grow lg:not-first:border-s lg:not-first:ps-6">
+            <div class="w-1/2 border-line py-3 pe-2 md:pe-6 max-md:first:w-full md:w-1/3 lg:w-auto lg:grow lg:not-first:border-s lg:not-first:ps-6">
                 <dt class="text-sm text-ink-2">{{ $label }}</dt>
                 <dd class="font-semibold break-words tabular-nums">{{ $value }}</dd>
             </div>
@@ -126,7 +126,7 @@
                     @endforeach
                 </x-forms.select>
 
-                <div class="grid grid-cols-[minmax(0,1fr)_7rem] gap-3">
+                <div class="grid grid-cols-[minmax(0,1fr)_7rem] gap-3 max-[22rem]:grid-cols-1">
                     <x-forms.input wire:model="startsOn" label="Data de início" type="date" required />
                     <x-forms.input wire:model="startsAt" label="Hora de início" type="time" step="1800" required />
                     <x-forms.input wire:model="endsOn" label="Data do fim" type="date" required />
