@@ -1,6 +1,7 @@
 // QA do zero pelo navegador, sem janela. Roda contra um clone descartável que já passou por `composer setup`:
 // APAGA o banco dele e grava os prints e o vídeo em site/media/ deste repositório.
 // Uso: QA_APP=/private/tmp/<clone> node qa/roteiro.mjs   (Chrome instalado e ffmpeg no PATH)
+// Também grava todas as telas em docs/evidencias/design/. QA_PORT muda a primeira das nove portas tentadas (padrão 4191).
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -14,9 +15,11 @@ if (!app.startsWith('/private/tmp/') && !app.startsWith('/tmp/')) {
 }
 
 const media = fileURLToPath(new URL('../site/media/', import.meta.url));
+const evidence = fileURLToPath(new URL('../docs/evidencias/design/', import.meta.url));
 const shots = `${app}/../shots`;
 const frames = mkdtempSync(`${app}/../frames-`);
 mkdirSync(media, { recursive: true });
+mkdirSync(evidence, { recursive: true });
 mkdirSync(shots, { recursive: true });
 
 const artisan = (...args) => execFileSync('php', ['artisan', ...args], { cwd: app, encoding: 'utf8' });
@@ -38,14 +41,15 @@ const scenario = async (name, run) => {
 
 const freePort = async () => {
     // 4190 fica de fora: o fetch recusa essa porta ("bad port").
-    for (let port = 4191; port <= 4199; port++) {
+    const first = Number(process.env.QA_PORT ?? 4191);
+    for (let port = first; port < first + 9; port++) {
         const free = await new Promise((resolve) => {
             const probe = createServer().once('error', () => resolve(false));
             probe.listen(port, '127.0.0.1', () => probe.close(() => resolve(true)));
         });
         if (free) return port;
     }
-    throw new Error('sem porta livre entre 4191 e 4199');
+    throw new Error(`sem porta livre a partir da ${first}`);
 };
 
 let server = null;
@@ -131,6 +135,7 @@ const noSideScroll = (page) => page.evaluate(() => document.documentElement.scro
 const cutTexts = (page) => page.evaluate(() => [...document.querySelectorAll('body *')]
     .filter((node) => getComputedStyle(node).textOverflow === 'ellipsis' && node.scrollWidth > node.clientWidth && node.checkVisibility({ visibilityProperty: true }))
     .map((node) => node.textContent.trim()));
+const keep = (page, name, options = {}) => page.screenshot({ path: `${evidence}${name}.jpg`, type: 'jpeg', quality: 78, ...options });
 const partyId = (page) => Number(new URL(page.url()).pathname.split('/')[2]);
 
 const createQuote = async (page, { title, customer = 'Marina Exemplo', space = 'Salão Principal', start, from, end = start, to, guests = 80, discount }) => {
@@ -242,8 +247,8 @@ const readmeBlock = (title) => readFileSync(`${app}/README.md`, 'utf8').split(`#
 try {
     artisan('migrate:fresh', '--force');
     const password = artisan('db:seed', '--class=DemoSeeder').match(/Senha: (\S+)/)[1];
-    const managerEmail = 'gerente@festa.test';
-    const attendantEmail = 'atendente@festa.test';
+    const managerEmail = 'gerente@hallday.test';
+    const attendantEmail = 'atendente@hallday.test';
 
     await startServer();
     browser = await chromium.launch({ channel: 'chrome', args: ['--lang=pt-BR'] });
@@ -276,8 +281,14 @@ try {
         const byStatus = Object.fromEntries(styles);
         check(8, 'toda festa do mês mostra a situação em texto', styles.length > 0 && styles.every(([status]) => status), `${styles.length} entradas`);
         check(8, 'situação também pelo tipo de borda', new Set(Object.values(byStatus)).size >= 3, JSON.stringify(byStatus));
+        await manager.getByRole('combobox', { name: 'Espaço' }).selectOption({ label: 'Salão Principal' });
+        await settle(manager);
+        await manager.waitForTimeout(400);
+        await manager.screenshot({ path: `${media}calendario-salao.png` });
         await manager.getByRole('combobox', { name: 'Espaço' }).selectOption({ label: 'Jardim' });
         await settle(manager);
+        await manager.waitForTimeout(400);
+        await manager.screenshot({ path: `${media}calendario-jardim.png` });
         // Com o filtro ligado a entrada omite o nome do espaço, então confere pelo id de cada festa no banco.
         const ids = await manager.locator('table a').evaluateAll((links) => [...new Set(links.map((link) => link.pathname.split('/').pop()))]);
         const spaces = sql(`select group_concat(distinct s.name) from parties p join spaces s on s.id=p.space_id where p.id in (${ids.join(',') || 0})`);
@@ -305,6 +316,12 @@ try {
         const free = await manager.getByText(/sem festas/).locator('visible=true').count();
         check(8, '375 px: o mês vira lista por dia', widths.length > 0 && Math.min(...widths) > 220 && free > 0, `${widths.length} festas em linha própria, a mais estreita com ${Math.min(...widths)} px; ${free} faixas "sem festas"`);
         await manager.screenshot({ path: `${media}calendario-375.png` });
+        for (const [label, name] of [['Salão Principal', 'salao'], ['Jardim', 'jardim']]) {
+            await manager.getByRole('combobox', { name: 'Espaço' }).selectOption({ label });
+            await settle(manager);
+            await manager.waitForTimeout(400);
+            await manager.screenshot({ path: `${media}calendario-${name}-375.png` });
+        }
         await manager.setViewportSize({ width: 1440, height: 900 });
     });
 
@@ -315,6 +332,7 @@ try {
         check(2, 'reserva sobreposta é recusada e cita a festa', /Espaço ocupado por "Aniversário de 15 anos"/.test(message), message);
         check(2, 'recusa não grava nada', sql('select count(*) from occupancies') === before && /Situação: Orçamento|Orçamento/.test(await main(manager)));
         await manager.screenshot({ path: `${media}conflito.png` });
+        await keep(manager, 'estado-conflito');
     });
 
     await scenario('orçamento: total, preço congelado e impressão', async () => {
@@ -356,7 +374,7 @@ try {
         await save();
         await manager.getByRole('textbox', { name: 'Desconto (R$)' }).fill('99.999,00');
         await save();
-        await manager.screenshot({ path: `${shots}/desconto-recusado.png` });
+        await keep(manager, 'estado-desconto-recusado');
         const refusal = `${await alerts(manager)} ${await toasts(manager)} ${await main(manager)}`.match(/O desconto não pode[^.]*soma[^(]*/)?.[0] ?? '';
         await go(manager, `/festas/${id}`);
         check(9, 'desconto maior que os itens é recusado ao editar', refusal !== '' && (await main(manager)).includes('R$ 13.237,99'), refusal || 'sem aviso de recusa');
@@ -389,7 +407,7 @@ try {
         const printed = (await manager.locator('body').innerText()).replace(/\s+/g, ' ');
         check(11, 'impressão sem menus', !(await manager.locator('nav:visible, aside:visible, button:visible').count()));
         check(11, 'impressão com itens, total e validade', /Mesa de doces/.test(printed) && printed.includes('R$ 13.237,99') && /[Vv]álido até \d{2}\/\d{2}\/\d{4}/.test(printed));
-        await manager.screenshot({ path: `${shots}/orcamento-impressao.png`, fullPage: true });
+        await keep(manager, 'papel-orcamento', { fullPage: true });
         // Sem isto a aba segue em modo de impressão, que esconde o menu e os avisos.
         await manager.emulateMedia({ media: null });
 
@@ -498,7 +516,7 @@ try {
         await go(page, `/festas/${cycleId}/contrato/imprimir`);
         await page.emulateMedia({ media: 'print' });
         check(15, 'contrato tem página de impressão sem menus', !(await page.locator('nav:visible, aside:visible, button:visible').count()) && /CONTRATO/.test(await page.locator('body').innerText()));
-        await page.screenshot({ path: `${shots}/contrato-impressao.png`, fullPage: true });
+        await keep(page, 'papel-contrato', { fullPage: true });
         await page.context().close();
     });
 
@@ -654,15 +672,15 @@ try {
         const secret = `Qa-${Math.random().toString(36).slice(2, 12)}9!`;
         await go(manager, '/configuracoes/usuarios');
         await manager.getByRole('textbox', { name: 'Nome' }).fill('Atendente Temporário');
-        await manager.getByRole('textbox', { name: 'E-mail' }).fill('temporario@festa.test');
+        await manager.getByRole('textbox', { name: 'E-mail' }).fill('temporario@hallday.test');
         await manager.getByRole('textbox', { name: 'Senha', exact: true }).fill(secret);
         await manager.getByRole('textbox', { name: 'Repita a senha' }).fill(secret);
         await button(manager, 'Salvar usuário').click();
         await settle(manager);
         const clicks = await open();
         const livewire = await open();
-        await login(clicks, 'temporario@festa.test', secret);
-        await login(livewire, 'temporario@festa.test', secret);
+        await login(clicks, 'temporario@hallday.test', secret);
+        await login(livewire, 'temporario@hallday.test', secret);
         await go(livewire, '/calendario');
         check(19, 'usuário novo entra', clicks.url().endsWith('/hoje'));
         await button(manager, 'Desativar Atendente Temporário').click();
@@ -671,11 +689,11 @@ try {
         await clicks.waitForURL(/login/).catch(() => {});
         check(19, 'desativado vai para o login no clique seguinte', clicks.url().includes('/login'), clicks.url().replace(base, ''));
         await settle(clicks);
-        await clicks.screenshot({ path: `${shots}/desativado.png` });
+        await keep(clicks, 'estado-desativado');
         await livewire.getByRole('button', { name: /Próximo mês/ }).click();
         await livewire.waitForURL(/login/).catch(() => {});
         check(19, 'chamada do Livewire do desativado também cai no login', livewire.url().includes('/login'), livewire.url().replace(base, ''));
-        await login(clicks, 'temporario@festa.test', secret);
+        await login(clicks, 'temporario@hallday.test', secret);
         check(19, 'desativado não entra de novo', clicks.url().includes('/login'), (await main(clicks)).match(/[^.]*(credenciais|incorret|desativad|senha)[^.]*\./i)?.[0]);
         await clicks.context().close();
         await livewire.context().close();
@@ -691,7 +709,6 @@ try {
             await go(phone, path);
             cut.push(...await cutTexts(phone));
             if (!(await noSideScroll(phone))) wide.push(path);
-            await phone.screenshot({ path: `${shots}/375${path.replace(/[/?=]+/g, '-')}.png`, fullPage: true });
         }
         check(20, '375 px sem rolagem horizontal', wide.length === 0, wide.length ? wide.join(', ') : `${paths.length} telas`);
         // A última tela da lista é a de impressão, que não tem menu.
@@ -699,7 +716,7 @@ try {
         await button(phone, 'Abrir menu').click();
         await button(phone, /^Conta de/).click();
         cut.push(...await cutTexts(phone));
-        await phone.screenshot({ path: `${shots}/375-menu.png` });
+        await keep(phone, 'menu-375-claro');
         await phone.context().close();
 
         const dark = await open({ colorScheme: 'dark' });
@@ -707,11 +724,10 @@ try {
         for (const path of ['/hoje', '/calendario', '/festas/10', '/financeiro']) {
             await go(dark, path);
             cut.push(...await cutTexts(dark));
-            await dark.screenshot({ path: `${shots}/escuro${path.replaceAll('/', '-')}.png` });
         }
         await button(dark, /^Conta de/).click();
         cut.push(...await cutTexts(dark));
-        await dark.screenshot({ path: `${shots}/escuro-menu.png` });
+        await keep(dark, 'menu-1440-escuro');
         check(20, 'nenhum texto cortado, com o menu e a conta abertos', cut.length === 0, [...new Set(cut)].join(' | '));
         const luminance = await dark.evaluate(() => {
             const context = document.createElement('canvas').getContext('2d');
@@ -742,6 +758,40 @@ try {
         };
         const [normal, reduced] = [await running('no-preference'), await running('reduce')];
         check(20, 'movimento reduzido: nenhuma animação (controle: com movimento há)', normal > 0 && reduced === 0, `quadros com animação: normal ${normal}, reduzido ${reduced}`);
+    });
+
+    await scenario('todas as telas em três larguras e dois temas (evidências)', async () => {
+        const screens = {
+            hoje: '/hoje', calendario: '/calendario', lista: '/festas', novo: '/festas/nova', ficha: '/festas/10',
+            contrato: `/festas/${cycleId}?aba=contract`, parcelas: `/festas/${cycleId}?aba=installments`, 'tarefas-da-ficha': `/festas/${cycleId}?aba=tasks`, historico: `/festas/${cycleId}?aba=history`,
+            financeiro: '/financeiro', tarefas: '/tarefas', clientes: '/clientes',
+            espacos: '/configuracoes/espacos', pacotes: '/configuracoes/pacotes', 'modelo-de-contrato': '/configuracoes/contrato', 'modelos-de-tarefa': '/configuracoes/tarefas', usuarios: '/configuracoes/usuarios',
+            perfil: '/conta/perfil', impressao: '/festas/10/orcamento/imprimir', 'nao-encontrada': '/nao-existe',
+        };
+        const wide = [];
+        let opened = 0;
+        for (const colorScheme of ['light', 'dark']) {
+            const page = await open({ colorScheme });
+            const theme = colorScheme === 'light' ? 'claro' : 'escuro';
+            const capture = async (name) => {
+                for (const width of [375, 768, 1440]) {
+                    await page.setViewportSize({ width, height: 900 });
+                    await page.waitForTimeout(150);
+                    opened++;
+                    if (!(await noSideScroll(page))) wide.push(`${name} ${width} ${theme}`);
+                    await keep(page, `${name}-${width}-${theme}`);
+                }
+            };
+            await login(page, managerEmail, 'senha errada');
+            await capture('login-recusado');
+            await login(page, managerEmail, password);
+            for (const [name, path] of Object.entries(screens)) {
+                await go(page, path);
+                await capture(name);
+            }
+            await page.context().close();
+        }
+        check(20, 'nenhuma tela com rolagem lateral em 375, 768 e 1440, claro e escuro', wide.length === 0, wide.length ? wide.join(', ') : `${opened} prints`);
     });
 
     await scenario('banco sozinho e integridade', async () => {
@@ -796,6 +846,13 @@ try {
                         image.loading = 'eager';
                         await image.decode().catch(() => {});
                     }
+                    // As orelhas escondem duas folhas; só a escolhida ocupa a tela.
+                    const halls = [];
+                    for (const input of document.querySelectorAll('.halls input')) {
+                        input.click();
+                        halls.push([...document.querySelectorAll('.days picture')].filter((picture) => picture.checkVisibility()).length);
+                    }
+                    document.querySelector('.halls input').click();
                     const video = document.querySelector('video');
                     video.preload = 'auto';
                     video.load();
@@ -806,21 +863,22 @@ try {
                     return {
                         images: document.images.length,
                         broken: [...document.images].filter((image) => !image.naturalWidth).map((image) => image.getAttribute('src')),
+                        halls: halls.join(),
                         duration: video.duration || 0,
                         sideScroll: document.documentElement.scrollWidth > window.innerWidth,
                     };
                 });
-                if (state.broken.length || !state.duration || state.sideScroll) problems.push(`${width} ${colorScheme}: ${JSON.stringify(state)}`);
+                if (state.broken.length || state.halls !== '1,1,1' || !state.duration || state.sideScroll) problems.push(`${width} ${colorScheme}: ${JSON.stringify(state)}`);
                 if (width === 1440 && colorScheme === 'light') console.log(`${state.images} imagens, vídeo de ${state.duration.toFixed(1)} s`);
-                await page.screenshot({ path: `${shots}/site-${width}-${colorScheme === 'light' ? 'claro' : 'escuro'}.png`, fullPage: true });
+                await keep(page, `pagina-${width}-${colorScheme === 'light' ? 'claro' : 'escuro'}`, { fullPage: true });
                 await page.context().close();
             }
         }
         check(22, 'site/ abre do disco com as imagens e o vídeo, sem rolagem lateral, em 375, 768 e 1440, claro e escuro', problems.length === 0, problems.join(' | '));
     });
 
-    // O 403 das telas de configuração é provocado pelo próprio roteiro.
-    const unexpected = [...consoleErrors].filter((line) => !/configuracoes.*403/.test(line));
+    // O 403 das telas de configuração e o 404 do endereço inventado são provocados pelo próprio roteiro.
+    const unexpected = [...consoleErrors].filter((line) => !/configuracoes.*403|nao-existe.*404/.test(line));
     check(20, 'nenhum erro no console do navegador', unexpected.length === 0, unexpected.join(' | '));
 } finally {
     await browser?.close();

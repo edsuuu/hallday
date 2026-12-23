@@ -1,3 +1,6 @@
+// A folha do calendário vira quando a pessoa troca de salão. A troca em si é só CSS.
+document.querySelector('[data-calendar]')?.addEventListener('change', (event) => event.currentTarget.classList.add('is-turned'));
+
 // A disputa da página: a mesma regra do produto, meia hora ocupada por uma festa só.
 const race = document.querySelector('[data-race]');
 

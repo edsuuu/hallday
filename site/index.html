@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Festa: do orçamento à festa realizada, sem reserva dupla</title>
+<title>hallday: do orçamento à festa realizada, sem reserva dupla</title>
 <meta name="description" content="Sistema livre para salão de festas e buffet: calendário, orçamento, contrato, parcelas e tarefas. O mesmo espaço nunca é reservado duas vezes no mesmo horário.">
 <meta name="theme-color" content="#a32817">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -14,12 +14,12 @@
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
 <header class="cover">
-    <strong>Festa</strong>
+    <span class="wordmark">hall<b>day</b></span>
     <nav aria-label="Principal">
         <a href="#disputa">A regra</a>
         <a href="#ciclo">O ciclo</a>
         <a href="#instalar">Instalar</a>
-        <a href="https://github.com/edsuuu/festa">GitHub</a>
+        <a href="https://github.com/edsuuu/hallday">GitHub</a>
     </nav>
 </header>
 
@@ -29,12 +29,28 @@
         <p>Calendário, orçamento, contrato, parcelas e tarefas para salão de festas e buffet. Software livre, instalado no computador do próprio salão.</p>
     </section>
 
-    <figure class="calendar">
-        <picture>
-            <source media="(max-width: 40rem)" srcset="media/calendario-375.png">
-            <img class="shot" src="media/calendario.png" alt="Calendário do mês no Festa: cada dia mostra as festas com horário, espaço e situação; a festa que passa da meia-noite continua no dia seguinte.">
-        </picture>
-    </figure>
+    <form class="calendar" data-calendar aria-label="Calendário do mês, por salão">
+        <fieldset class="halls">
+            <legend>Escolha o salão e veja os dias dele</legend>
+            <label><input type="radio" name="salao" value="todos" autocomplete="off" checked><span>Todos</span></label>
+            <label><input type="radio" name="salao" value="principal" autocomplete="off"><span>Salão Principal</span></label>
+            <label><input type="radio" name="salao" value="jardim" autocomplete="off"><span>Jardim</span></label>
+        </fieldset>
+        <div class="days">
+            <picture>
+                <source media="(max-width: 40rem)" srcset="media/calendario-375.png">
+                <img class="shot" src="media/calendario.png" alt="Calendário do mês no hallday: cada dia mostra as festas com horário, espaço e situação; a festa que passa da meia-noite continua no dia seguinte.">
+            </picture>
+            <picture>
+                <source media="(max-width: 40rem)" srcset="media/calendario-salao-375.png">
+                <img class="shot" src="media/calendario-salao.png" loading="lazy" alt="O mesmo mês só com as festas do Salão Principal: os outros dias aparecem livres.">
+            </picture>
+            <picture>
+                <source media="(max-width: 40rem)" srcset="media/calendario-jardim-375.png">
+                <img class="shot" src="media/calendario-jardim.png" loading="lazy" alt="O mesmo mês só com as festas do Jardim: os outros dias aparecem livres.">
+            </picture>
+        </div>
+    </form>
 
     <section id="disputa" aria-labelledby="disputa-title">
         <h2 id="disputa-title">Um espaço, um horário, uma festa</h2>
@@ -75,7 +91,7 @@
 
         <div class="proof">
             <p>Período encostado passa: a ceia das 23:00 entra depois do casamento. No sistema, quem chega depois lê o nome da festa que está no caminho. O teste automático solta 20 processos disputando o mesmo horário e exige uma reserva e 19 recusas.</p>
-            <img class="shot" src="media/conflito.png" loading="lazy" alt="Ficha de um orçamento no Festa com o aviso de que o espaço já está ocupado, citando a outra festa e o horário dela.">
+            <img class="shot" src="media/conflito.png" loading="lazy" alt="Ficha de um orçamento no hallday com o aviso de que o espaço já está ocupado, citando a outra festa e o horário dela.">
         </div>
     </section>
 
@@ -136,11 +152,11 @@
             <div>
                 <p>Precisa de PHP 8.4, Composer 2 e Node 24. O banco é um arquivo SQLite, sem serviço para configurar.</p>
                 <p>Sem cadastro aberto e sem envio de e-mail: o gerente cria os usuários e define as senhas.</p>
-                <p><a href="https://github.com/edsuuu/festa#readme">Passo a passo, cópia e restauração do banco</a></p>
-                <p><a href="https://github.com/edsuuu/festa#limites-conhecidos">Limites conhecidos</a></p>
+                <p><a href="https://github.com/edsuuu/hallday#readme">Passo a passo, cópia e restauração do banco</a></p>
+                <p><a href="https://github.com/edsuuu/hallday#limites-conhecidos">Limites conhecidos</a></p>
             </div>
-            <pre tabindex="0"><code>git clone https://github.com/edsuuu/festa.git
-cd festa
+            <pre tabindex="0"><code>git clone https://github.com/edsuuu/hallday.git
+cd hallday
 composer setup
 php artisan app:create-manager
 php artisan serve</code></pre>
@@ -151,9 +167,9 @@ php artisan serve</code></pre>
 <footer class="cover">
     <p>Licença MIT.</p>
     <nav aria-label="Projeto">
-        <a href="https://github.com/edsuuu/festa/blob/main/CONTRIBUTING.md">Como contribuir</a>
-        <a href="https://github.com/edsuuu/festa/blob/main/docs/primeiras-tarefas.md">Primeiras tarefas</a>
-        <a href="https://github.com/edsuuu/festa/blob/main/SECURITY.md">Segurança</a>
+        <a href="https://github.com/edsuuu/hallday/blob/main/CONTRIBUTING.md">Como contribuir</a>
+        <a href="https://github.com/edsuuu/hallday/blob/main/docs/primeiras-tarefas.md">Primeiras tarefas</a>
+        <a href="https://github.com/edsuuu/hallday/blob/main/SECURITY.md">Segurança</a>
     </nav>
 </footer>
 </body>
