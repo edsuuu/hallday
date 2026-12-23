@@ -38,15 +38,21 @@
         </fieldset>
         <div class="days">
             <picture>
+                <source media="(max-width: 40rem) and (prefers-color-scheme: dark)" srcset="media/calendario-375-escuro.png">
                 <source media="(max-width: 40rem)" srcset="media/calendario-375.png">
+                <source media="(prefers-color-scheme: dark)" srcset="media/calendario-escuro.png">
                 <img class="shot" src="media/calendario.png" alt="Calendário do mês no hallday: cada dia mostra as festas com horário, espaço e situação; a festa que passa da meia-noite continua no dia seguinte.">
             </picture>
             <picture>
+                <source media="(max-width: 40rem) and (prefers-color-scheme: dark)" srcset="media/calendario-salao-375-escuro.png">
                 <source media="(max-width: 40rem)" srcset="media/calendario-salao-375.png">
+                <source media="(prefers-color-scheme: dark)" srcset="media/calendario-salao-escuro.png">
                 <img class="shot" src="media/calendario-salao.png" loading="lazy" alt="O mesmo mês só com as festas do Salão Principal: os outros dias aparecem livres.">
             </picture>
             <picture>
+                <source media="(max-width: 40rem) and (prefers-color-scheme: dark)" srcset="media/calendario-jardim-375-escuro.png">
                 <source media="(max-width: 40rem)" srcset="media/calendario-jardim-375.png">
+                <source media="(prefers-color-scheme: dark)" srcset="media/calendario-jardim-escuro.png">
                 <img class="shot" src="media/calendario-jardim.png" loading="lazy" alt="O mesmo mês só com as festas do Jardim: os outros dias aparecem livres.">
             </picture>
         </div>
@@ -128,7 +134,10 @@
                 <h3>O que precisa de você antes do fim do dia</h3>
                 <p>Festas em andamento e dos próximos sete dias, parcelas vencidas, pré-reservas que passaram do prazo e tarefas atrasadas, cada uma com o link.</p>
             </div>
-            <img class="shot" src="media/hoje.png" loading="lazy" alt="Painel Hoje com as próximas festas, parcelas atrasadas e tarefas pendentes.">
+            <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="media/hoje-escuro.png">
+                <img class="shot" src="media/hoje.png" loading="lazy" alt="Painel Hoje com as próximas festas, parcelas atrasadas e tarefas pendentes.">
+            </picture>
         </article>
     </section>
 
@@ -141,7 +150,10 @@
             <p id="video-text">Gravação sem som: orçamento, pré-reserva, parcelas, contrato e confirmação.</p>
         </div>
         <figure class="phone">
-            <img class="shot" src="media/calendario-375.png" loading="lazy" alt="O mesmo calendário no celular, como lista por dia.">
+            <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="media/calendario-375-escuro.png">
+                <img class="shot" src="media/calendario-375.png" loading="lazy" alt="O mesmo calendário no celular, como lista por dia.">
+            </picture>
             <figcaption>No celular o mês vira lista, e os dias livres se juntam numa linha.</figcaption>
         </figure>
     </section>
