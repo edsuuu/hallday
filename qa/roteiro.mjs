@@ -135,7 +135,13 @@ const noSideScroll = (page) => page.evaluate(() => document.documentElement.scro
 const cutTexts = (page) => page.evaluate(() => [...document.querySelectorAll('body *')]
     .filter((node) => getComputedStyle(node).textOverflow === 'ellipsis' && node.scrollWidth > node.clientWidth && node.checkVisibility({ visibilityProperty: true }))
     .map((node) => node.textContent.trim()));
-const keep = (page, name, options = {}) => page.screenshot({ path: `${evidence}${name}.jpg`, type: 'jpeg', quality: 78, ...options });
+// Sem animações o print mostra o fim da transição, não o menu no meio do caminho.
+const keep = (page, name, options = {}) => page.screenshot({ path: `${evidence}${name}.jpg`, type: 'jpeg', quality: 78, animations: 'disabled', ...options });
+const openAccount = async (page) => {
+    await button(page, /^Conta de/).click();
+    await page.getByRole('link', { name: 'Minha conta' }).waitFor();
+    await page.waitForTimeout(300);
+};
 const partyId = (page) => Number(new URL(page.url()).pathname.split('/')[2]);
 
 const createQuote = async (page, { title, customer = 'Marina Exemplo', space = 'Salão Principal', start, from, end = start, to, guests = 80, discount }) => {
@@ -242,6 +248,16 @@ const record = async (page) => {
     };
 };
 
+// As três folhas da primeira dobra: todos os espaços e cada salão. Quem chama já abriu o calendário.
+const keepHalls = async (page, suffix) => {
+    for (const [label, name] of [['Todos', ''], ['Salão Principal', '-salao'], ['Jardim', '-jardim']]) {
+        await page.getByRole('combobox', { name: 'Espaço' }).selectOption({ label });
+        await settle(page);
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${media}calendario${name}${suffix}.png` });
+    }
+};
+
 const readmeBlock = (title) => readFileSync(`${app}/README.md`, 'utf8').split(`## ${title}`)[1].match(/```bash\n([\s\S]*?)```/)[1].trim();
 
 try {
@@ -271,8 +287,18 @@ try {
     });
 
     await scenario('calendário, painel e celular (prints da demonstração)', async () => {
+        // O tema é lido quando a página abre.
+        await manager.emulateMedia({ colorScheme: 'dark' });
+        await go(manager, '/hoje');
+        await manager.screenshot({ path: `${media}hoje-escuro.png` });
         await go(manager, '/calendario');
-        await manager.screenshot({ path: `${media}calendario.png` });
+        await keepHalls(manager, '-escuro');
+        await manager.setViewportSize({ width: 375, height: 812 });
+        await go(manager, '/calendario');
+        await keepHalls(manager, '-375-escuro');
+        await manager.setViewportSize({ width: 1440, height: 900 });
+        await manager.emulateMedia({ colorScheme: 'light' });
+        await go(manager, '/calendario');
         const styles = await manager.locator('table a').evaluateAll((links) => links.map((link) => {
             const status = ['Orçamento', 'Pré-reserva', 'Confirmada', 'Realizada'].find((word) => link.innerText.includes(word));
             const box = [link, ...link.querySelectorAll('*'), link.parentElement].map((node) => getComputedStyle(node)).find((style) => parseFloat(style.borderTopWidth) > 0);
@@ -281,14 +307,7 @@ try {
         const byStatus = Object.fromEntries(styles);
         check(8, 'toda festa do mês mostra a situação em texto', styles.length > 0 && styles.every(([status]) => status), `${styles.length} entradas`);
         check(8, 'situação também pelo tipo de borda', new Set(Object.values(byStatus)).size >= 3, JSON.stringify(byStatus));
-        await manager.getByRole('combobox', { name: 'Espaço' }).selectOption({ label: 'Salão Principal' });
-        await settle(manager);
-        await manager.waitForTimeout(400);
-        await manager.screenshot({ path: `${media}calendario-salao.png` });
-        await manager.getByRole('combobox', { name: 'Espaço' }).selectOption({ label: 'Jardim' });
-        await settle(manager);
-        await manager.waitForTimeout(400);
-        await manager.screenshot({ path: `${media}calendario-jardim.png` });
+        await keepHalls(manager, '');
         // Com o filtro ligado a entrada omite o nome do espaço, então confere pelo id de cada festa no banco.
         const ids = await manager.locator('table a').evaluateAll((links) => [...new Set(links.map((link) => link.pathname.split('/').pop()))]);
         const spaces = sql(`select group_concat(distinct s.name) from parties p join spaces s on s.id=p.space_id where p.id in (${ids.join(',') || 0})`);
@@ -315,13 +334,7 @@ try {
         const widths = await manager.locator('main a[href*="/festas/"]:visible:not([href$="/nova"])').evaluateAll((links) => links.map((link) => Math.round(link.getBoundingClientRect().width)));
         const free = await manager.getByText(/sem festas/).locator('visible=true').count();
         check(8, '375 px: o mês vira lista por dia', widths.length > 0 && Math.min(...widths) > 220 && free > 0, `${widths.length} festas em linha própria, a mais estreita com ${Math.min(...widths)} px; ${free} faixas "sem festas"`);
-        await manager.screenshot({ path: `${media}calendario-375.png` });
-        for (const [label, name] of [['Salão Principal', 'salao'], ['Jardim', 'jardim']]) {
-            await manager.getByRole('combobox', { name: 'Espaço' }).selectOption({ label });
-            await settle(manager);
-            await manager.waitForTimeout(400);
-            await manager.screenshot({ path: `${media}calendario-${name}-375.png` });
-        }
+        await keepHalls(manager, '-375');
         await manager.setViewportSize({ width: 1440, height: 900 });
     });
 
@@ -700,8 +713,9 @@ try {
     });
 
     await scenario('375 px, tema escuro e movimento reduzido', async () => {
-        const phone = await open({ viewport: { width: 375, height: 812 } });
-        await login(phone, managerEmail, password);
+        // O login aceita poucas tentativas por minuto: daqui em diante as telas usam a sessão do gerente.
+        const storageState = await manager.context().storageState();
+        const phone = await open({ viewport: { width: 375, height: 812 }, storageState });
         const paths = ['/hoje', '/calendario', '/festas', '/festas/nova', `/festas/${cycleId ?? 10}`, ...['contract', 'installments', 'tasks', 'history'].map((tab) => `/festas/10?aba=${tab}`), '/financeiro', '/tarefas', '/clientes', '/configuracoes/usuarios', '/configuracoes/pacotes', '/festas/10/orcamento/imprimir'];
         const wide = [];
         const cut = [];
@@ -714,20 +728,34 @@ try {
         // A última tela da lista é a de impressão, que não tem menu.
         await go(phone, '/hoje');
         await button(phone, 'Abrir menu').click();
-        await button(phone, /^Conta de/).click();
+        await openAccount(phone);
         cut.push(...await cutTexts(phone));
         await keep(phone, 'menu-375-claro');
         await phone.context().close();
 
-        const dark = await open({ colorScheme: 'dark' });
-        await login(dark, managerEmail, password);
+        const dark = await open({ colorScheme: 'dark', storageState });
         for (const path of ['/hoje', '/calendario', '/festas/10', '/financeiro']) {
             await go(dark, path);
             cut.push(...await cutTexts(dark));
         }
-        await button(dark, /^Conta de/).click();
+        await openAccount(dark);
         cut.push(...await cutTexts(dark));
         await keep(dark, 'menu-1440-escuro');
+
+        const name = sql(`select name from users where email='${managerEmail}'`);
+        sql(`update users set name='Maria Aparecida dos Santos Albuquerque de Vasconcellos Superlongosobrenomesemespaco' where email='${managerEmail}'`);
+        const long = await open({ storageState });
+        for (const width of [375, 768, 1440]) {
+            await long.setViewportSize({ width, height: 900 });
+            await go(long, '/hoje');
+            if (width < 1024) await button(long, 'Abrir menu').click();
+            await openAccount(long);
+            cut.push(...await cutTexts(long));
+            if (!(await noSideScroll(long))) cut.push(`rolagem lateral em ${width}`);
+            await keep(long, `menu-nome-longo-${width}`);
+        }
+        await long.context().close();
+        sql(`update users set name='${name}' where email='${managerEmail}'`);
         check(20, 'nenhum texto cortado, com o menu e a conta abertos', cut.length === 0, [...new Set(cut)].join(' | '));
         const luminance = await dark.evaluate(() => {
             const context = document.createElement('canvas').getContext('2d');
@@ -739,8 +767,7 @@ try {
         await dark.context().close();
 
         const running = async (reducedMotion) => {
-            const page = await open({ reducedMotion });
-            await login(page, managerEmail, password);
+            const page = await open({ reducedMotion, storageState });
             await go(page, '/calendario');
             await page.evaluate(() => {
                 window.moved = 0;
@@ -770,10 +797,10 @@ try {
         };
         const wide = [];
         let opened = 0;
+        const storageState = await manager.context().storageState();
         for (const colorScheme of ['light', 'dark']) {
-            const page = await open({ colorScheme });
             const theme = colorScheme === 'light' ? 'claro' : 'escuro';
-            const capture = async (name) => {
+            const capture = async (page, name) => {
                 for (const width of [375, 768, 1440]) {
                     await page.setViewportSize({ width, height: 900 });
                     await page.waitForTimeout(150);
@@ -782,12 +809,15 @@ try {
                     await keep(page, `${name}-${width}-${theme}`);
                 }
             };
-            await login(page, managerEmail, 'senha errada');
-            await capture('login-recusado');
-            await login(page, managerEmail, password);
+            const stranger = await open({ colorScheme });
+            await login(stranger, `ninguem-${theme}@hallday.test`, 'senha errada');
+            await capture(stranger, 'login-recusado');
+            await stranger.context().close();
+            const page = await open({ colorScheme, storageState });
             for (const [name, path] of Object.entries(screens)) {
                 await go(page, path);
-                await capture(name);
+                if (page.url().includes('/login')) throw new Error('a sessão do gerente caiu');
+                await capture(page, name);
             }
             await page.context().close();
         }
