@@ -1,0 +1,33 @@
+CONTRATO DE LOCAÇÃO DE ESPAÇO PARA FESTA
+(Modelo de exemplo. Revise com um advogado antes de usar.)
+
+CONTRATADA: {{empresa.nome}}, documento {{empresa.documento}}, endereço {{empresa.endereco}}.
+CONTRATANTE: {{cliente.nome}}, documento {{cliente.documento}}, telefone {{cliente.telefone}}, e-mail {{cliente.email}}.
+
+1. OBJETO
+Uso do espaço {{espaco.nome}} para "{{festa.titulo}}", em {{festa.data}}, das {{festa.inicio}} às {{festa.fim}}, para {{festa.convidados}} convidados.
+
+2. ITENS CONTRATADOS
+{{itens}}
+
+Desconto: {{desconto}}
+Total: {{total}}
+
+3. PAGAMENTO
+{{parcelas}}
+
+4. CANCELAMENTO
+Em caso de cancelamento, as parcelas em aberto deixam de ser cobradas. A devolução do que já foi pago será combinada por escrito entre as partes.
+
+5. RESPONSABILIDADES
+O CONTRATANTE responde por danos ao espaço causados por ele ou por seus convidados e respeita a capacidade, o horário e as regras de funcionamento do local.
+
+Data do contrato: {{hoje}}
+
+
+______________________________
+{{empresa.nome}}
+
+
+______________________________
+{{cliente.nome}}

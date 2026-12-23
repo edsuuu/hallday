@@ -1,0 +1,16 @@
+name: Ideia
+description: Sugerir uma melhoria
+labels: [enhancement]
+body:
+    - type: textarea
+      attributes:
+          label: Que problema do salão isso resolve
+          description: Conte a situação antes da solução
+      validations:
+          required: true
+    - type: textarea
+      attributes:
+          label: Como você imagina que funcione
+    - type: textarea
+      attributes:
+          label: Como você resolve hoje

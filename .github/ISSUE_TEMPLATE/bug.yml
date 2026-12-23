@@ -1,0 +1,28 @@
+name: Erro
+description: Algo não funciona como deveria
+labels: [bug]
+body:
+    - type: markdown
+      attributes:
+          value: Não cole dados de clientes reais. Falha de segurança não vai em issue, veja o SECURITY.md.
+    - type: textarea
+      attributes:
+          label: O que você fez
+          description: Passos para repetir
+      validations:
+          required: true
+    - type: textarea
+      attributes:
+          label: O que aconteceu e o que você esperava
+      validations:
+          required: true
+    - type: input
+      attributes:
+          label: Onde
+          description: Sistema operacional, versão do PHP e navegador
+      validations:
+          required: true
+    - type: textarea
+      attributes:
+          label: Log e prints
+          description: Trecho de storage/logs e saída de php artisan app:check-integrity, se ajudar

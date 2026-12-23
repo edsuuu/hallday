@@ -1,0 +1,110 @@
+# Festa: validação da v1
+
+Validação final em 2026-12-23, das 04h52 às 05h10, por um QA que não escreveu o código nem o roteiro. macOS ARM64, PHP 8.4.20, Composer 2.9.7, Node 24.15.0, Chrome sem janela. Clone novo da `main` (commit `5d15d80`, já com a correção do B2) em pasta temporária, com os caches do Composer e do npm vazios. Tudo abaixo foi executado de novo.
+
+**Resultado: os 22 critérios passaram.** O B2 foi conferido por outra pessoa e está resolvido. O B1 também: a publicação parte de um histórico novo. Ver [Defeitos](#defeitos).
+
+## Passos do README
+
+| Passo | Saída observada | Veredito |
+|---|---|---|
+| `git clone` | Feito da pasta local: o repositório ainda não foi publicado | passou com desvio |
+| `composer setup` | migrations `DONE`, `found 0 vulnerabilities`, `✓ built`, saída 0 | passou |
+| `php artisan app:create-manager` | pediu e-mail, nome, senha e repetição; `Gerente gerente@salao.test pronto para entrar.` | passou |
+| `php artisan serve` | usada a porta 4194 no lugar da 8000; o login levou a `/hoje`, o calendário abriu e as outras 10 telas do menu e da conta responderam 200, ainda sem dados | passou com desvio de porta |
+| `php artisan db:seed --class=DemoSeeder` | 14 festas e a senha sorteada no terminal; `app:check-integrity` saiu 0 | passou |
+| `app:create-manager` com o e-mail de um gerente desativado e com 2FA | pediu confirmação; ficou ativo, gerente, sem 2FA, e a senha nova confere com a gravada | passou |
+| `APP_ENV=production`, `APP_DEBUG=false` | login levou a `/hoje`; festa inexistente dá a página 404 do produto, sem detalhe de erro; o `DemoSeeder` com `--force` respondeu `Dados de demonstração não entram em produção.` e o banco seguiu com 14 festas | passou |
+| Cópia e restauração do banco | blocos lidos do README e executados pelo roteiro (critério 1) | passou |
+
+## Como repetir
+
+```bash
+git clone <repositório> /private/tmp/festa-qa && (cd /private/tmp/festa-qa && composer setup)
+npm ci
+QA_APP=/private/tmp/festa-qa node qa/roteiro.mjs   # apaga o banco do clone e regrava site/media/
+```
+
+Nesta rodada: `86 de 86 conferências passaram.`, saída 0. O roteiro foi rodado de dentro do clone, para não trocar as mídias versionadas. A saída completa guardada é a da T9, com 85 conferências, anterior à que entrou com o B2: [`roteiro.log`](validacao/T9/roteiro.log) e [`testes.log`](validacao/T9/testes.log).
+
+## Os 22 critérios
+
+"Roteiro" é `node qa/roteiro.mjs`; "teste" é `php artisan test --filter=<nome>`, todos com saída 0.
+
+| # | Critério | Comando e saída | Veredito |
+|---|---|---|---|
+| 1 | Instalação, cópia e restauração | Passos acima. Roteiro: cópia com 44 festas, mais uma criada (45), restauração; busca na tela: festa nova 0, antiga 1; 44 festas; calendário abre; `Tudo certo em 44 festa(s).` | passou |
+| 2 | Sobreposição recusada citando a festa | teste `HoldPartyTest`: 14 passed. Roteiro: `Espaço ocupado por "Aniversário de 15 anos", de 26/12/2026 20:00 a 27/12/2026 02:00.`, nada gravado; encostado passa; 18:15 barrado pelo campo ("os dois valores válidos mais próximos são 18:00 e 18:30") | passou |
+| 3 | 20 processos na disputa | teste `ConcurrentHoldTest`: 2 passed (51 assertions). Roteiro, além do pedido: dois usuários em navegadores separados clicam juntos em 10 datas, 10 vezes `1 reservou, 1 recusado` | passou |
+| 4 | O banco recusa sozinho | teste `OccupancyIndexTest`: 4 passed. `INSERT` direto por `sqlite3`: `UNIQUE constraint failed: occupancies.space_id, occupancies.slot` | passou |
+| 5 | Liberar, cancelar e remarcar | teste `RescheduleAndCancelTest`: 23 passed. Roteiro: liberar e cancelar zeram as ocupações; remarcar sobre outra festa mostra o conflito no diálogo e mantém o período antigo | passou |
+| 6 | Meia-noite, vários dias, virada de mês | teste `MidnightTest\|MonthTest`: 18 passed. Roteiro: 20:00 às 02:00 bloqueia a madrugada; sexta a domingo nos três dias; 31/01 a 01/02 em janeiro e fevereiro | passou |
+| 7 | Integridade depois de qualquer sequência | teste `RandomOperationsTest`: 1 passed (5972 assertions). `php artisan app:check-integrity` depois do roteiro: `Tudo certo em 44 festa(s).` | passou |
+| 8 | Visão mensal | teste `MonthTest`: 11 passed. Roteiro: situação em texto nas 16 entradas; borda tracejada no orçamento e pontilhada na pré-reserva; filtro e troca de mês; em 375 px vira lista sem rolagem lateral. Prints [calendário](../site/media/calendario.png) e [celular](../site/media/calendario-375.png) | passou |
+| 9 | Total do orçamento | teste `PartyTotalTest`: 4 passed. Pela tela: R$ 13.237,99 com 120 convidados, R$ 13.327,89 com 121; desconto maior que os itens recusado ao criar e ao editar | passou |
+| 10 | Preço congelado | teste `PriceSnapshotTest`: 1 passed. Pela tela: mudar o preço do pacote e o do espaço não mudou o total | passou |
+| 11 | Impressão do orçamento | Roteiro em modo de impressão: sem menus nem botões, com itens, total e validade. [Print](validacao/T9/orcamento-impressao.jpg) | passou |
+| 12 | Dinheiro em centavos inteiros | teste `MoneyTest`: 31 passed. `grep -rnE '\bfloatval\b\|\bround\(\|\bfloat\b' app/`: nada. As seis colunas `*_cents` só têm inteiros | passou |
+| 13 | Plano de parcelas | teste `PaymentPlanTest\|InstallmentTest`: 38 passed. Pela tela: 100000, três de 128572 e quatro de 128571 centavos; 31/01, 28/02, 31/03, 30/04 | passou |
+| 14 | Pagamento | teste `InstallmentTest`: 25 passed. Pela tela: data, forma e usuário gravados; atrasada aparece; pagar de novo em aba velha: `Parcela já paga ou cancelada, ou o plano foi gerado de novo. Nada foi registrado.` | passou |
+| 15 | Contrato | teste `ContractTest`: 26 passed. Pela tela: texto com os dados reais, confirma a festa, assinado não oferece gerar de novo. [Impressão](validacao/T9/contrato-impressao.jpg) | passou |
+| 16 | Tarefas | teste `TaskTest`: 17 passed. Pela tela: 4 tarefas na confirmação, concluir, adicionar e atribuir | passou |
+| 17 | Ciclo e histórico | teste `LifecycleTest`: 5 passed. Roteiro: orçamento a realizada, com autor e hora no histórico; clique duplo em Reservar grava uma vez (`quote_created,held`) | passou |
+| 18 | Painel Hoje | teste `TodayTest`: 6 passed. Pela tela: as cinco listas e link em cada item. [Print](../site/media/hoje.png) | passou |
+| 19 | Acesso | teste `AccessTest\|UsersTest`: 33 passed. Pela tela: `/register` e `/forgot-password` 404; atendente recebe 403 nas cinco telas de configuração; desativado vai para `/login?desativado=1` no clique seguinte, inclusive na chamada do Livewire, e não entra de novo. [Print](validacao/T9/desativado.jpg) | passou |
+| 20 | Teclado, contraste, movimento, temas | Roteiro: ciclo só com teclado, 223 paradas de foco, todas com contorno; quadros com animação: 24 normal, 0 com movimento reduzido; fundo escuro 21/255; 15 telas em 375 px sem rolagem lateral; console sem erro. `node qa/contrast.mjs`: `86 pares passam em AA.` | passou |
+| 21 | `composer ci:check` | Pint `passed`, Rector e PHPStan sem erro, `339 passed (7284 assertions)`, saída 0 | passou |
+| 22 | Página e arquivos do repositório | `node qa/check-site.mjs`: `16 arquivos locais conferidos.` Roteiro: `site/index.html` aberto do disco com 7 imagens e vídeo de 24,8 s, que toca, em 375, 768 e 1440 px, claro e escuro. `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, modelos, CI e primeiras tarefas presentes | passou |
+
+## Mídia da página
+
+Os 7 prints e o vídeo versionados existem, são do produto atual, com dados fictícios, e aparecem em `site/index.html`. O roteiro os regravou no clone para comparar: `calendario.png`, `calendario-375.png`, `conflito.png`, `hoje.png` e `parcelas.png` saíram idênticos, byte a byte. `contrato.png` muda só na linha com a hora em que o contrato foi gerado, `orcamento.png` só no serrilhado das letras, e o vídeo mostra o mesmo ciclo. Por isso não foram trocados. Os prints, os quadros do vídeo e a página em 1440 e 375 px foram olhados, não só conferidos pelo roteiro.
+
+## Além do roteiro
+
+| Conferência | Obtido |
+|---|---|
+| Título de 101 caracteres com palavra enorme e `<img src=x onerror=alert(1)>` | aparece como texto, nenhum script roda, sem rolagem lateral na ficha, no calendário e na lista em 1440, 768 e 375 px |
+| Disputa interativa em `site/` | reservar "15 anos do Caio" e depois "Casamento da Marina" recusa o segundo e cita o primeiro; "Os três clicam juntos" deixa no livro só festas que não se cruzam |
+| Vídeo da página | toca no navegador |
+| Parcela editada para a soma passar do total | a tela avisa `As parcelas somam R$ 1.900,00 e o total é R$ 1.800,00.`; gerar o contrato é recusado e nenhum contrato é gravado |
+| Nome de usuário com 90 caracteres e palavra enorme | aparece inteiro no menu e na conta em 1440, 768 e 375 px, sem rolagem lateral |
+| Log do sistema depois de tudo | nenhum erro; só avisos de ação recusada |
+
+## Prova final
+
+```text
+composer ci:check; php artisan app:check-integrity; node qa/check-site.mjs; node qa/contrast.mjs
+
+composer ci:check: saida=0          Tests: 339 passed (7284 assertions)
+app:check-integrity: saida=0        Tudo certo em 44 festa(s).
+check-site: saida=0                 16 arquivos locais conferidos.
+contrast: saida=0                   86 pares passam em AA.
+```
+
+## Defeitos
+
+### B1. Caminho de máquina em arquivo versionado (corrigido)
+
+- `docs/arquitetura.md` e `docs/plano.md` não trazem mais o caminho, e o repositório público começa de um commit novo, sem o histórico que o guardava.
+
+### B2. Nome do usuário cortado no menu (corrigido e conferido)
+
+- **Causa:** o nome e o e-mail do menu da conta tinham reticências forçadas numa coluna de 240 px.
+- **Correção:** quebram em quantas linhas precisar, inclusive palavra sem espaço.
+- **Prova:** o roteiro ganhou a conferência `nenhum texto cortado, com o menu e a conta abertos`, em 15 telas de 375 px e 4 de 1440 px. Antes da correção ela falhou com `Gerente de demonstração` (85 de 86); depois, `86 de 86 conferências passaram.`
+- **Telas:** [375 px](evidencias/design/menu-375.png), [1440 px escuro](evidencias/design/menu-1440-escuro.png) e nome de 83 letras em [375](evidencias/design/menu-nome-longo-375.png), [768](evidencias/design/menu-nome-longo-768.png) e [1440 px](evidencias/design/menu-nome-longo-1440.png). Os prints e o vídeo de `site/media/` foram regravados.
+- **Conferência do QA:** `86 de 86` no clone novo, mais um nome de 90 caracteres digitado no `app:create-manager`, visto inteiro nas três larguras.
+
+## Para o dono decidir
+
+- **Dá para reservar e confirmar uma data que já passou.** Em 23/12, o orçamento de 17/12 foi reservado e assinado. Nenhum critério proíbe, e serve para lançar o que já foi combinado. Se não for para aceitar, é regra nova.
+- `git grep -nE '@(gmail|hotmail|outlook)\.'` não sai vazio: são 58 linhas de e-mails públicos dos autores dos pacotes no `composer.lock`. Exceção registrada.
+
+## Não testado
+
+- `git clone` do GitHub, o CI rodando lá e o GitHub Pages: o repositório não foi publicado.
+- Safari, Firefox, celular de verdade, leitor de tela e impressão em papel. Os 375 px são a janela do Chrome reduzida.
+- PostgreSQL, MySQL, Windows, Linux, servidor web de produção e acesso pela rede. O modo de produção foi testado só com `php artisan serve`.
+- Queda de energia de verdade.
+- O ciclo por teclado foi feito com o Chrome em português. A ordem de digitação de data muda com o idioma do navegador.

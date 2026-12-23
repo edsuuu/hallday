@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Festa: do orçamento à festa realizada, sem reserva dupla</title>
+<meta name="description" content="Sistema livre para salão de festas e buffet: calendário, orçamento, contrato, parcelas e tarefas. O mesmo espaço nunca é reservado duas vezes no mesmo horário.">
+<meta name="theme-color" content="#a32817">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="cover">
+    <strong>Festa</strong>
+    <nav aria-label="Principal">
+        <a href="#disputa">A regra</a>
+        <a href="#ciclo">O ciclo</a>
+        <a href="#instalar">Instalar</a>
+        <a href="https://github.com/edsuuu/festa">GitHub</a>
+    </nav>
+</header>
+
+<main id="conteudo">
+    <section class="opening">
+        <h1>O livro de reservas do salão, sem data vendida duas vezes</h1>
+        <p>Calendário, orçamento, contrato, parcelas e tarefas para salão de festas e buffet. Software livre, instalado no computador do próprio salão.</p>
+    </section>
+
+    <figure class="calendar">
+        <picture>
+            <source media="(max-width: 40rem)" srcset="media/calendario-375.png">
+            <img class="shot" src="media/calendario.png" alt="Calendário do mês no Festa: cada dia mostra as festas com horário, espaço e situação; a festa que passa da meia-noite continua no dia seguinte.">
+        </picture>
+    </figure>
+
+    <section id="disputa" aria-labelledby="disputa-title">
+        <h2 id="disputa-title">Um espaço, um horário, uma festa</h2>
+        <p class="lead">Cada meia hora do salão é uma linha no banco, e o banco não aceita duas iguais. Três clientes querem o sábado, dia 26, no Salão Principal.<span data-controls hidden> Reserve em qualquer ordem.</span></p>
+
+        <div class="race" data-race>
+            <div class="hours" aria-hidden="true"><span>18h</span><span>20h</span><span>22h</span><span>00h</span></div>
+
+            <div class="line book">
+                <p class="who"><strong>No livro</strong></p>
+                <div class="slots" data-book aria-hidden="true"><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+
+            <div class="line" data-request data-name="Casamento da Marina" data-from="0" data-to="10" data-period="26/12 18:00 a 26/12 23:00">
+                <p class="who"><strong>Casamento da Marina</strong><span>18:00 às 23:00</span></p>
+                <div class="span" style="--from:1; --to:11" aria-hidden="true"></div>
+                <div class="act"><button type="button" class="btn" hidden>Reservar<span class="sr-only"> Casamento da Marina</span></button><span class="badge is-held" data-state>Pré-reserva</span></div>
+            </div>
+
+            <div class="line" data-request data-name="15 anos do Caio" data-from="4" data-to="16" data-period="26/12 20:00 a 27/12 02:00">
+                <p class="who"><strong>15 anos do Caio</strong><span>20:00 às 02:00</span></p>
+                <div class="span" style="--from:5; --to:17" aria-hidden="true"></div>
+                <div class="act"><button type="button" class="btn" hidden>Reservar<span class="sr-only"> 15 anos do Caio</span></button><span class="badge is-danger" data-state>Recusada</span></div>
+            </div>
+
+            <div class="line" data-request data-name="Ceia da firma" data-from="10" data-to="16" data-period="26/12 23:00 a 27/12 02:00">
+                <p class="who"><strong>Ceia da firma</strong><span>23:00 às 02:00</span></p>
+                <div class="span" style="--from:11; --to:17" aria-hidden="true"></div>
+                <div class="act"><button type="button" class="btn" hidden>Reservar<span class="sr-only"> Ceia da firma</span></button><span class="badge is-quote" data-state>Orçamento</span></div>
+            </div>
+
+            <p class="verdict is-danger" role="status" data-verdict>Espaço ocupado por "Casamento da Marina", de 26/12 18:00 a 26/12 23:00.</p>
+            <p class="controls" hidden data-controls>
+                <button type="button" class="btn" data-together>Os três clicam juntos</button>
+                <button type="button" class="btn plain" data-reset>Apagar o livro</button>
+            </p>
+        </div>
+
+        <div class="proof">
+            <p>Período encostado passa: a ceia das 23:00 entra depois do casamento. No sistema, quem chega depois lê o nome da festa que está no caminho. O teste automático solta 20 processos disputando o mesmo horário e exige uma reserva e 19 recusas.</p>
+            <img class="shot" src="media/conflito.png" loading="lazy" alt="Ficha de um orçamento no Festa com o aviso de que o espaço já está ocupado, citando a outra festa e o horário dela.">
+        </div>
+    </section>
+
+    <section id="ciclo" aria-labelledby="ciclo-title">
+        <h2 id="ciclo-title">Da proposta à festa realizada</h2>
+
+        <article class="quote-step">
+            <div>
+                <span class="stamp is-quote">Orçamento</span>
+                <h3>A conta sai pronta para imprimir</h3>
+                <p>Locação, pacote fixo ou por convidado, extras e desconto, somados em centavos inteiros. Mudar o preço de um pacote não mexe nos orçamentos que já existem.</p>
+            </div>
+            <img class="shot" src="media/orcamento.png" loading="lazy" alt="Orçamento com locação, pacote por convidado, extras, desconto, total e validade.">
+        </article>
+
+        <div class="spread">
+            <article>
+                <span class="stamp is-confirmed">Contrato</span>
+                <h3>Assinado, o texto não muda</h3>
+                <p>Sai do seu modelo com cliente, data, itens e parcelas. Se o valor mudar antes da assinatura, o sistema pede um contrato novo.</p>
+                <img class="shot page" src="media/contrato.png" loading="lazy" alt="Aba de contrato da festa com o texto gerado a partir do modelo.">
+            </article>
+            <article>
+                <span class="stamp is-held">Parcelas</span>
+                <h3>Sinal e mensais que fecham no centavo</h3>
+                <p>Vencimentos mês a mês, pagamento com data, forma e quem recebeu. O que venceu aparece como atrasado.</p>
+                <img class="shot page" src="media/parcelas.png" loading="lazy" alt="Parcelas de uma festa: sinal pago, mensais em aberto e uma atrasada, com as datas de vencimento.">
+            </article>
+        </div>
+
+        <article class="today-step">
+            <div class="today-text">
+                <span class="stamp is-done">Hoje</span>
+                <h3>O que precisa de você antes do fim do dia</h3>
+                <p>Festas em andamento e dos próximos sete dias, parcelas vencidas, pré-reservas que passaram do prazo e tarefas atrasadas, cada uma com o link.</p>
+            </div>
+            <img class="shot" src="media/hoje.png" loading="lazy" alt="Painel Hoje com as próximas festas, parcelas atrasadas e tarefas pendentes.">
+        </article>
+    </section>
+
+    <section class="motion" aria-labelledby="video-title">
+        <div>
+            <h2 id="video-title">O sistema em uso</h2>
+            <video class="shot" src="media/demo.mp4" poster="media/calendario.png" controls muted playsinline preload="none" aria-describedby="video-text">
+                <a href="media/demo.mp4">Baixar o vídeo</a>
+            </video>
+            <p id="video-text">Gravação sem som: orçamento, pré-reserva, parcelas, contrato e confirmação.</p>
+        </div>
+        <figure class="phone">
+            <img class="shot" src="media/calendario-375.png" loading="lazy" alt="O mesmo calendário no celular, como lista por dia.">
+            <figcaption>No celular o mês vira lista, e os dias livres se juntam numa linha.</figcaption>
+        </figure>
+    </section>
+
+    <section id="instalar" aria-labelledby="instalar-title">
+        <h2 id="instalar-title">Instalar</h2>
+        <div class="install">
+            <div>
+                <p>Precisa de PHP 8.4, Composer 2 e Node 24. O banco é um arquivo SQLite, sem serviço para configurar.</p>
+                <p>Sem cadastro aberto e sem envio de e-mail: o gerente cria os usuários e define as senhas.</p>
+                <p><a href="https://github.com/edsuuu/festa#readme">Passo a passo, cópia e restauração do banco</a></p>
+                <p><a href="https://github.com/edsuuu/festa#limites-conhecidos">Limites conhecidos</a></p>
+            </div>
+            <pre tabindex="0"><code>git clone https://github.com/edsuuu/festa.git
+cd festa
+composer setup
+php artisan app:create-manager
+php artisan serve</code></pre>
+        </div>
+    </section>
+</main>
+
+<footer class="cover">
+    <p>Licença MIT.</p>
+    <nav aria-label="Projeto">
+        <a href="https://github.com/edsuuu/festa/blob/main/CONTRIBUTING.md">Como contribuir</a>
+        <a href="https://github.com/edsuuu/festa/blob/main/docs/primeiras-tarefas.md">Primeiras tarefas</a>
+        <a href="https://github.com/edsuuu/festa/blob/main/SECURITY.md">Segurança</a>
+    </nav>
+</footer>
+</body>
+</html>

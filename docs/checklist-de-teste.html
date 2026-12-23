@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Festa: checklist de teste</title>
+<style>
+    :root { color-scheme: light dark; }
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 44rem; margin: 0 auto; padding: 1.5rem 1rem; }
+    fieldset { border: 0; border-top: 2px solid; margin: 1.5rem 0 0; padding: 0; }
+    legend { font-weight: 700; padding-right: .5rem; }
+    label { display: flex; gap: .6rem; padding: .35rem 0; }
+    input { margin-top: .35rem; }
+    code { font-size: .9em; }
+</style>
+</head>
+<body>
+<h1>Festa: checklist de teste</h1>
+<p>Roteiro para uma pessoa conferir a v1 à mão, a partir de um clone novo. As marcas não são salvas. O resultado automático está em <a href="validacao.md">validacao.md</a>.</p>
+
+<fieldset>
+    <legend>Instalar</legend>
+    <label><input type="checkbox"> <span><code>composer setup</code>, <code>php artisan app:create-manager</code> e <code>php artisan serve</code> terminam sem erro.</span></label>
+    <label><input type="checkbox"> <span>O login leva ao painel Hoje, e o Calendário abre.</span></label>
+    <label><input type="checkbox"> <span>A tela de login não oferece cadastro nem senha esquecida.</span></label>
+</fieldset>
+
+<fieldset>
+    <legend>Reserva</legend>
+    <label><input type="checkbox"> <span>Reservar um horário sobreposto é recusado e a mensagem diz qual festa está lá.</span></label>
+    <label><input type="checkbox"> <span>Uma festa que começa na hora em que a outra termina é aceita.</span></label>
+    <label><input type="checkbox"> <span>Horário como 18:15 é recusado como inválido.</span></label>
+    <label><input type="checkbox"> <span>Duas pessoas, em dois navegadores, clicam em Reservar no mesmo horário: só uma consegue.</span></label>
+    <label><input type="checkbox"> <span>Liberar ou cancelar solta o horário. Remarcar para um horário ocupado mantém o antigo.</span></label>
+    <label><input type="checkbox"> <span>Uma festa de sexta a domingo aparece nos três dias do calendário.</span></label>
+</fieldset>
+
+<fieldset>
+    <legend>Do orçamento à festa</legend>
+    <label><input type="checkbox"> <span>Locação de R$ 2.500,00, pacote de R$ 89,90 para 120 convidados, 3 extras de R$ 33,33 e desconto de R$ 150,00 dão R$ 13.237,99.</span></label>
+    <label><input type="checkbox"> <span>A impressão do orçamento e a do contrato saem sem menus.</span></label>
+    <label><input type="checkbox"> <span>Sinal e mensais somam o total. Sinal pago mostra data, forma e quem recebeu.</span></label>
+    <label><input type="checkbox"> <span>Registrar a assinatura confirma a festa e trava itens e valores.</span></label>
+    <label><input type="checkbox"> <span>A festa confirmada ganha tarefas. Depois do início, dá para marcar como realizada.</span></label>
+    <label><input type="checkbox"> <span>O Histórico mostra quem fez cada passo e quando.</span></label>
+</fieldset>
+
+<fieldset>
+    <legend>Acesso</legend>
+    <label><input type="checkbox"> <span>O atendente não abre Configurações, não cancela festa confirmada e não desfaz pagamento.</span></label>
+    <label><input type="checkbox"> <span>O gerente desativa um usuário com a sessão aberta: no clique seguinte ele cai no login.</span></label>
+</fieldset>
+
+<fieldset>
+    <legend>Tela</legend>
+    <label><input type="checkbox"> <span>O ciclo inteiro funciona só com o teclado, com o foco sempre visível.</span></label>
+    <label><input type="checkbox"> <span>Em 375 px não há rolagem lateral e o calendário vira lista.</span></label>
+    <label><input type="checkbox"> <span>O tema escuro segue o sistema, e com movimento reduzido nada se mexe.</span></label>
+</fieldset>
+
+<fieldset>
+    <legend>Cópia do banco</legend>
+    <label><input type="checkbox"> <span>Fazer a cópia, criar uma festa e restaurar pelos passos do README: a festa nova some, as antigas voltam e <code>php artisan app:check-integrity</code> sai com 0.</span></label>
+</fieldset>
+
+<fieldset>
+    <legend>Só o dono consegue testar</legend>
+    <label><input type="checkbox"> <span>Safari, Firefox, celular de verdade, leitor de tela e impressão em papel.</span></label>
+    <label><input type="checkbox"> <span>Queda de energia na máquina do salão.</span></label>
+    <label><input type="checkbox"> <span>CI no GitHub e GitHub Pages, depois da publicação.</span></label>
+</fieldset>
+</body>
+</html>

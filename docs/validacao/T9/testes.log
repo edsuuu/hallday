@@ -1,0 +1,72 @@
+$ php artisan test --filter='HoldPartyTest'
+  Tests:    14 passed (61 assertions)
+  Duration: 1.25s
+saida=0
+$ php artisan test --filter='ConcurrentHoldTest'
+  Tests:    2 passed (51 assertions)
+  Duration: 6.71s
+saida=0
+$ php artisan test --filter='OccupancyIndexTest'
+  Tests:    4 passed (7 assertions)
+  Duration: 0.91s
+saida=0
+$ php artisan test --filter='RescheduleAndCancelTest'
+  Tests:    23 passed (107 assertions)
+  Duration: 1.27s
+saida=0
+$ php artisan test --filter='MidnightTest|MonthTest'
+  Tests:    18 passed (36 assertions)
+  Duration: 0.76s
+saida=0
+$ php artisan test --filter='RandomOperationsTest'
+  Tests:    1 passed (5972 assertions)
+  Duration: 1.51s
+saida=0
+$ php artisan test --filter='MonthTest'
+  Tests:    11 passed (26 assertions)
+  Duration: 0.64s
+saida=0
+$ php artisan test --filter='PartyTotalTest'
+  Tests:    4 passed (8 assertions)
+  Duration: 0.45s
+saida=0
+$ php artisan test --filter='PriceSnapshotTest'
+  Tests:    1 passed (7 assertions)
+  Duration: 0.67s
+saida=0
+$ php artisan test --filter='MoneyTest'
+  Tests:    31 passed (33 assertions)
+  Duration: 0.25s
+saida=0
+$ php artisan test --filter='PaymentPlanTest|InstallmentTest'
+  Tests:    38 passed (121 assertions)
+  Duration: 1.61s
+saida=0
+$ php artisan test --filter='InstallmentTest'
+  Tests:    25 passed (106 assertions)
+  Duration: 1.28s
+saida=0
+$ php artisan test --filter='ContractTest'
+  Tests:    26 passed (77 assertions)
+  Duration: 1.03s
+saida=0
+$ php artisan test --filter='TaskTest'
+  Tests:    17 passed (80 assertions)
+  Duration: 0.87s
+saida=0
+$ php artisan test --filter='LifecycleTest'
+  Tests:    5 passed (21 assertions)
+  Duration: 0.52s
+saida=0
+$ php artisan test --filter='TodayTest'
+  Tests:    6 passed (22 assertions)
+  Duration: 0.58s
+saida=0
+$ php artisan test --filter='AccessTest|UsersTest'
+  Tests:    33 passed (181 assertions)
+  Duration: 2.97s
+saida=0
+$ composer ci:check
+  Tests:    339 passed (7284 assertions)
+  Duration: 24.10s
+saida=0

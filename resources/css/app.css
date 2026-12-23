@@ -1,0 +1,51 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque/wdth.css';
+@import '@fontsource-variable/instrument-sans';
+@import './tokens.css';
+@import './livro.css' layer(components);
+
+@source '../views';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+    --font-sans: var(--type-text);
+    --font-display: var(--type-display);
+
+    --color-paper: var(--paper);
+    --color-surface: var(--surface);
+    --color-surface-2: var(--surface-2);
+    --color-ink: var(--ink);
+    --color-ink-2: var(--ink-2);
+    --color-line: var(--line);
+    --color-line-strong: var(--line-strong);
+    --color-brand: var(--brand);
+    --color-brand-ink: var(--brand-ink);
+
+    --color-quote: var(--quote-ink);
+    --color-quote-bg: var(--quote-bg);
+    --color-held: var(--held-ink);
+    --color-held-bg: var(--held-bg);
+    --color-confirmed: var(--confirmed-ink);
+    --color-confirmed-bg: var(--confirmed-bg);
+    --color-done: var(--done-ink);
+    --color-done-bg: var(--done-bg);
+    --color-cancelled: var(--cancelled-ink);
+    --color-cancelled-bg: var(--cancelled-bg);
+    --color-danger: var(--danger-ink);
+    --color-danger-bg: var(--danger-bg);
+}
+
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--line);
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}

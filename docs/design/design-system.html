@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Festa: livro de reservas</title>
+<!-- As mesmas folhas de estilo do produto. As fontes vêm de node_modules: rode npm ci antes de abrir. -->
+<link rel="stylesheet" href="../../node_modules/@fontsource-variable/bricolage-grotesque/wdth.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource-variable/instrument-sans/index.css">
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/livro.css">
+<style>
+    /* O pouco do Tailwind de que as peças dependem. */
+    *, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
+    ul, ol { list-style: none; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; background: none; border: 0; }
+    table { border-collapse: collapse; }
+
+    /* Só desta página. */
+    body { background: var(--paper); color: var(--ink); font-family: var(--type-text); line-height: 1.5; }
+    .top { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; padding: .75rem clamp(1rem, 4vw, 3rem); }
+    .top .cover-link { min-height: 2.25rem; }
+    .top strong { margin-inline-end: auto; font: 800 1.25rem var(--type-display); font-stretch: 78%; }
+    main { max-width: 76rem; padding: 2.5rem clamp(1rem, 4vw, 3rem) 5rem; }
+    main > section { padding-top: 3.5rem; }
+    main > section > .section-title { padding-bottom: .5rem; border-bottom: 2px solid var(--ink); }
+    main > section > p, .intro p { max-width: 65ch; margin-top: .75rem; color: var(--ink-2); }
+    .intro { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 2rem; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.25rem; }
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.5rem; margin-top: 1.25rem; align-items: start; }
+    .colors { margin-top: 1.25rem; }
+    .colors li { display: grid; grid-template-columns: 4rem 9rem 5.5rem 1fr; gap: .75rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid var(--line); font-size: .875rem; }
+    .colors i { height: 1.75rem; border: 1px solid var(--line-strong); }
+    .colors span:last-child { color: var(--ink-2); }
+    @media (width < 40rem) { .colors li { grid-template-columns: 2.5rem 1fr auto; } .colors span:last-child { grid-column: 2 / -1; margin-top: -.5rem; } }
+    code { font-family: ui-monospace, monospace; font-size: .8125rem; }
+    pre { overflow-x: auto; margin-top: 1rem; padding: .75rem 1rem; border-inline-start: 4px solid var(--line-strong); background: var(--surface-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+    label { display: block; margin-bottom: .375rem; font-size: .875rem; font-weight: 600; }
+    .field-error { margin-top: .375rem; }
+    .force-focus { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .shelf { width: 15rem; max-width: 100%; padding: 1rem; overflow: hidden; }
+    .pad { padding: 1rem; }
+</style>
+</head>
+<body id="top">
+<header class="cover top">
+    <strong>Festa</strong>
+    <button class="cover-link" type="button" id="theme" aria-pressed="false">Tema escuro</button>
+</header>
+
+<main>
+    <div class="intro">
+        <span class="folio" aria-hidden="true">26</span>
+        <div>
+            <h1 class="page-title">Livro de reservas</h1>
+            <p>Quem aluga salão anota a data num livro de capa vermelha: a lápis enquanto é orçamento, a caneta quando reserva, com carimbo quando o contrato volta assinado. O sistema usa esses mesmos sinais.</p>
+        </div>
+    </div>
+
+    <section>
+        <h2 class="section-title">Cores</h2>
+        <p>Os valores vêm de <code>resources/css/tokens.css</code> e mudam com o tema. <code>node qa/contrast.mjs</code> confere o contraste AA dos pares usados.</p>
+        <ul class="colors" id="colors"></ul>
+        <pre><code>background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong);</code></pre>
+    </section>
+
+    <section>
+        <h2 class="section-title">Tipografia</h2>
+        <p>Bricolage Grotesque estreita nos números e títulos, Instrument Sans no resto. As duas são OFL e vão em WOFF2 no próprio projeto.</p>
+        <div class="row"><span class="folio">12</span><span class="day-number">31</span><span class="page-title">Dezembro de 2026</span></div>
+        <div class="row"><span class="section-title">Parcelas atrasadas</span><span>Salão Principal, 120 convidados, R$ 13.288,00</span></div>
+        <pre><code>&lt;span class="folio" aria-hidden="true"&gt;12&lt;/span&gt; &lt;h1 class="page-title"&gt;Dezembro de 2026&lt;/h1&gt;</code></pre>
+    </section>
+
+    <section>
+        <h2 class="section-title">Situação</h2>
+        <p>A borda e o texto dizem a situação mesmo sem a cor. Tracejado é lápis e pode ser apagado, pontilhado é caneta e segura a data, traço cheio é carimbo.</p>
+        <div class="row">
+            <span class="badge is-quote">Orçamento</span><span class="badge is-held">Pré-reserva</span><span class="badge is-confirmed">Confirmada</span><span class="badge is-done">Realizada</span><span class="badge is-cancelled">Cancelada</span><span class="badge is-danger">Atrasada</span><span class="badge is-open">Em aberto</span>
+        </div>
+        <div class="row" style="gap: 1.5rem">
+            <span class="stamp is-quote">Orçamento</span><span class="stamp is-held">Pré-reserva</span><span class="stamp is-confirmed">Confirmada</span><span class="stamp is-done">Realizada</span><span class="stamp is-cancelled">Cancelada</span>
+        </div>
+        <pre><code>&lt;x-status-badge :status="$party-&gt;status" /&gt; &lt;x-stamp :status="$party-&gt;status" /&gt;</code></pre>
+    </section>
+
+    <section>
+        <h2 class="section-title">Botões</h2>
+        <p>Passe o mouse e use Tab para ver os estados. Os dois últimos estão parados no estado que o texto diz.</p>
+        <div class="row">
+            <button class="btn btn-primary" type="button">Salvar orçamento</button><button class="btn btn-outline" type="button">Remarcar</button><button class="btn btn-danger" type="button">Cancelar festa</button><button class="btn btn-ghost" type="button">Desfazer</button>
+            <button class="btn btn-primary force-focus" type="button">Com foco</button><button class="btn btn-primary" type="button" disabled>Desabilitado</button>
+        </div>
+        <pre><code>&lt;x-forms.button&gt;Salvar&lt;/x-forms.button&gt; &lt;x-forms.button variant="outline"&gt;Remarcar&lt;/x-forms.button&gt;</code></pre>
+    </section>
+
+    <section>
+        <h2 class="section-title">Campos</h2>
+        <div class="two">
+            <div><label for="f1">Título</label><input class="field" id="f1" placeholder="Aniversário de 15 anos"></div>
+            <div><label for="f2">Convidados</label><input class="field" id="f2" value="0" aria-invalid="true" aria-describedby="f2e"><p class="field-error" id="f2e">O campo convidados deve ser no mínimo 1.</p></div>
+            <div><label for="f3">Espaço</label><select class="field" id="f3"><option>Salão Principal</option><option>Jardim</option></select></div>
+            <div><label for="f4">Total</label><input class="field" id="f4" value="R$ 13.288,00" disabled></div>
+        </div>
+        <pre><code>&lt;x-forms.input wire:model="title" label="Título" /&gt;</code></pre>
+    </section>
+
+    <section>
+        <h2 class="section-title">Folha, avisos e lista vazia</h2>
+        <div class="two">
+            <div class="sheet"><div class="pad"><strong>Jardim</strong><br>Até 120 pessoas, locação R$ 1.800,00</div></div>
+            <div><p class="notice notice-danger">Este espaço já está reservado nesse horário.</p><p class="notice notice-success" style="margin-top: .75rem">Orçamento salvo.</p></div>
+            <p class="blank">Nenhuma parcela vence nos próximos 7 dias.</p>
+        </div>
+        <pre><code>&lt;div class="sheet"&gt;…&lt;/div&gt; &lt;p class="notice notice-danger" role="alert"&gt;…&lt;/p&gt; &lt;p class="blank"&gt;…&lt;/p&gt;</code></pre>
+    </section>
+
+    <section>
+        <h2 class="section-title">Capa e orelhas</h2>
+        <p>O menu é a capa. A página aberta sai dela como uma orelha de papel.</p>
+        <div class="two">
+            <nav class="cover shelf" aria-label="Exemplo de menu"><a class="cover-link" href="#top">Hoje</a><a class="cover-link" href="#top" aria-current="page">Calendário</a><a class="cover-link" href="#top">Festas</a></nav>
+            <div class="tabs"><button class="tab" type="button" aria-current="true">Itens</button><button class="tab" type="button">Contrato</button><button class="tab" type="button">Parcelas</button></div>
+        </div>
+        <pre><code>&lt;a class="cover-link" aria-current="page"&gt;Calendário&lt;/a&gt; &lt;button class="tab" aria-current="true"&gt;Itens&lt;/button&gt;</code></pre>
+    </section>
+
+    <section>
+        <h2 class="section-title">Calendário</h2>
+        <p>A festa que passa da meia-noite segue na mesma linha: a borda abre do lado em que ela continua e o texto diz "continua". Com menos de 43rem a tabela vira uma lista por dia.</p>
+        <div class="month" id="turning" style="margin-top: 1.25rem" data-turn="next">
+            <div class="month-turn">
+                <table class="month-table" role="table">
+                    <thead role="rowgroup"><tr role="row"><th class="is-sunday" role="columnheader">Domingo</th><th role="columnheader">Segunda</th><th role="columnheader">Terça</th><th role="columnheader">Quarta</th><th role="columnheader">Quinta</th><th role="columnheader">Sexta</th><th role="columnheader">Sábado</th></tr></thead>
+                    <tbody role="rowgroup"><tr role="row" class="month-week" style="--lanes: 2">
+                        <td role="cell" class="month-day is-sunday"><span class="day-number">20</span></td>
+                        <td role="cell" class="month-day"><span class="day-number">21</span></td>
+                        <td role="cell" class="month-day is-today"><span class="day-number">22</span></td>
+                        <td role="cell" class="month-day"><span class="day-number">23</span></td>
+                        <td role="cell" class="month-day"><span class="day-number">24</span><ul><li style="--lane: 1"><a class="entry is-confirmed" href="#top"><span class="entry-time">19:30 às 23:30</span><span class="entry-title">Jantar</span>Confirmada</a></li></ul></td>
+                        <td role="cell" class="month-day"><span class="day-number">25</span><ul><li style="--lane: 1"><a class="entry is-held is-continuing" href="#top"><span class="entry-time">18:00 até dom 12:00</span><span class="entry-title">Encontro da família</span>Pré-reserva</a></li></ul></td>
+                        <td role="cell" class="month-day"><span class="day-number">26</span><ul><li style="--lane: 1"><a class="entry is-held is-continued is-continuing" href="#top"><span class="entry-time">continua o dia todo</span><span class="entry-title">Encontro da família</span>Pré-reserva</a></li><li style="--lane: 2"><a class="entry is-quote" href="#top"><span class="entry-time">18:00 às 23:00</span><span class="entry-title">Casamento</span>Orçamento</a></li></ul></td>
+                    </tr></tbody>
+                </table>
+                <ol class="month-list">
+                    <li class="month-free">20 e 21: sem festas</li>
+                    <li class="is-today"><h3><span class="day-number">22</span>hoje</h3><p>Nada marcado para hoje.</p></li>
+                    <li><h3><span class="day-number">25</span>sexta</h3><a class="entry is-held is-continuing" href="#top"><span class="entry-time">18:00 até dom 12:00</span><span class="entry-title">Encontro da família</span>Pré-reserva</a></li>
+                    <li><h3><span class="day-number">26</span>sábado</h3><a class="entry is-held is-continued is-continuing" href="#top"><span class="entry-time">continua o dia todo</span><span class="entry-title">Encontro da família</span>Pré-reserva</a></li>
+                </ol>
+            </div>
+        </div>
+        <pre><code>&lt;x-entry :entry="$entry" /&gt;</code></pre>
+    </section>
+
+    <section>
+        <h2 class="section-title">Movimento</h2>
+        <p>Só dois gestos, os dois em 240 ms: o carimbo bate quando a situação muda e a folha vira quando o mês muda. Com movimento reduzido no sistema, nenhum dos dois se mexe.</p>
+        <div class="row" style="gap: 1.5rem">
+            <span class="stamp is-confirmed" id="stamp">Confirmada</span>
+            <button class="btn btn-outline" type="button" data-replay="stamp">Repetir carimbo</button>
+            <button class="btn btn-outline" type="button" data-replay="previous">Virar para trás</button>
+            <button class="btn btn-outline" type="button" data-replay="next">Virar para a frente</button>
+        </div>
+        <pre><code>.stamp-in { animation: stamp var(--dur-2) var(--ease) both; }
+.month-turn { animation: turn var(--dur-2) var(--ease); } /* data-turn="next" ou "previous" no ancestral */</code></pre>
+    </section>
+</main>
+
+<script>
+    const colors = [
+        ['paper', 'papel, fundo da página'], ['surface', 'folha branca'], ['surface-2', 'dia de outro mês, orelha fechada'],
+        ['ink', 'texto e linhas fortes'], ['ink-2', 'texto de apoio'], ['line', 'pauta'], ['line-strong', 'borda de campo'],
+        ['brand', 'vermelhão: ação principal, domingo, hoje'], ['cover', 'capa'], ['focus', 'foco do teclado'],
+        ['quote-ink', 'orçamento'], ['held-ink', 'pré-reserva'], ['confirmed-ink', 'confirmada'], ['done-ink', 'realizada'], ['cancelled-ink', 'cancelada'], ['danger-ink', 'erro e atraso'],
+    ];
+    const root = document.documentElement;
+    const theme = document.getElementById('theme');
+
+    const paint = (dark) => {
+        root.classList.toggle('dark', dark);
+        theme.setAttribute('aria-pressed', dark);
+        document.getElementById('colors').innerHTML = colors.map(([name, use]) =>
+            `<li><i style="background: var(--${name})"></i><code>--${name}</code><code>${getComputedStyle(root).getPropertyValue(`--${name}`)}</code><span>${use}</span></li>`).join('');
+    };
+
+    const replay = (element, className) => {
+        element.classList.remove(className);
+        void element.offsetWidth;
+        element.classList.add(className);
+    };
+
+    theme.addEventListener('click', () => paint(!root.classList.contains('dark')));
+    document.querySelectorAll('[data-replay]').forEach((button) => button.addEventListener('click', () => {
+        if (button.dataset.replay === 'stamp') {
+            return replay(document.getElementById('stamp'), 'stamp-in');
+        }
+
+        const month = document.getElementById('turning');
+        month.dataset.turn = button.dataset.replay;
+        month.scrollIntoView({ block: 'center' });
+        replay(month.firstElementChild, 'month-turn');
+    }));
+
+    paint(matchMedia('(prefers-color-scheme: dark)').matches);
+</script>
+</body>
+</html>
