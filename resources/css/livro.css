@@ -343,6 +343,26 @@ h3,
     }
 }
 
+/* Assinatura: "day" é a célula de hoje do calendário. Na capa ela é papel; no papel, vermelhão. */
+.wordmark {
+    font: 800 1.875em/1 var(--type-display);
+    font-stretch: 78%;
+    white-space: nowrap;
+}
+
+.wordmark b {
+    margin-inline-start: 0.06em;
+    padding: 0.03em 0.14em 0.11em;
+    background: var(--brand);
+    color: var(--brand-ink);
+    font-weight: inherit;
+}
+
+.cover .wordmark b {
+    background: var(--cover-ink);
+    color: var(--cover);
+}
+
 /* Capa: o menu é a lateral do livro e a página atual é a orelha que sai dela. */
 
 .cover {

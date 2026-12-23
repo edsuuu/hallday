@@ -54,7 +54,7 @@
         @else
             {{-- A capa do livro, com a etiqueta colada no meio. --}}
             <main id="conteudo" tabindex="-1" class="cover flex min-h-screen flex-col items-center justify-center gap-8 p-4 outline-none">
-                <x-app-logo href="/" class="text-3xl" />
+                <x-app-logo href="/" class="text-4xl" />
 
                 <div class="cover-panel w-full max-w-sm p-1.5">
                     <div class="border border-line-strong p-5 sm:p-7">

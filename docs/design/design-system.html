@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Festa: livro de reservas</title>
+<title>hallday: livro de reservas</title>
+<link rel="icon" href="../../public/favicon.svg" type="image/svg+xml">
 <!-- As mesmas folhas de estilo do produto. As fontes vêm de node_modules: rode npm ci antes de abrir. -->
 <link rel="stylesheet" href="../../node_modules/@fontsource-variable/bricolage-grotesque/wdth.css">
 <link rel="stylesheet" href="../../node_modules/@fontsource-variable/instrument-sans/index.css">
@@ -21,7 +22,9 @@
     body { background: var(--paper); color: var(--ink); font-family: var(--type-text); line-height: 1.5; }
     .top { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; padding: .75rem clamp(1rem, 4vw, 3rem); }
     .top .cover-link { min-height: 2.25rem; }
-    .top strong { margin-inline-end: auto; font: 800 1.25rem var(--type-display); font-stretch: 78%; }
+    .top .wordmark { margin-inline-end: auto; }
+    .symbols { align-items: flex-end; }
+    .on-cover { padding: 1rem 1.25rem 1.125rem; }
     main { max-width: 76rem; padding: 2.5rem clamp(1rem, 4vw, 3rem) 5rem; }
     main > section { padding-top: 3.5rem; }
     main > section > .section-title { padding-bottom: .5rem; border-bottom: 2px solid var(--ink); }
@@ -45,7 +48,7 @@
 </head>
 <body id="top">
 <header class="cover top">
-    <strong>Festa</strong>
+    <span class="wordmark">hall<b>day</b></span>
     <button class="cover-link" type="button" id="theme" aria-pressed="false">Tema escuro</button>
 </header>
 
@@ -57,6 +60,17 @@
             <p>Quem aluga salão anota a data num livro de capa vermelha: a lápis enquanto é orçamento, a caneta quando reserva, com carimbo quando o contrato volta assinado. O sistema usa esses mesmos sinais.</p>
         </div>
     </div>
+
+    <section>
+        <h2 class="section-title">Nome e símbolo</h2>
+        <p>Salão e dia: as duas perguntas de quem reserva. Na assinatura, "day" é a célula de hoje do calendário. No símbolo, o arco do "h" é a porta do salão, com o dia dentro. O nome é sempre em minúsculas. Dentro do produto e da página vai a assinatura; o símbolo fica para onde ela não cabe, como a aba do navegador.</p>
+        <div class="row symbols" style="gap: 1.5rem">
+            <span class="wordmark" style="font-size: 2.25rem">hall<b>day</b></span>
+            <span class="cover on-cover"><span class="wordmark">hall<b>day</b></span></span>
+            <img src="../../public/favicon.svg" width="96" height="96" alt="Símbolo do hallday"><img src="../../public/favicon.svg" width="32" height="32" alt=""><img src="../../public/favicon.svg" width="16" height="16" alt="">
+        </div>
+        <pre><code>&lt;span class="wordmark"&gt;hall&lt;b&gt;day&lt;/b&gt;&lt;/span&gt;</code></pre>
+    </section>
 
     <section>
         <h2 class="section-title">Cores</h2>
