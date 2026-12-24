@@ -1,11 +1,12 @@
 // Todas as telas do sistema e a página de site/, em seis larguras, nos dois temas, com e sem movimento reduzido.
+// SITE_URL=<endereço> confere a página publicada no lugar dos arquivos de site/.
 // PRINTS=<pasta> grava também cada tela em 320, 375, 768 e 1440 px.
 import { pathToFileURL } from 'node:url';
 import { test as base, expect } from '@playwright/test';
 import { audit, settle } from './audit.js';
 
 const EMPTY = 'http://127.0.0.1:4631';
-const SITE = pathToFileURL(`${import.meta.dirname}/../../site/index.html`).href;
+const SITE = process.env.SITE_URL ?? pathToFileURL(`${import.meta.dirname}/../../site/index.html`).href;
 const PASSWORD = 'senha-de-teste';
 const DEVICES = {
     celular: { hasTouch: true, sizes: [[320, 568], [375, 667], [768, 1024]] },
