@@ -1,5 +1,12 @@
-// Espera a tela assentar: dois quadros para a troca de tema e de largura valer, e as imagens visíveis carregadas.
+// Espera a tela assentar: o Livewire tirar o esmaecido de carregando, que sai depois do texto novo,
+// dois quadros para a troca de tema e de largura valer, e as imagens visíveis carregadas.
 export const settle = async () => {
+    const isLoading = () => [...document.querySelectorAll('[wire\\:loading\\.class]')].some((node) => node.classList.contains(node.getAttribute('wire:loading.class').split(' ')[0]));
+
+    while (isLoading()) {
+        await new Promise(requestAnimationFrame);
+    }
+
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
     for (const image of document.images) {
