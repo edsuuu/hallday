@@ -96,8 +96,7 @@ O que não foi testado:
 
 - PostgreSQL e MySQL. A v1 só é testada em SQLite.
 - Queda de energia de verdade. O banco grava com `synchronous` FULL, e o que se prova é a configuração e a restauração da cópia.
-- Instalação em Windows ou Linux e uso em servidor web de produção ou em rede. Foi desenvolvido em macOS com `php artisan serve`.
-- O passo do Playwright no CI do GitHub. Os outros passos já rodaram lá.
+- Uso no Windows, e no Linux fora do CI do GitHub. Também não o uso em servidor web de produção ou em rede. Foi desenvolvido em macOS com `php artisan serve`.
 - Safari e celular de verdade, leitor de tela e impressão em papel. As telas foram testadas no Chromium, no Firefox e no WebKit do Playwright, de 320 a 1920 px.
 
 ## Desenvolver

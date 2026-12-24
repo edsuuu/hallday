@@ -27,7 +27,7 @@ npx playwright install chromium firefox webkit   # só na primeira vez
 npx playwright test
 ```
 
-`composer lint` corrige o formato. O Playwright usa o CSS gerado: rode `npm run build` antes. Mudança de comportamento leva teste. Tela nova entra na lista de `tests/Browser/screens.spec.js`. Mudança de tela leva print em 375 e 1440 px, claro e escuro, sem dados de clientes reais.
+`composer lint` corrige o formato. O Playwright usa o CSS gerado: rode `npm run build` antes. Para conferir a página publicada: `SITE_URL=https://edsuuu.github.io/hallday/ npx playwright test -g "página"`. Mudança de comportamento leva teste. Tela nova entra na lista de `tests/Browser/screens.spec.js`. Mudança de tela leva print em 375 e 1440 px, claro e escuro, sem dados de clientes reais.
 
 Commits curtos, um assunto cada: `tipo: descrição` (`feat`, `fix`, `docs`, `test`, `style`).
 

@@ -112,6 +112,17 @@ O roteiro foi refeito num clone novo antes dessas três correções: `87 de 87 c
 
 Os prints foram olhados em 320, 375, 768 e 1440 px, nos dois temas. Em 320 px: [claro](evidencias/design/telas-320-claro.jpg) e [escuro](evidencias/design/telas-320-escuro.jpg).
 
+**No GitHub, em 2026-12-24:**
+
+| Conferência | Obtido |
+|---|---|
+| CI no Linux, commit `d71a370`, três rodadas | `489 passed` nas três |
+| CI no Linux, commit `c6086d8` | `488 passed`, `1 failed`: no WebKit, um clique em "Entrar" não enviou o formulário de login |
+| Página publicada, `SITE_URL=https://edsuuu.github.io/hallday/ npx playwright test -g "página"` | `42 passed`, 14 por motor |
+| Arquivos publicados comparados com `site/` | 28 de 28 iguais, byte a byte |
+
+A falha do login não se repetiu em 240 logins seguidos no WebKit do macOS nem nas três rodadas seguintes do CI. A causa não foi achada. O CI agora guarda o rastro do caso que falhar.
+
 ## Além do roteiro
 
 | Conferência | Obtido |
@@ -155,8 +166,7 @@ contrast: saida=0                   86 pares passam em AA.
 
 ## Não testado
 
-- O passo do Playwright no CI do GitHub: ele entrou no `ci.yml` e ainda não rodou lá. A versão anterior do CI e a página já rodaram.
 - Safari e celular de verdade, leitor de tela e impressão em papel. O WebKit do Playwright é o motor do Safari, não o Safari.
-- PostgreSQL, MySQL, Windows, Linux, servidor web de produção e acesso pela rede. O modo de produção foi testado só com `php artisan serve`.
+- PostgreSQL, MySQL, Windows, Linux fora do CI do GitHub, servidor web de produção e acesso pela rede. O modo de produção foi testado só com `php artisan serve`.
 - Queda de energia de verdade.
 - O ciclo por teclado foi feito com o Chrome em português. A ordem de digitação de data muda com o idioma do navegador.

@@ -228,3 +228,5 @@ Onde a correção ficou diferente da sugerida, e por quê:
 - Três conferências a mais: toda barra de abas tem uma aba ativa, também atrás de uma janela; nenhum controle passa da caixa em que está, fora a margem negativa de propósito; e valor em dinheiro cabe inteiro no campo. Descrição e título longos continuam rolando dentro do campo.
 - Em 320 px o preço do item fica com 9rem e a quantidade com o resto. Cabe o maior preço aceito, 999.999.999,99.
 - Com movimento reduzido o sistema também passou a usar `transition: none`: com 0,01 ms, a cor do tema anterior ficava presa depois da troca de tema.
+- `SITE_URL` aponta o teste da página para o endereço publicado. Pela rede, a imagem da nova largura ou tema chega depois: a conferência se repete por até 5 s enquanto falta imagem, e reprova se ela não vier.
+- Falha que só aparece no CI não ganha nova tentativa automática, que a esconderia. O CI guarda o rastro do Playwright por 7 dias.
