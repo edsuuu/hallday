@@ -83,17 +83,17 @@ Os 18 prints de `site/media/`, os quadros do vídeo de segundo em segundo e as t
 
 ## Telas em todas as larguras
 
-`npx playwright test`, em 2026-12-23, macOS, `@playwright/test` 1.66.1, sem janela: **471 de 471 casos passaram**, em 4,3 minutos.
+`npx playwright test`, em 2026-12-23, macOS, `@playwright/test` 1.66.1, sem janela: **489 de 489 casos passaram**, em 9,6 minutos com 2 processos e o computador dividido com outros trabalhos.
 
 | Motor | Casos | Passaram |
 |---|---|---|
-| Chromium | 157 | 157 |
-| Firefox | 157 | 157 |
-| WebKit | 157 | 157 |
+| Chromium | 163 | 163 |
+| Firefox | 163 | 163 |
+| WebKit | 163 | 163 |
 
-São as telas do sistema com seus estados (vazio, erro, cheio, janelas, menus, impressão, 403 e 404) e a página de `site/`, com e sem JavaScript. Cada uma é medida em 320, 375, 768, 1024, 1440 e 1920 px, claro e escuro, com e sem movimento reduzido. Reprova: rolagem lateral, texto cortado, sobreposto ou encostado, campo colado no vizinho, alvo menor que 24 px, menu ou janela fora do alcance, imagem quebrada, erro no console e contraste abaixo de AA.
+São as telas do sistema com seus estados (vazio, erro, cheio, janelas, menus, impressão, 403 e 404) e a página de `site/`, com e sem JavaScript. Cada uma é medida em 320, 375, 768, 1024, 1440 e 1920 px, claro e escuro, com e sem movimento reduzido. Reprova: rolagem lateral, texto cortado, sobreposto ou encostado, campo colado no vizinho, alvo menor que 24 px, menu ou janela fora do alcance, imagem quebrada, controle fora da caixa dele, valor em dinheiro cortado, aba ativa apagada, erro no console e contraste abaixo de AA.
 
-**O teste reprova quando deve.** Numa cópia do projeto, o CSS foi estragado de propósito. Na página, acusou rolagem de 423 px em 320, texto fora da tela e a mensagem encostada nos botões. No Financeiro, acusou texto cortado e título sobreposto. Um caso da própria suíte repete isso com 11 estragos, um por vez.
+**O teste reprova quando deve.** Numa cópia do projeto, o CSS foi estragado de propósito. Na página, acusou rolagem de 423 px em 320, texto fora da tela e a mensagem encostada nos botões. No Financeiro, acusou texto cortado e título sobreposto. Um caso da própria suíte repete isso com 15 estragos, um por vez.
 
 **O que ele achou, já corrigido:**
 
@@ -101,11 +101,14 @@ São as telas do sistema com seus estados (vazio, erro, cheio, janelas, menus, i
 - Troca de tema com movimento reduzido: a cor do tema anterior ficava presa e o texto sumia no fundo.
 - Aviso de recusa em cima do botão "Salvar orçamento".
 - Campos de data vazando da coluna e colados em Remarcar e em Tarefas; abas passando da margem em 320.
+- Minha conta: a aba ativa apagava depois de qualquer ação (salvar com erro, ligar duas etapas).
+- Calendário em 320 px: o botão do mês seguinte passava da margem, 1,5 px em janeiro e 7,8 px em outubro.
+- Orçamento em 320 px: o último algarismo de um preço de R$ 1.234.567,89 saía cortado. Agora cabe o maior preço aceito.
 - "R$" separado do valor no Financeiro, nos itens e no orçamento impresso, e colunas do orçamento impresso sem respiro.
 
-Depois dessa rodada mudaram só o espaço da mensagem da disputa no computador e as mídias da página. Os 14 casos ligados à página foram repetidos nos três motores: 42 de 42.
+As correções de Minha conta, do calendário e do orçamento foram vistas reprovando antes e passando depois. A conferência de alcance também foi corrigida: no Firefox ela não acusava controle fixo abaixo da tela.
 
-O roteiro foi refeito num clone novo: `87 de 87 conferências passaram.` Os prints e o vídeo de `site/media/` e as telas de `evidencias/design/` são dessa rodada.
+O roteiro foi refeito num clone novo antes dessas três correções: `87 de 87 conferências passaram.` Os prints e o vídeo de `site/media/` e as telas de `evidencias/design/` são dessa rodada.
 
 Os prints foram olhados em 320, 375, 768 e 1440 px, nos dois temas. Em 320 px: [claro](evidencias/design/telas-320-claro.jpg) e [escuro](evidencias/design/telas-320-escuro.jpg).
 
