@@ -4,6 +4,8 @@ Validação final em 2026-12-23, das 04h52 às 05h10, por um QA que não escreve
 
 **Atualização de 2026-12-23, 16h41:** o produto trocou de nome e o roteiro, a suíte e as mídias foram refeitos. Ver [Troca de nome](#troca-de-nome).
 
+**Atualização de 2026-12-23, 20h40:** telas e página testadas em seis larguras e três motores. Ver [Telas em todas as larguras](#telas-em-todas-as-larguras).
+
 **Resultado: os 22 critérios passaram.** O B2 foi conferido por outra pessoa e está resolvido. O B1 também: a publicação parte de um histórico novo. Ver [Defeitos](#defeitos).
 
 ## Passos do README
@@ -79,6 +81,34 @@ Os 18 prints de `site/media/`, os quadros do vídeo de segundo em segundo e as t
 
 "Festa" continua nos textos, nos marcadores do contrato (`{{festa.titulo}}`) e no endereço `/festas`: é a festa do cliente, não o nome do produto.
 
+## Telas em todas as larguras
+
+`npx playwright test`, em 2026-12-23, macOS, `@playwright/test` 1.66.1, sem janela: **471 de 471 casos passaram**, em 4,3 minutos.
+
+| Motor | Casos | Passaram |
+|---|---|---|
+| Chromium | 157 | 157 |
+| Firefox | 157 | 157 |
+| WebKit | 157 | 157 |
+
+São as telas do sistema com seus estados (vazio, erro, cheio, janelas, menus, impressão, 403 e 404) e a página de `site/`, com e sem JavaScript. Cada uma é medida em 320, 375, 768, 1024, 1440 e 1920 px, claro e escuro, com e sem movimento reduzido. Reprova: rolagem lateral, texto cortado, sobreposto ou encostado, campo colado no vizinho, alvo menor que 24 px, menu ou janela fora do alcance, imagem quebrada, erro no console e contraste abaixo de AA.
+
+**O teste reprova quando deve.** Numa cópia do projeto, o CSS foi estragado de propósito. Na página, acusou rolagem de 423 px em 320, texto fora da tela e a mensagem encostada nos botões. No Financeiro, acusou texto cortado e título sobreposto. Um caso da própria suíte repete isso com 11 estragos, um por vez.
+
+**O que ele achou, já corrigido:**
+
+- Página: a mensagem da disputa encostava nos botões em 320 e 375 px ([antes e depois](evidencias/design/disputa-antes-depois-375.jpg)); links do "Instalar" com menos de 24 px; linha da disputa espremida em 320.
+- Troca de tema com movimento reduzido: a cor do tema anterior ficava presa e o texto sumia no fundo.
+- Aviso de recusa em cima do botão "Salvar orçamento".
+- Campos de data vazando da coluna e colados em Remarcar e em Tarefas; abas passando da margem em 320.
+- "R$" separado do valor no Financeiro, nos itens e no orçamento impresso, e colunas do orçamento impresso sem respiro.
+
+Depois dessa rodada mudaram só o espaço da mensagem da disputa no computador e as mídias da página. Os 14 casos ligados à página foram repetidos nos três motores: 42 de 42.
+
+O roteiro foi refeito num clone novo: `87 de 87 conferências passaram.` Os prints e o vídeo de `site/media/` e as telas de `evidencias/design/` são dessa rodada.
+
+Os prints foram olhados em 320, 375, 768 e 1440 px, nos dois temas. Em 320 px: [claro](evidencias/design/telas-320-claro.jpg) e [escuro](evidencias/design/telas-320-escuro.jpg).
+
 ## Além do roteiro
 
 | Conferência | Obtido |
@@ -122,8 +152,8 @@ contrast: saida=0                   86 pares passam em AA.
 
 ## Não testado
 
-- `git clone` do GitHub, o CI rodando lá e o GitHub Pages: o repositório não foi publicado.
-- Safari, Firefox, celular de verdade, leitor de tela e impressão em papel. Os 375 px são a janela do Chrome reduzida.
+- O passo do Playwright no CI do GitHub: ele entrou no `ci.yml` e ainda não rodou lá. A versão anterior do CI e a página já rodaram.
+- Safari e celular de verdade, leitor de tela e impressão em papel. O WebKit do Playwright é o motor do Safari, não o Safari.
 - PostgreSQL, MySQL, Windows, Linux, servidor web de produção e acesso pela rede. O modo de produção foi testado só com `php artisan serve`.
 - Queda de energia de verdade.
 - O ciclo por teclado foi feito com o Chrome em português. A ordem de digitação de data muda com o idioma do navegador.

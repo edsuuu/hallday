@@ -212,3 +212,16 @@ Onde a correção ficou diferente da sugerida, e por quê:
 - Os prints e registros com o nome antigo saíram do repositório. O roteiro de QA grava os novos em `docs/evidencias/design/`, em três larguras e dois temas.
 - O roteiro reaproveita a sessão do gerente no lugar de entrar em cada tela: o limite de tentativas de login do produto o barrava com 429.
 - Com movimento reduzido, a página usa `transition: none`. A duração de 0,01 ms em `*` ligava transição em tudo e deixava a orelha errada marcada por um quadro.
+
+## Telas em todas as larguras (2026-12-23)
+
+- `@playwright/test` 1.66.1, em versão exata, entrou no lugar do pacote `playwright`: traz o mesmo navegador e mais o executor de testes. O roteiro de QA usa o mesmo pacote.
+- Cada caso abre uma tela e a mede em três larguras (celular: 320, 375 e 768; computador: 1024, 1440 e 1920) e em quatro modos (claro e escuro, com e sem movimento reduzido). Medir sem reabrir a tela mantém a rodada em poucos minutos.
+- As conferências são próprias, em `tests/Browser/audit.js`, sem o axe-core: o que faltava era sobreposição, corte e texto encostado, que ele não mede.
+- Limites: texto a menos de 8 px de um botão e campo a menos de 4 px de outro reprovam. Alvo menor que 24 px também.
+- Exceções, só três: nome com mais de 40 letras em lista fechada termina em reticências; link no meio de uma frase não precisa de 24 px (WCAG 2.5.8); controle desligado não entra no contraste (WCAG 1.4.3).
+- O teste se prova: o caso "a conferência reprova página quebrada" injeta um estrago por vez e exige que a conferência certa reclame.
+- Os servidores são `php -S` direto, nas portas 4630 e 4631, com bancos descartáveis em `storage/framework/testing/`. O `artisan serve` deixa um processo filho vivo no fim.
+- Os dados do teste têm nomes longos, valores de milhões e listas cheias, e o segundo banco é vazio. O `DemoSeeder` tem só nomes curtos e não mostraria quebra ruim.
+- No macOS o Firefox só abre se puder criar a pasta dele na casa do usuário. A configuração aponta essa casa para a pasta de teste.
+- Com movimento reduzido o sistema também passou a usar `transition: none`: com 0,01 ms, a cor do tema anterior ficava presa depois da troca de tema.

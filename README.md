@@ -97,8 +97,8 @@ O que não foi testado:
 - PostgreSQL e MySQL. A v1 só é testada em SQLite.
 - Queda de energia de verdade. O banco grava com `synchronous` FULL, e o que se prova é a configuração e a restauração da cópia.
 - Instalação em Windows ou Linux e uso em servidor web de produção ou em rede. Foi desenvolvido em macOS com `php artisan serve`.
-- O workflow de CI rodando no GitHub.
-- Safari, Firefox, celular de verdade, leitor de tela e impressão em papel.
+- O passo do Playwright no CI do GitHub. Os outros passos já rodaram lá.
+- Safari e celular de verdade, leitor de tela e impressão em papel. As telas foram testadas no Chromium, no Firefox e no WebKit do Playwright, de 320 a 1920 px.
 
 ## Desenvolver
 
@@ -106,6 +106,8 @@ O que não foi testado:
 composer ci:check                     # Pint, Rector, PHPStan e testes
 node qa/contrast.mjs                  # contraste AA dos tokens de cor
 node qa/check-site.mjs --sem-midia    # arquivos citados pela página em site/
+npx playwright install chromium firefox webkit   # só na primeira vez
+npx playwright test                   # telas e página em seis larguras, dois temas e três motores
 ```
 
 Arquitetura em [`docs/arquitetura.md`](docs/arquitetura.md), decisões em [`docs/decisoes.md`](docs/decisoes.md). Antes de mandar um PR, leia o [guia de contribuição](CONTRIBUTING.md). Há [primeiras tarefas](docs/primeiras-tarefas.md) para quem está chegando. Falha de segurança: veja [`SECURITY.md`](SECURITY.md).

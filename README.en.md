@@ -35,4 +35,4 @@ If `cp` fails, nothing is deleted: fix the path and run the block again.
 
 ## Known limits
 
-One business per installation, no online payments, no e-mail (a manager resets passwords), SQLite only, pt-BR only. Not tested: PostgreSQL, MySQL, Windows, Linux, production web servers, real power loss, Safari, Firefox, real phones, screen readers, paper printing and the CI workflow on GitHub. The full list is in the [Portuguese README](README.md#limites-conhecidos).
+One business per installation, no online payments, no e-mail (a manager resets passwords), SQLite only, pt-BR only. Not tested: PostgreSQL, MySQL, Windows, Linux, production web servers, real power loss, Safari, real phones, screen readers, paper printing and the Playwright step of the CI workflow on GitHub. Screens are tested from 320 to 1920 px in Playwright's Chromium, Firefox and WebKit. The full list is in the [Portuguese README](README.md#limites-conhecidos).

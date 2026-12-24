@@ -23,9 +23,11 @@ Siga o "Instalar" do [README](README.md) e rode `php artisan db:seed --class=Dem
 composer ci:check
 node qa/contrast.mjs
 node qa/check-site.mjs --sem-midia
+npx playwright install chromium firefox webkit   # só na primeira vez
+npx playwright test
 ```
 
-`composer lint` corrige o formato. Mudança de comportamento leva teste. Mudança de tela leva print em 375 e 1440 px, claro e escuro, sem dados de clientes reais.
+`composer lint` corrige o formato. O Playwright usa o CSS gerado: rode `npm run build` antes. Mudança de comportamento leva teste. Tela nova entra na lista de `tests/Browser/screens.spec.js`. Mudança de tela leva print em 375 e 1440 px, claro e escuro, sem dados de clientes reais.
 
 Commits curtos, um assunto cada: `tipo: descrição` (`feat`, `fix`, `docs`, `test`, `style`).
 
