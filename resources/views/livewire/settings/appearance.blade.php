@@ -1,4 +1,5 @@
 <x-settings.layout
+    active="appearance.edit"
     :heading="__('Appearance')"
     :subheading="__('Update the appearance settings for your account')"
 >

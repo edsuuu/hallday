@@ -1,4 +1,5 @@
 <x-settings.layout
+    active="profile.edit"
     :heading="__('Profile')"
     :subheading="__('Update your name and email address')"
 >

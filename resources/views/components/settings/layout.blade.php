@@ -1,4 +1,5 @@
 @props([
+    'active',
     'heading',
     'subheading' => null,
     'items' => [
@@ -16,7 +17,7 @@
             <a
                 href="{{ route($route) }}"
                 wire:navigate
-                @if (request()->routeIs($route)) aria-current="true" @endif
+                @if ($route === $active) aria-current="true" @endif
                 class="tab inline-flex items-center justify-center"
             >{{ __($label) }}</a>
         @endforeach
