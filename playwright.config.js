@@ -2,10 +2,12 @@
 // Uma vez: npx playwright install chromium firefox webkit. Depois: npm run build && npx playwright test
 // O banco é descartável, em storage/framework/testing/. O banco do projeto não é tocado.
 import { mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { defineConfig } from '@playwright/test';
 
-// No macOS o Firefox só abre se puder criar a pasta dele na casa do usuário: aqui a casa é a pasta de teste.
-const firefoxHome = `${import.meta.dirname}/storage/framework/testing/firefox`;
+// No macOS o Firefox só abre se puder criar a pasta dele na casa do usuário: aqui a casa é uma pasta temporária.
+// Fora do projeto, porque o sistema põe nela pastas que o `rm -rf` não consegue apagar.
+const firefoxHome = `${tmpdir()}/hallday-firefox`;
 mkdirSync(firefoxHome, { recursive: true });
 
 const serve = (port, seeder) => {
