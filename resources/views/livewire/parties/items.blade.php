@@ -17,7 +17,7 @@
                 @else
                     <ul class="divide-y divide-line">
                         @foreach ($rows as $index => $row)
-                            <li wire:key="row-{{ $index }}" class="grid grid-cols-2 items-start gap-3 p-4 @3xl:grid-cols-[minmax(0,1fr)_6rem_9rem_auto_auto]">
+                            <li wire:key="row-{{ $index }}" class="grid grid-cols-[minmax(0,1fr)_minmax(9rem,1fr)] items-start gap-3 p-4 @3xl:grid-cols-[minmax(0,1fr)_6rem_9rem_auto_auto]">
                                 <div class="col-span-2 @3xl:col-span-1">
                                     <x-forms.input wire:model="rows.{{ $index }}.description" label="Descrição" maxlength="255" required />
                                 </div>

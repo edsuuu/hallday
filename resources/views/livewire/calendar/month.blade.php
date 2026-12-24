@@ -26,12 +26,12 @@
             </div>
 
             <div role="group" aria-label="Mudar de mês" class="flex gap-2 max-sm:w-full max-sm:justify-between">
-                <x-forms.button variant="outline" class="ps-2 max-sm:pe-2" wire:click="previousMonth" x-on:click="$root.dataset.turn = 'previous'">
+                <x-forms.button variant="outline" class="ps-2 max-[22rem]:gap-1 max-sm:pe-2" wire:click="previousMonth" x-on:click="$root.dataset.turn = 'previous'">
                     <x-icon name="chevron-left" class="size-4" />
                     <span><span class="sr-only">Mês anterior:</span> {{ $previous }}</span>
                 </x-forms.button>
-                <x-forms.button variant="outline" wire:click="currentMonth" x-on:click="$root.dataset.turn = ''">Hoje</x-forms.button>
-                <x-forms.button variant="outline" class="pe-2 max-sm:ps-2" wire:click="nextMonth" x-on:click="$root.dataset.turn = 'next'">
+                <x-forms.button variant="outline" class="max-[22rem]:px-3" wire:click="currentMonth" x-on:click="$root.dataset.turn = ''">Hoje</x-forms.button>
+                <x-forms.button variant="outline" class="pe-2 max-[22rem]:gap-1 max-sm:ps-2" wire:click="nextMonth" x-on:click="$root.dataset.turn = 'next'">
                     <span><span class="sr-only">Próximo mês:</span> {{ $next }}</span>
                     <x-icon name="chevron-right" class="size-4" />
                 </x-forms.button>
