@@ -223,5 +223,8 @@ Onde a correção ficou diferente da sugerida, e por quê:
 - O teste se prova: o caso "a conferência reprova página quebrada" injeta um estrago por vez e exige que a conferência certa reclame.
 - Os servidores são `php -S` direto, nas portas 4630 e 4631, com bancos descartáveis em `storage/framework/testing/`. O `artisan serve` deixa um processo filho vivo no fim.
 - Os dados do teste têm nomes longos, valores de milhões e listas cheias, e o segundo banco é vazio. O `DemoSeeder` tem só nomes curtos e não mostraria quebra ruim.
-- No macOS o Firefox só abre se puder criar a pasta dele na casa do usuário. A configuração aponta essa casa para a pasta de teste.
+- No macOS o Firefox só abre se puder criar a pasta dele na casa do usuário. A configuração aponta essa casa para `hallday-firefox`, na pasta temporária do sistema. Dentro do projeto, o macOS criava ali pastas com a regra "não apagar" e o `rm -rf` do projeto falhava. Quem rodou a versão antiga apaga a pasta velha com `chmod -RN storage/framework/testing/firefox && rm -rf storage/framework/testing/firefox`.
+- Cada tela de Minha conta diz ao layout qual aba é a dela. O layout perguntava à rota, e numa ação do Livewire a rota é a do Livewire: a aba ativa sumia depois de salvar.
+- Três conferências a mais: toda barra de abas tem uma aba ativa, também atrás de uma janela; nenhum controle passa da caixa em que está, fora a margem negativa de propósito; e valor em dinheiro cabe inteiro no campo. Descrição e título longos continuam rolando dentro do campo.
+- Em 320 px o preço do item fica com 9rem e a quantidade com o resto. Cabe o maior preço aceito, 999.999.999,99.
 - Com movimento reduzido o sistema também passou a usar `transition: none`: com 0,01 ms, a cor do tema anterior ficava presa depois da troca de tema.
