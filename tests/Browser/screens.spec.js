@@ -295,12 +295,18 @@ for (const [device, { hasTouch, sizes }] of Object.entries(DEVICES)) {
                     for (const [colorScheme, reducedMotion] of MODES) {
                         await page.emulateMedia({ colorScheme, reducedMotion });
 
-                        // Sem JavaScript, a página não tem o que esperar nem relógio para isso.
+                        // Sem JavaScript, a página não tem relógio para esperar.
                         if (javaScriptEnabled) {
                             await page.evaluate(settle);
                         }
 
-                        const found = await page.evaluate(audit, scope);
+                        // Largura ou tema novo pode trocar o arquivo da imagem: a conferência se repete enquanto ele não chega.
+                        let found;
+                        await expect.poll(async () => {
+                            found = await page.evaluate(audit, scope);
+
+                            return found.filter((problem) => problem.startsWith('imagem quebrada'));
+                        }, `${width} px, ${colorScheme}`).toEqual([]);
                         problems.push(...found.map((problem) => `${width} px, ${colorScheme}, ${reducedMotion}: ${problem}`));
 
                         if (process.env.PRINTS && info.project.name === 'chromium' && [320, 375, 768, 1440].includes(width) && (colorScheme === 'light') === (reducedMotion !== 'reduce')) {
