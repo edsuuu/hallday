@@ -143,11 +143,11 @@ export const audit = (scope) => {
         }
     });
 
-    // Campo: o que não rola com o dedo (lista, data, hora, número e a dica) precisa caber.
+    // Campo: o que não rola com o dedo (lista, data, hora, número e a dica) precisa caber, e o valor em dinheiro também.
     const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
 
     for (const field of root.querySelectorAll('input, select')) {
-        const typed = { date: '00/00/0000', time: '00:00', number: field.value }[field.type];
+        const typed = { date: '00/00/0000', time: '00:00', number: field.value }[field.type] ?? (field.inputMode === 'decimal' && field.value || undefined);
         const text = field.matches('select') ? field.selectedOptions[0]?.label : typed ?? field.placeholder;
 
         // Exceção: nome de cliente, espaço ou pessoa vai a 255 letras; na lista fechada ele termina em reticências.
@@ -155,13 +155,18 @@ export const audit = (scope) => {
             continue;
         }
 
-        const { fontStyle, fontWeight, fontSize, fontFamily, paddingLeft, paddingRight } = style(field);
-        pen.font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
+        // Régua com a letra do campo. `clientWidth` não serve: no Chromium e no Firefox ele já vem sem o recuo, no WebKit não.
+        const { font, fontVariantNumeric, paddingLeft, paddingRight, borderLeftWidth, borderRightWidth } = style(field);
+        const ruler = document.body.appendChild(document.createElement('span'));
+        ruler.style.cssText = `position: absolute; white-space: pre; font: ${font}; font-variant-numeric: ${fontVariantNumeric}`;
+        ruler.textContent = text;
 
+        const need = ruler.getBoundingClientRect().width;
         const icon = ['date', 'time'].includes(field.type) ? 20 : 0;
-        const room = field.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) - icon;
+        const room = [paddingLeft, paddingRight, borderLeftWidth, borderRightWidth].reduce((left, side) => left - parseFloat(side), field.getBoundingClientRect().width) - icon;
+        ruler.remove();
 
-        if (pen.measureText(text).width > room + 1) {
+        if (need > room + 1) {
             problems.add(`campo corta "${text}": ${name(field.closest('label') ?? field)}`);
         }
     }
@@ -201,6 +206,13 @@ export const audit = (scope) => {
         }
     }
 
+    // Abas: a pessoa precisa ver em qual está, também atrás do diálogo.
+    for (const tabs of document.querySelectorAll('.tabs')) {
+        if (tabs.checkVisibility() && tabs.querySelectorAll('[aria-current]').length !== 1) {
+            problems.add(`aba ativa: ${tabs.querySelectorAll('[aria-current]').length} em ${name(tabs)}`);
+        }
+    }
+
     // Controles: alvo de 24 px e nada por cima, depois de rolar até ele.
     for (const control of root.querySelectorAll('a[href], button, input, select, textarea, summary, video[controls], [tabindex="0"]')) {
         if (!seen(control) && !(control.matches('input') && control.closest('label'))) {
@@ -217,6 +229,16 @@ export const audit = (scope) => {
         target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
 
         const rect = target.getClientRects()[0];
+        const { left, right } = target.parentElement.getBoundingClientRect();
+
+        // Margem negativa é recuo de propósito: a orelha do menu e o "Fechar" do diálogo.
+        const [before, after] = [style(target).marginLeft, style(target).marginRight].map((margin) => Math.min(0, parseFloat(margin)));
+        const excess = Math.max(left - rect.left + before, rect.right - right + after);
+
+        if (style(target).position === 'static' && excess > 1) {
+            problems.add(`passa da caixa: ${name(target)}, ${excess.toFixed(1)} px`);
+        }
+
         // Exceção da WCAG 2.5.8: link no meio de uma frase.
         const inSentence = style(target).display === 'inline' && target.parentElement.textContent.trim() !== target.textContent.trim();
 
@@ -224,7 +246,9 @@ export const audit = (scope) => {
             problems.add(`alvo de ${Math.round(rect.width)} x ${Math.round(rect.height)} px: ${name(target)}`);
         }
 
-        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + Math.min(rect.height, innerHeight) / 2);
+        const [x, y] = [rect.left + rect.width / 2, rect.top + Math.min(rect.height, innerHeight) / 2];
+        // O Firefox devolve o controle mesmo fora da área visível: ali vale a posição.
+        const hit = x >= 0 && x < innerWidth && y >= 0 && y < innerHeight ? document.elementFromPoint(x, y) : null;
 
         if (!hit || !(target.contains(hit) || hit.contains(control) && hit.matches('label'))) {
             problems.add(`fora do alcance: ${name(target)}, coberto por ${hit ? name(hit) : 'nada, está fora da tela'}`);

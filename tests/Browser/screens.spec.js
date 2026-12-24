@@ -83,6 +83,10 @@ const screens = {
         await expect(page.locator('h1')).not.toHaveText(month);
     }],
 
+    // Janeiro e outubro têm os vizinhos de nome mais largo: "dezembro" e "fevereiro", "setembro" e "novembro".
+    'calendário de janeiro': ['/calendario?mes=2027-01'],
+    'calendário de outubro': ['/calendario?mes=2027-10'],
+
     'festas': ['/festas'],
     'festas sem resultado': ['/festas', async (page) => {
         await page.getByRole('searchbox').fill('não existe');
@@ -96,7 +100,8 @@ const screens = {
     }],
 
     'orçamento': ['/festas/4'],
-    'orçamento cheio': [FULL],
+    // O primeiro preço é o maior que o sistema aceita.
+    'orçamento cheio': [FULL, (page) => page.getByLabel('Preço (R$)').first().fill('999.999.999,99')],
     'orçamento com erros': [FULL, async (page) => {
         await page.getByLabel('Descrição').first().fill('');
         await page.getByLabel('Título').fill('');
@@ -174,6 +179,10 @@ const screens = {
     'usuários com erros': ['/configuracoes/usuarios', (page) => submitInvalid(page, 'Salvar usuário')],
     'nova senha': ['/configuracoes/usuarios', (page) => openDialog(page, /^Definir nova senha de Maria/, 'Definir nova senha')],
     'perfil': ['/conta/perfil'],
+    'perfil com erros': ['/conta/perfil', async (page) => {
+        await page.getByLabel('Nome', { exact: true }).fill('');
+        await submitInvalid(page, 'Salvar');
+    }],
     'aparência': ['/conta/aparencia'],
     'segurança': ['/conta/seguranca', async (page) => {
         await confirmPassword(page);
@@ -307,42 +316,38 @@ for (const [device, { hasTouch, sizes }] of Object.entries(DEVICES)) {
 }
 
 // A conferência só vale se reprovar: cada estrago entra na página publicada e precisa sair no relatório.
-const breakages = {
-    'rolagem lateral': '.race { width: 120vw }',
-    'texto fora da tela': '.lead { translate: 60vw }',
-    'texto cortado': '.verdict { height: 0.5em; min-height: 0; overflow: hidden }',
-    'texto sobreposto': '.opening p { margin-top: -5rem }',
-    'texto encosta': '.verdict { min-height: 0; margin-bottom: 0 }',
-    'contraste': '.lead { color: #999 }',
-    'alvo de': '.btn { min-height: 0; padding-block: 0; line-height: 1 }',
-    'fora do alcance': '.cover { position: fixed; inset: 0; z-index: 9 }',
-    'imagem quebrada': '',
-    'campo corta': '',
-    'campo encosta': '',
-};
+const breakages = [
+    ['rolagem lateral', { css: '.race { width: 120vw }' }],
+    ['texto fora da tela', { css: '.lead { translate: 60vw }' }],
+    ['texto cortado', { css: '.verdict { height: 0.5em; min-height: 0; overflow: hidden }' }],
+    ['texto sobreposto', { css: '.opening p { margin-top: -5rem }' }],
+    ['texto encosta', { css: '.verdict { min-height: 0; margin-bottom: 0 }' }],
+    ['contraste', { css: '.lead { color: #999 }' }],
+    ['alvo de', { css: '.btn { min-height: 0; padding-block: 0; line-height: 1 }' }],
+    ['fora do alcance', { css: '.cover { position: fixed; inset: 0; z-index: 9 }' }],
+    ['fora do alcance', { css: '.btn { position: fixed; top: 110vh }' }],
+    ['passa da caixa', { html: '<span style="display: flex; width: 9rem"><button style="flex: none; width: 9.2rem">Fevereiro</button></span>' }],
+    ['imagem quebrada', { html: '<img src="media/nao-existe.png" alt="">' }],
+    ['campo corta', { html: '<input placeholder="Buscar por título ou cliente" style="width: 6rem">' }],
+    ['campo corta', { html: '<input inputmode="decimal" value="1.234.567,89" style="width: 4rem">' }],
+    ['campo encosta', { html: '<span style="display: flex"><input style="width: 6rem"><input style="width: 6rem"></span>' }],
+    ['aba ativa', { html: '<span class="tabs"><a href="#perfil">Perfil</a></span>' }],
+];
 
 test('a conferência reprova página quebrada', async ({ openPage }) => {
     const { page } = await openPage({ user: null, viewport: { width: 375, height: 667 } });
 
-    for (const [problem, css] of Object.entries(breakages)) {
+    for (const [problem, { css, html }] of breakages) {
         await page.goto(SITE);
-        await page.addStyleTag({ content: css || ' ' });
-        await page.evaluate((kind) => {
-            if (kind === 'imagem quebrada') {
-                document.querySelectorAll('.days source').forEach((source) => source.remove());
-                document.querySelector('.days img').src = 'media/nao-existe.png';
-            }
 
-            if (kind === 'campo encosta') {
-                document.querySelector('.lead').innerHTML = '<span style="display: flex"><input style="width: 6rem"><input style="width: 6rem"></span>';
-            }
+        if (css) {
+            await page.addStyleTag({ content: css });
+        } else {
+            await page.locator('.lead').evaluate((lead, content) => (lead.innerHTML = content), html);
+        }
 
-            if (kind === 'campo corta') {
-                document.querySelector('.lead').innerHTML = '<input placeholder="Buscar por título ou cliente" style="width: 6rem">';
-            }
-        }, problem);
         await page.evaluate(settle);
-        expect((await page.evaluate(audit, 'body')).filter((line) => line.startsWith(problem)), problem).not.toEqual([]);
+        expect((await page.evaluate(audit, 'body')).filter((line) => line.startsWith(problem)), `${problem}: ${css ?? html}`).not.toEqual([]);
     }
 });
 
