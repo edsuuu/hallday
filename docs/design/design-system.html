@@ -50,6 +50,17 @@
 </head>
 <body>
 <main class="book">
+<div class="book-index">
+    <nav aria-label="Peças">
+        <a class="index-tab" href="#livro" aria-current="true">Livro</a>
+        <a class="index-tab" href="#cores">Cores</a>
+        <a class="index-tab" href="#situacao">Situação</a>
+        <a class="index-tab" href="#mes">Mês</a>
+        <a class="index-tab" href="#ficha">Ficha</a>
+        <a class="index-tab" href="#movimento">Movimento</a>
+    </nav>
+</div>
+
 <section class="page page-left" aria-label="Mês de exemplo">
     <header>
         <span class="wordmark">hall<b>day</b></span>
@@ -121,11 +132,11 @@
 
     <section id="livro">
         <h2 class="section-title">Livro, páginas e abas</h2>
-        <p>Esta página usa as mesmas peças. A partir de 64rem as duas páginas têm a altura da janela e cada uma rola por dentro. Abaixo disso aparece uma por vez, e as abas viram etiquetas no alto. A única sombra é a lombada: 24 px para dentro de cada página. A aba ativa tem a cor da folha e cobre a capa para encostar nela.</p>
+        <p>Esta página usa as mesmas peças. A partir de 64rem as duas páginas têm a altura da janela e cada uma rola por dentro. Abaixo disso aparece uma por vez, e as abas viram etiquetas no alto. A única sombra é a lombada: 24 px para dentro de cada página. A aba ativa tem a cor da folha e cobre a capa para encostar nela, sem invadir a vizinha. No HTML as abas vêm antes das páginas: na tela estreita elas aparecem primeiro, e o Tab segue a mesma ordem.</p>
         <pre><code>&lt;main class="book"&gt;
+  &lt;x-book-index /&gt;
   &lt;section class="page page-left"&gt;mês&lt;/section&gt;
   &lt;div class="page page-right"&gt;ficha&lt;/div&gt;
-  &lt;x-book-index /&gt;
 &lt;/main&gt; &lt;!-- .opens-at-month: na tela estreita, abre no mês --&gt;</code></pre>
     </section>
 
@@ -169,7 +180,7 @@
 
     <section>
         <h2 class="section-title">Botões</h2>
-        <p>Passe o mouse e use Tab para ver os estados. Os dois últimos estão parados no estado que o texto diz.</p>
+        <p>Têm 40 px de altura com o mouse e 44 px com o dedo, como os campos. Passe o mouse e use Tab para ver os estados. Os dois últimos estão parados no estado que o texto diz.</p>
         <div class="row">
             <button class="btn btn-primary" type="button">Salvar orçamento</button><button class="btn btn-outline" type="button">Remarcar</button><button class="btn btn-danger" type="button">Cancelar festa</button><button class="btn btn-ghost" type="button">Desfazer</button>
             <button class="btn btn-primary force-focus" type="button">Com foco</button><button class="btn btn-primary" type="button" disabled>Desabilitado</button>
@@ -201,7 +212,7 @@
     <section id="mes">
         <h2 class="section-title">Dia do mês</h2>
         <p>O quadrado inteiro é o link do dia. Livre fica em branco, fora do mês tem fundo, hoje leva a fita marcadora e o dia aberto leva contorno de tinta. A festa que passa da meia-noite segue na mesma linha, com a borda aberta do lado em que continua. Cabem três por dia, e o resto vira "+2".</p>
-        <p>A largura da página decide o que cabe: só a marca até 24rem, a hora até 35rem, o título em duas linhas daí em diante, e hora com título a partir de 46rem. O Tab para num dia só e as setas andam pelos outros.</p>
+        <p>A largura da página decide o que cabe: só a marca até 24rem, o título em duas linhas daí em diante, e hora com título a partir de 46rem. No computador toda festa mostra o nome. Em janela com menos de 57rem de altura as semanas ficam mais baixas, para o mês inteiro caber. O Tab para num dia só e as setas andam pelos outros.</p>
         <pre><code>&lt;td class="month-day is-today"&gt;&lt;a class="day-link"&gt;…&lt;/a&gt;&lt;ul&gt;&lt;li style="--lane: 1"&gt;&lt;x-day-mark :$entry /&gt;&lt;/li&gt;&lt;/ul&gt;&lt;/td&gt;</code></pre>
     </section>
 
@@ -245,16 +256,6 @@
 </div>
 </div>
 
-<div class="book-index">
-    <nav aria-label="Peças">
-        <a class="index-tab" href="#livro" aria-current="true">Livro</a>
-        <a class="index-tab" href="#cores">Cores</a>
-        <a class="index-tab" href="#situacao">Situação</a>
-        <a class="index-tab" href="#mes">Mês</a>
-        <a class="index-tab" href="#ficha">Ficha</a>
-        <a class="index-tab" href="#movimento">Movimento</a>
-    </nav>
-</div>
 </main>
 
 <script>

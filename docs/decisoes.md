@@ -255,3 +255,9 @@ O dono pediu um desenho próprio para cada projeto. A página e o painel deixara
 - Os prints da página caíram de 18 para 4, um por tamanho e tema, todos da ficha do dia 26. O vídeo mostrava o painel antigo e saiu. `QA_VIDEO=1 node qa/roteiro.mjs` grava outro em `site/media/demo.mp4`.
 - A partir de 90rem a mesa em volta do livro tem 1rem em cima e embaixo, para o mês com três festas num dia e a legenda caberem em 1440x900.
 - A folga para letra larga foi medida com Verdana no lugar da Instrument Sans. Por isso o preço do item fica com dois terços da linha quando a página é estreita, e "Por convidado" e "Remover" ganharam uma linha própria. Substitui a medida de 9rem de 23/12.
+- As abas de índice usam margem e borda físicas (`left`): com a escrita vertical, a margem "do início" é a de cima, e a aba ativa subia sobre a vizinha.
+- O nome da festa aparece no mês a partir de 24rem de página, e não de 35rem. Em 1024 e 1280 px as festas eram caixas vazias. A hora saiu da faixa do meio: ela está na ficha do dia.
+- Janela de computador com menos de 57rem de altura deixa as semanas mais baixas. Na página, o mês e a legenda cabem em 1280x800. No painel, em 1280x800, cabe o mês de cinco semanas, e a legenda aparece ao rolar a página esquerda, como já era.
+- Com o dedo (`pointer: coarse`), botão, campo, link solto e olho da senha têm 44 px de altura. Com o mouse continuam em 40 px. O dia do mês em 320 px tem 41 px de largura, porque sete colunas não cabem com 44, e 60 px de altura.
+- Na página, `:target` só vale sem JavaScript. Com ele, o endereço do dia (`#dia-26`) abre a ficha ao carregar, e o dia livre também tem endereço próprio.
+- As abas vêm antes das páginas no HTML, para o Tab seguir a tela abaixo de 64rem. No computador elas continuam na borda direita e recebem o foco antes do mês, como na página.

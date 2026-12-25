@@ -397,6 +397,8 @@ Ler o calendário: `Calendar\Month` busca as festas que tocam o intervalo visív
 
 ## Direção visual
 
+O desenho atual é o livro aberto, de 25/12/2026. Onde esta seção for diferente, valem `resources/css/tokens.css` e `docs/design/design-system.html`.
+
 Nome da direção: **livro de reservas**. A referência é a agenda grande de balcão do salão: papel quente, tinta escura, datas enormes e carimbo. É ferramenta de trabalho, densa e legível, com identidade própria.
 
 - O que marca: numerais de data monumentais no cabeçalho do calendário e da ficha da festa (`clamp(3rem, 8vw, 7rem)` em Bricolage Grotesque, peso 800, largura condensada), e o carimbo: ao confirmar, a etiqueta "Confirmada" entra girada em −6° com 240 ms.
@@ -450,7 +452,7 @@ Três regras que saíram da conta:
 - Calendário em `<table>` com `<caption>`, cabeçalhos de dia da semana e cada festa como link; em 375 px, lista com `<h3>` por dia.
 - Todo campo com `<label>`; erro ligado por `aria-describedby`; toast com `role="status"`; confirmação em `<dialog>`.
 - `@media (prefers-reduced-motion: reduce)`: durações em 0,01 ms e carimbo sem giro animado.
-- Alvo de clique de pelo menos 40 px de altura.
+- Alvo de clique de pelo menos 24 px, e 44 px de altura com o dedo (`pointer: coarse`). Botão e campo têm 40 px com o mouse. `tests/Browser/audit.js` confere.
 
 ## Testes
 
