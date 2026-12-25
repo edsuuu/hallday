@@ -227,13 +227,6 @@ body:has(.toasts .notice-danger) .page-right {
     font-weight: 500;
 }
 
-/* No celular, 16 px: abaixo disso o Safari do iPhone amplia a página ao focar. */
-@media (pointer: coarse) {
-    .field {
-        font-size: 1rem;
-    }
-}
-
 /*
  * Situação: lápis, caneta e carimbo. Rótulo e borda distinguem sem a cor.
  * Orçamento é tracejado, pré-reserva pontilhada, confirmada sólida e grossa,
@@ -520,7 +513,7 @@ body {
     }
 
     .book-index {
-        grid-row: auto;
+        grid-area: 1 / 3;
         flex-flow: column nowrap;
         align-items: flex-start;
         justify-content: space-between;
@@ -541,7 +534,7 @@ body {
         flex: none;
         padding: 0.875rem 0;
         border: 1px solid var(--line-strong);
-        border-inline-start: 0;
+        border-left: 0;
         border-radius: 0 var(--radius-field) var(--radius-field) 0;
         writing-mode: vertical-rl;
     }
@@ -556,11 +549,11 @@ body {
         font-size: 0.8125rem;
     }
 
-    /* A aba ativa é da mesma folha: cobre a capa e encosta na página. */
+    /* A aba ativa é da mesma folha: cobre a capa e encosta na página. Lados físicos, porque a escrita dela é vertical. */
     .index-tab[aria-current],
     .index-tab.is-active {
         width: calc(2.75rem + 8px);
-        margin-inline-start: -8px;
+        margin-left: -8px;
         border-color: var(--cover);
         background: var(--paper);
         color: var(--ink);
@@ -1085,7 +1078,7 @@ a.entry:hover {
     border-end-end-radius: 0;
 }
 
-/* No quadrado do dia cabem a marca (estreito), a hora (médio) ou o título em duas linhas (largo). */
+/* No quadrado do dia cabem a marca (estreito), o título em duas linhas (médio) ou a hora com o título (largo). */
 .month-day .entry {
     min-height: 0.875rem;
     padding: 0;
@@ -1112,21 +1105,6 @@ a.entry:hover {
         padding-inline-start: 0.5rem;
     }
 
-    .month-day .entry:not(.is-continued) .entry-time {
-        display: block;
-        line-height: 1.25;
-    }
-}
-
-@container (width >= 35rem) {
-    .month-week {
-        min-height: 5rem;
-    }
-
-    .month-day .entry:not(.is-continued) .entry-time {
-        display: none;
-    }
-
     .month-day .entry .entry-title {
         display: -webkit-box;
         overflow: hidden;
@@ -1138,9 +1116,16 @@ a.entry:hover {
     }
 }
 
+@container (width >= 35rem) {
+    .month-week {
+        min-height: 5rem;
+    }
+}
+
 @container (width >= 46rem) {
     .month-day .entry:not(.is-continued) .entry-time {
         display: block;
+        line-height: 1.25;
     }
 }
 
@@ -1160,6 +1145,38 @@ a.entry:hover {
 
 .month-legend dd {
     color: var(--ink-2);
+}
+
+/* Janela de notebook: o mês inteiro cabe na página sem rolar. */
+@media (width >= 64rem) and (height < 57rem) {
+    .book {
+        padding-block: 0.75rem;
+    }
+
+    .month-week {
+        grid-template-rows: 1.875rem repeat(3, auto) minmax(0, 1fr);
+        min-height: 4rem;
+    }
+
+    .month-day .day-number {
+        padding-block: 0.25rem;
+    }
+
+    .month-day.is-today .day-number {
+        padding-block: 0.25rem 0.5rem;
+    }
+
+    .month-day .entry {
+        padding-block: 0.125rem;
+    }
+
+    .month-day .entry .entry-title {
+        line-height: 1.2;
+    }
+
+    .month-legend {
+        margin-top: 0.75rem;
+    }
 }
 
 /* Na página estreita a marca não diz o nome: a lista embaixo do mês diz. */
@@ -1256,6 +1273,28 @@ a.entry:hover {
 
 .skip-link:not(:focus) {
     translate: 0 -200%;
+}
+
+/* Dedo: alvo de 44 px de altura. No campo, 16 px: abaixo disso o Safari do iPhone amplia a página ao focar. */
+@media (pointer: coarse) {
+    .btn,
+    .field {
+        min-height: 2.75rem;
+    }
+
+    .field {
+        font-size: 1rem;
+    }
+
+    .month-step {
+        width: 2.75rem;
+    }
+
+    .ledger-link {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

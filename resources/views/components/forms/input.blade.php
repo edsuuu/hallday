@@ -29,7 +29,7 @@
                 type="button"
                 x-on:click="visible = ! visible"
                 x-bind:aria-label="visible ? '{{ __('Hide password') }}' : '{{ __('Show password') }}'"
-                class="absolute end-0 bottom-0 flex size-10 cursor-pointer items-center justify-center text-ink-2 hover:text-ink"
+                class="absolute end-0 bottom-0 flex size-10 pointer-coarse:size-11 cursor-pointer items-center justify-center text-ink-2 hover:text-ink"
             >
                 <x-icon name="eye" x-show="! visible" class="size-4" />
                 <x-icon name="eye-slash" x-show="visible" x-cloak class="size-4" />
