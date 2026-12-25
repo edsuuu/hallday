@@ -566,6 +566,11 @@ ul {
         min-height: 1.5rem;
         padding: 0.1875rem 0.25rem;
     }
+
+    /* Folga para o contorno do dia escolhido. */
+    .month-day .entry.is-continued {
+        padding-inline-start: 0.5rem;
+    }
 }
 
 @container (width >= 35rem) {

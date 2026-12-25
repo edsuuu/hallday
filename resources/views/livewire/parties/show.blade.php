@@ -34,7 +34,7 @@
         @endif
     </dl>
 
-    <div class="mt-4 flex flex-wrap gap-2">
+    <div class="mt-4 flex flex-wrap gap-2 [&>.btn-ghost:only-child]:-ml-2">
         @if ($canHold)
             <x-forms.button x-data x-on:click="document.getElementById('hold-dialog').showModal()">Reservar</x-forms.button>
         @endif

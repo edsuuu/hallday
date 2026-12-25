@@ -660,7 +660,8 @@ body {
     border-bottom: 1px solid var(--line);
 }
 
-.facts .is-wide {
+.facts .is-wide,
+.facts .is-wide ~ :last-child:nth-child(even) {
     grid-column: 1 / -1;
 }
 
@@ -1104,6 +1105,11 @@ a.entry:hover {
     .month-day .entry {
         min-height: 1.5rem;
         padding: 0.1875rem 0.25rem;
+    }
+
+    /* Folga para o contorno do dia escolhido. */
+    .month-day .entry.is-continued {
+        padding-inline-start: 0.5rem;
     }
 
     .month-day .entry:not(.is-continued) .entry-time {
