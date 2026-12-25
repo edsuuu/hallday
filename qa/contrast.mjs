@@ -30,7 +30,8 @@ const pairs = [
     ['brand-ink', 'brand', TEXT],
     ['brand-ink', 'brand-strong', TEXT],
     ['cover-ink', 'cover', TEXT],
-    ['cover-ink', 'cover-strong', TEXT],
+    ['ink-2', 'desk', TEXT],
+    ['line-strong', 'desk', SHAPE],
 ];
 
 const read = (selector) => {

@@ -216,8 +216,17 @@ const screens = {
     }, { user: null }],
 
     'página': [SITE, null, { user: null }],
-    'página no Salão Principal': [SITE, (page) => page.getByLabel('Salão Principal').check(), { user: null }],
-    'página no Jardim': [SITE, (page) => page.getByLabel('Jardim').check(), { user: null }],
+    // No celular a ficha toma o lugar do mês; no computador os dois ficam lado a lado.
+    'página com um dia cheio': [SITE, async (page) => {
+        await page.getByRole('link', { name: /^26 de dezembro/ }).click();
+        const party = page.locator('#dia-26 [data-party="Encontro da família"]');
+        await button(party, /Marcar outra festa/).click();
+        await expect(party.getByText('Espaço ocupado por "Encontro da família", de 25/12 18:00 a 27/12 12:00.')).toBeVisible();
+    }, { user: null }],
+    'página com um dia livre': [SITE, async (page) => {
+        await page.getByRole('link', { name: /^8 de dezembro/ }).click();
+        await expect(page.getByText('Nenhuma festa nem orçamento.')).toBeVisible();
+    }, { user: null }],
     'página com recusa': [SITE, async (page) => {
         await button(page, 'Reservar 15 anos do Caio').click();
         await button(page, 'Reservar Casamento da Marina').click();
@@ -328,11 +337,11 @@ const breakages = [
     ['rolagem lateral', { css: '.race { width: 120vw }' }],
     ['texto fora da tela', { css: '.lead { translate: 60vw }' }],
     ['texto cortado', { css: '.verdict { height: 0.5em; min-height: 0; overflow: hidden }' }],
-    ['texto sobreposto', { css: '.opening p { margin-top: -5rem }' }],
+    ['texto sobreposto', { css: '.intro { margin-top: -3rem !important }' }],
     ['texto encosta', { css: '.verdict { min-height: 0; margin-bottom: 0 }' }],
     ['contraste', { css: '.lead { color: #999 }' }],
     ['alvo de', { css: '.btn { min-height: 0; padding-block: 0; line-height: 1 }' }],
-    ['fora do alcance', { css: '.cover { position: fixed; inset: 0; z-index: 9 }' }],
+    ['fora do alcance', { css: '.index { position: fixed; inset: 0; z-index: 9 }' }],
     ['fora do alcance', { css: '.btn { position: fixed; top: 110vh }' }],
     ['passa da caixa', { html: '<span style="display: flex; width: 9rem"><button style="flex: none; width: 9.2rem">Fevereiro</button></span>' }],
     ['imagem quebrada', { html: '<img src="media/nao-existe.png" alt="">' }],
@@ -351,7 +360,7 @@ test('a conferência reprova página quebrada', async ({ openPage }) => {
         if (css) {
             await page.addStyleTag({ content: css });
         } else {
-            await page.locator('.lead').evaluate((lead, content) => (lead.innerHTML = content), html);
+            await page.locator('.lead').first().evaluate((lead, content) => (lead.innerHTML = content), html);
         }
 
         await page.evaluate(settle);
@@ -359,9 +368,31 @@ test('a conferência reprova página quebrada', async ({ openPage }) => {
     }
 });
 
+// Um dia só recebe o Tab, e as setas andam pelos outros. Abrir um dia no celular mostra a ficha, e a volta devolve o foco.
+test('teclado no mês do painel e da página', async ({ openPage }) => {
+    const { page } = await openPage({ viewport: { width: 1440, height: 900 } });
+
+    for (const path of ['/calendario?dia=2026-12-12', SITE]) {
+        await page.goto(path);
+        await expect(page.locator('.day-link[tabindex="0"], .day-link:not([tabindex])')).toHaveCount(1);
+        await page.locator('.day-link[aria-current]').focus();
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('ArrowRight');
+        await expect(page.getByRole('link', { name: /^20 de dezembro/ })).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(page.locator('.folio:visible')).toHaveText('20');
+        await expect(page.locator('.day-link[aria-current]')).toHaveAccessibleName(/^20 de dezembro/);
+    }
+
+    await page.setViewportSize({ width: 375, height: 667 });
+    await expect(page.locator('.month-table')).toBeHidden();
+    await button(page, 'Voltar ao mês').click();
+    await expect(page.getByRole('link', { name: /^20 de dezembro/ })).toBeFocused();
+});
+
 for (const [name, path, act] of [
     ['calendário', '/calendario', (page) => button(page, /Próximo mês/).click()],
-    ['página', SITE, (page) => page.getByLabel('Jardim').check()],
+    ['página', SITE, (page) => page.getByRole('link', { name: /^26 de dezembro/ }).click()],
 ]) {
     test(`movimento reduzido: ${name}`, async ({ openPage }) => {
         for (const reducedMotion of ['no-preference', 'reduce']) {
