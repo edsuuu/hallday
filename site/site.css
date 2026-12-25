@@ -320,6 +320,7 @@ h2 {
 
 .page > p {
     margin-top: 1rem;
+    text-wrap: pretty;
 }
 
 .page > .intro {
@@ -421,7 +422,7 @@ ul {
 
 /* Cada linha da semana vale para os sete dias, para a festa seguir reta de um dia ao outro. */
 .month-week {
-    grid-template-rows: auto repeat(3, auto) minmax(0, 1fr);
+    grid-template-rows: 2.375rem repeat(3, auto) minmax(0, 1fr);
     min-height: 3.75rem;
 }
 
@@ -446,29 +447,18 @@ ul {
     background: var(--surface-2);
 }
 
-/* O dia inteiro é o alvo: o link se estica por cima do quadrado. */
+/* O dia inteiro é o alvo: o link cobre o quadrado. */
 .day-link {
-    justify-self: start;
-}
-
-.day-link::after {
     position: absolute;
     inset: 0;
     z-index: 2;
-    content: '';
 }
 
-.day-link:hover::after {
+.day-link:hover {
     box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
 .day-link:focus-visible {
-    outline: none;
-}
-
-.day-link:focus-visible::after {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
     z-index: 3;
 }
 
@@ -476,12 +466,13 @@ ul {
     background: var(--surface);
 }
 
-.month-day:has([aria-current]) .day-link::after {
+.month-day:has([aria-current]) .day-link {
     box-shadow: inset 0 0 0 3px var(--ink);
 }
 
 .month-day .day-number {
     display: block;
+    width: fit-content;
     min-width: 1.75rem;
     padding: 0.5rem 0.4375rem;
     font-size: 1.25rem;
@@ -770,6 +761,7 @@ ul {
 
 .try p {
     min-height: 3em;
+    align-content: center;
     color: var(--ink-2);
     font-size: 0.9375rem;
     line-height: 1.5;
