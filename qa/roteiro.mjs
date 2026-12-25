@@ -212,7 +212,7 @@ const press = async (page, target, key = 'Enter') => {
 };
 const type = async (page, target, text) => {
     await tabTo(page, target);
-    await page.keyboard.press('Meta+A');
+    await page.keyboard.press('ControlOrMeta+A');
     await page.keyboard.type(text, { delay: 25 });
 };
 // Campos nativos de data e hora: digita na ordem pt-BR, sem usar o mouse.
@@ -252,13 +252,13 @@ const record = async (page) => {
 };
 
 // O livro aberto na ficha do Aniversário de 15 anos, que a página do projeto mostra.
-const keepPanel = async (page, suffix) => {
+const keepPanel = async (colorScheme, storageState) => {
     for (const [width, height, size] of [[1440, 900, ''], [375, 812, '-375']]) {
-        await page.setViewportSize({ width, height });
+        const page = await open({ viewport: { width, height }, hasTouch: width === 375, colorScheme, storageState });
         await go(page, '/festas/1');
-        await page.screenshot({ path: `${media}painel${size}${suffix}.png`, animations: 'disabled' });
+        await page.screenshot({ path: `${media}painel${size}${colorScheme === 'dark' ? '-escuro' : ''}.png`, animations: 'disabled' });
+        await page.context().close();
     }
-    await page.setViewportSize({ width: 1440, height: 900 });
 };
 
 const readmeBlock = (title) => readFileSync(`${app}/README.md`, 'utf8').split(`## ${title}`)[1].match(/```bash\n([\s\S]*?)```/)[1].trim();
@@ -290,11 +290,9 @@ try {
     });
 
     await scenario('calendário, painel e celular (prints da demonstração)', async () => {
-        // O tema é lido quando a página abre.
-        await manager.emulateMedia({ colorScheme: 'dark' });
-        await keepPanel(manager, '-escuro');
-        await manager.emulateMedia({ colorScheme: 'light' });
-        await keepPanel(manager, '');
+        const storageState = await manager.context().storageState();
+        await keepPanel('dark', storageState);
+        await keepPanel('light', storageState);
         await go(manager, '/calendario');
         const styles = await manager.locator('table .entry').evaluateAll((links) => links.map((link) => {
             const status = ['Orçamento', 'Pré-reserva', 'Confirmada', 'Realizada'].find((word) => link.innerText.includes(word));
@@ -693,7 +691,7 @@ try {
     await scenario('375 px, tema escuro e movimento reduzido', async () => {
         // O login aceita poucas tentativas por minuto: daqui em diante as telas usam a sessão do gerente.
         const storageState = await manager.context().storageState();
-        const phone = await open({ viewport: { width: 375, height: 812 }, storageState });
+        const phone = await open({ viewport: { width: 375, height: 812 }, hasTouch: true, storageState });
         const paths = ['/hoje', '/calendario', '/festas', '/festas/nova', `/festas/${cycleId ?? 10}`, ...['contract', 'installments', 'tasks', 'history'].map((tab) => `/festas/10?aba=${tab}`), '/financeiro', '/tarefas', '/clientes', '/configuracoes/usuarios', '/configuracoes/pacotes', '/festas/10/orcamento/imprimir'];
         const wide = [];
         const cut = [];
@@ -721,16 +719,15 @@ try {
 
         const name = sql(`select name from users where email='${managerEmail}'`);
         sql(`update users set name='Maria Aparecida dos Santos Albuquerque de Vasconcellos Superlongosobrenomesemespaco' where email='${managerEmail}'`);
-        const long = await open({ storageState });
         for (const width of [375, 768, 1440]) {
-            await long.setViewportSize({ width, height: 900 });
+            const long = await open({ viewport: { width, height: 900 }, hasTouch: width === 375, storageState });
             await go(long, '/hoje');
             await openAccount(long);
             cut.push(...await cutTexts(long));
             if (!(await noSideScroll(long))) cut.push(`rolagem lateral em ${width}`);
             await keep(long, `menu-nome-longo-${width}`);
+            await long.context().close();
         }
-        await long.context().close();
         sql(`update users set name='${name}' where email='${managerEmail}'`);
         check(20, 'nenhum texto cortado, com a conta aberta', cut.length === 0, [...new Set(cut)].join(' | '));
         const luminance = await dark.evaluate(() => {
@@ -776,8 +773,11 @@ try {
         const storageState = await manager.context().storageState();
         for (const colorScheme of ['light', 'dark']) {
             const theme = colorScheme === 'light' ? 'claro' : 'escuro';
-            const capture = async (page, name) => {
+            // O celular tem contexto próprio: `pointer: coarse` só vale com hasTouch, que não muda depois de aberto.
+            const devices = async (options) => [await open({ hasTouch: true, ...options }), await open(options)];
+            const capture = async ([phone, computer], name) => {
                 for (const width of [375, 768, 1440]) {
+                    const page = width === 375 ? phone : computer;
                     await page.setViewportSize({ width, height: 900 });
                     await page.waitForTimeout(150);
                     opened++;
@@ -785,17 +785,18 @@ try {
                     await keep(page, `${name}-${width}-${theme}`);
                 }
             };
-            const stranger = await open({ colorScheme });
-            await login(stranger, `ninguem-${theme}@hallday.test`, 'senha errada');
-            await capture(stranger, 'login-recusado');
-            await stranger.context().close();
-            const page = await open({ colorScheme, storageState });
+            const strangers = await devices({ colorScheme });
+            for (const stranger of strangers) await login(stranger, `ninguem-${theme}@hallday.test`, 'senha errada');
+            await capture(strangers, 'login-recusado');
+            const pages = await devices({ colorScheme, storageState });
             for (const [name, path] of Object.entries(screens)) {
-                await go(page, path);
-                if (page.url().includes('/login')) throw new Error('a sessão do gerente caiu');
-                await capture(page, name);
+                for (const page of pages) {
+                    await go(page, path);
+                    if (page.url().includes('/login')) throw new Error('a sessão do gerente caiu');
+                }
+                await capture(pages, name);
             }
-            await page.context().close();
+            for (const page of [...strangers, ...pages]) await page.context().close();
         }
         check(20, 'nenhuma tela com rolagem lateral em 375, 768 e 1440, claro e escuro', wide.length === 0, wide.length ? wide.join(', ') : `${opened} prints`);
     });
@@ -845,7 +846,7 @@ try {
         const problems = [];
         for (const colorScheme of ['light', 'dark']) {
             for (const width of [375, 768, 1440]) {
-                const page = await open({ viewport: { width, height: 900 }, colorScheme });
+                const page = await open({ viewport: { width, height: 900 }, hasTouch: width === 375, colorScheme });
                 await page.goto(new URL('../site/index.html', import.meta.url).href);
                 const state = await page.evaluate(async () => {
                     for (const image of document.images) {
