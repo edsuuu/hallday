@@ -1,6 +1,6 @@
 // QA do zero pelo navegador, sem janela. Roda contra um clone descartável que já passou por `composer setup`:
 // APAGA o banco dele e grava os prints em site/media/ deste repositório.
-// Uso: QA_APP=/private/tmp/<clone> node qa/roteiro.mjs   (Chrome instalado)
+// Uso: QA_APP=/private/tmp/<clone> node qa/roteiro.mjs   (uma vez antes: npx playwright install chromium)
 // QA_VIDEO=1 grava também o ciclo em site/media/demo.mp4, e aí precisa do ffmpeg no PATH.
 // Também grava todas as telas em docs/evidencias/design/. QA_PORT muda a primeira das nove portas tentadas (padrão 4191).
 import { execFileSync, spawn } from 'node:child_process';
@@ -270,7 +270,7 @@ try {
     const attendantEmail = 'atendente@hallday.test';
 
     await startServer();
-    browser = await chromium.launch({ channel: 'chrome', args: ['--lang=pt-BR'] });
+    browser = await chromium.launch({ channel: 'chromium', args: ['--lang=pt-BR'] });
     const manager = await open();
 
     await scenario('login e rotas que não existem', async () => {
@@ -379,6 +379,8 @@ try {
         check(9, '121 convidados: R$ 13.327,89', (await main(manager)).includes('R$ 13.327,89'));
         await manager.getByRole('spinbutton', { name: 'Convidados' }).fill('120');
         await save();
+        // Página nova: o aviso "Orçamento salvo." dura 6 s e sairia no print da recusa.
+        await go(manager, `/festas/${id}`);
         await manager.getByRole('textbox', { name: 'Desconto (R$)' }).fill('99.999,00');
         await save();
         await keep(manager, 'estado-desconto-recusado');
@@ -860,6 +862,7 @@ try {
                         sheets.push([...document.querySelectorAll('.day')].filter((sheet) => sheet.checkVisibility({ visibilityProperty: true })).map((sheet) => sheet.id));
                     }
                     document.querySelector('[data-back]').click();
+                    document.activeElement.blur();
                     return {
                         images: document.images.length,
                         broken: [...document.images].filter((image) => !image.naturalWidth).map((image) => image.getAttribute('src')),
