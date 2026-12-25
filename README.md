@@ -114,7 +114,7 @@ composer ci:check                     # Pint, Rector, PHPStan e testes
 node qa/contrast.mjs                  # contraste AA dos tokens de cor
 node qa/check-site.mjs --sem-midia    # arquivos citados pela página em site/
 npx playwright install chromium firefox webkit   # só na primeira vez
-npx playwright test                   # telas e página em seis larguras, dois temas e três motores
+npx playwright test                   # telas e página em sete larguras, dois temas e três motores
 ```
 
 Arquitetura em [`docs/arquitetura.md`](docs/arquitetura.md), decisões em [`docs/decisoes.md`](docs/decisoes.md). Antes de mandar um PR, leia o [guia de contribuição](CONTRIBUTING.md). Há [primeiras tarefas](docs/primeiras-tarefas.md) para quem está chegando. Falha de segurança: veja [`SECURITY.md`](SECURITY.md).

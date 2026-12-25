@@ -1,4 +1,4 @@
-// Todas as telas do sistema e a página de site/, em seis larguras, nos dois temas, com e sem movimento reduzido.
+// Todas as telas do sistema e a página de site/, em sete larguras, nos dois temas, com e sem movimento reduzido.
 // SITE_URL=<endereço> confere a página publicada no lugar dos arquivos de site/.
 // PRINTS=<pasta> grava também cada tela em 320, 375, 768 e 1440 px.
 import { pathToFileURL } from 'node:url';
