@@ -1,3 +1,3 @@
 <x-layout title="Calendário">
-    <livewire:calendar.month />
+    <livewire:calendar.day />
 </x-layout>

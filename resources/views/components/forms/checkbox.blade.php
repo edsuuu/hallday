@@ -4,7 +4,7 @@
 ])
 
 <div class="grid gap-1.5">
-    <label class="flex min-h-10 cursor-pointer items-center gap-2">
+    <label class="flex min-h-10 pointer-coarse:min-h-11 cursor-pointer items-center gap-2">
         <input
             type="checkbox"
             @error((string) $field) aria-invalid="true" aria-describedby="erro-{{ $field }}" @enderror

@@ -85,7 +85,7 @@
                     type="button"
                     x-on:click="$el.closest('dialog').close()"
                     aria-label="{{ __('Close') }}"
-                    class="-me-2 -mt-2 flex size-10 shrink-0 cursor-pointer items-center justify-center text-ink-2 hover:text-ink"
+                    class="-me-2 -mt-2 flex size-10 pointer-coarse:size-11 shrink-0 cursor-pointer items-center justify-center text-ink-2 hover:text-ink"
                 >
                     <x-icon name="x-mark" />
                 </button>

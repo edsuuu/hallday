@@ -3,186 +3,354 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>hallday: do orçamento à festa realizada, sem reserva dupla</title>
+<title>hallday: o livro de reservas do salão de festas</title>
 <meta name="description" content="Sistema livre para salão de festas e buffet: calendário, orçamento, contrato, parcelas e tarefas. O mesmo espaço nunca é reservado duas vezes no mesmo horário.">
 <meta name="theme-color" content="#a32817">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add('js')</script>
 <script src="site.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
-<header class="cover">
-    <span class="wordmark">hall<b>day</b></span>
-    <nav aria-label="Principal">
-        <a href="#disputa">A regra</a>
-        <a href="#ciclo">O ciclo</a>
-        <a href="#instalar">Instalar</a>
-        <a href="https://github.com/edsuuu/hallday">GitHub</a>
-    </nav>
-</header>
+<div class="desk">
+<nav class="index" aria-label="Principal">
+    <a href="#disputa">A regra</a>
+    <a href="#ciclo">O ciclo</a>
+    <a href="#instalar">Instalar</a>
+    <a href="https://github.com/edsuuu/hallday">GitHub</a>
+</nav>
 
-<main id="conteudo">
-    <section class="opening">
-        <h1>O livro de reservas do salão, sem data vendida duas vezes</h1>
-        <p>Calendário, orçamento, contrato, parcelas e tarefas para salão de festas e buffet. Software livre, instalado no computador do próprio salão.</p>
-    </section>
+<main class="book" id="conteudo" tabindex="-1">
+    <section class="spread first" data-calendar aria-label="Dezembro de 2026, com dados de demonstração">
+        <div class="page">
+            <h1><span class="wordmark">hall<b>day</b></span> o livro de reservas do salão</h1>
+            <p class="intro">Calendário, orçamento, contrato, parcelas e tarefas para salão de festas e buffet. Software livre, instalado no computador do próprio salão.</p>
 
-    <form class="calendar" data-calendar aria-label="Calendário do mês, por salão">
-        <fieldset class="halls">
-            <legend>Escolha o salão e veja os dias dele</legend>
-            <label><input type="radio" name="salao" value="todos" autocomplete="off" checked><span>Todos</span></label>
-            <label><input type="radio" name="salao" value="principal" autocomplete="off"><span>Salão Principal</span></label>
-            <label><input type="radio" name="salao" value="jardim" autocomplete="off"><span>Jardim</span></label>
-        </fieldset>
-        <div class="days">
-            <picture>
-                <source media="(max-width: 40rem) and (prefers-color-scheme: dark)" srcset="media/calendario-375-escuro.png">
-                <source media="(max-width: 40rem)" srcset="media/calendario-375.png">
-                <source media="(prefers-color-scheme: dark)" srcset="media/calendario-escuro.png">
-                <img class="shot" src="media/calendario.png" alt="Calendário do mês no hallday: cada dia mostra as festas com horário, espaço e situação; a festa que passa da meia-noite continua no dia seguinte.">
-            </picture>
-            <picture>
-                <source media="(max-width: 40rem) and (prefers-color-scheme: dark)" srcset="media/calendario-salao-375-escuro.png">
-                <source media="(max-width: 40rem)" srcset="media/calendario-salao-375.png">
-                <source media="(prefers-color-scheme: dark)" srcset="media/calendario-salao-escuro.png">
-                <img class="shot" src="media/calendario-salao.png" loading="lazy" alt="O mesmo mês só com as festas do Salão Principal: os outros dias aparecem livres.">
-            </picture>
-            <picture>
-                <source media="(max-width: 40rem) and (prefers-color-scheme: dark)" srcset="media/calendario-jardim-375-escuro.png">
-                <source media="(max-width: 40rem)" srcset="media/calendario-jardim-375.png">
-                <source media="(prefers-color-scheme: dark)" srcset="media/calendario-jardim-escuro.png">
-                <img class="shot" src="media/calendario-jardim.png" loading="lazy" alt="O mesmo mês só com as festas do Jardim: os outros dias aparecem livres.">
-            </picture>
-        </div>
-    </form>
-
-    <section id="disputa" aria-labelledby="disputa-title">
-        <h2 id="disputa-title">Um espaço, um horário, uma festa</h2>
-        <p class="lead">Cada meia hora do salão é uma linha no banco, e o banco não aceita duas iguais. Três clientes querem o sábado, dia 26, no Salão Principal.<span data-controls hidden> Reserve em qualquer ordem.</span></p>
-
-        <div class="race" data-race>
-            <div class="hours" aria-hidden="true"><span>18h</span><span>20h</span><span>22h</span><span>00h</span></div>
-
-            <div class="line book">
-                <p class="who"><strong>No livro</strong></p>
-                <div class="slots" data-book aria-hidden="true"><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            </div>
-
-            <div class="line" data-request data-name="Casamento da Marina" data-from="0" data-to="10" data-period="26/12 18:00 a 26/12 23:00">
-                <p class="who"><strong>Casamento da Marina</strong><span>18:00 às 23:00</span></p>
-                <div class="span" style="--from:1; --to:11" aria-hidden="true"></div>
-                <div class="act"><button type="button" class="btn" hidden>Reservar<span class="sr-only"> Casamento da Marina</span></button><span class="badge is-held" data-state>Pré-reserva</span></div>
-            </div>
-
-            <div class="line" data-request data-name="15 anos do Caio" data-from="4" data-to="16" data-period="26/12 20:00 a 27/12 02:00">
-                <p class="who"><strong>15 anos do Caio</strong><span>20:00 às 02:00</span></p>
-                <div class="span" style="--from:5; --to:17" aria-hidden="true"></div>
-                <div class="act"><button type="button" class="btn" hidden>Reservar<span class="sr-only"> 15 anos do Caio</span></button><span class="badge is-danger" data-state>Recusada</span></div>
-            </div>
-
-            <div class="line" data-request data-name="Ceia da firma" data-from="10" data-to="16" data-period="26/12 23:00 a 27/12 02:00">
-                <p class="who"><strong>Ceia da firma</strong><span>23:00 às 02:00</span></p>
-                <div class="span" style="--from:11; --to:17" aria-hidden="true"></div>
-                <div class="act"><button type="button" class="btn" hidden>Reservar<span class="sr-only"> Ceia da firma</span></button><span class="badge is-quote" data-state>Orçamento</span></div>
-            </div>
-
-            <p class="verdict is-danger" role="status" data-verdict>Espaço ocupado por "Casamento da Marina", de 26/12 18:00 a 26/12 23:00.</p>
-            <p class="controls" hidden data-controls>
-                <button type="button" class="btn" data-together>Os três clicam juntos</button>
-                <button type="button" class="btn plain" data-reset>Apagar o livro</button>
-            </p>
+            <div class="month-title"><h2>Dezembro de 2026</h2><p>Toque num dia para abrir a ficha dele.</p></div>
+            <table class="month-table" role="table">
+                <caption class="sr-only">Festas de dezembro de 2026, com dados de demonstração</caption>
+                <thead role="rowgroup">
+                    <tr role="row"><th scope="col" role="columnheader" class=is-sunday><abbr title="domingo">dom</abbr></th><th scope="col" role="columnheader"><abbr title="segunda-feira">seg</abbr></th><th scope="col" role="columnheader"><abbr title="terça-feira">ter</abbr></th><th scope="col" role="columnheader"><abbr title="quarta-feira">qua</abbr></th><th scope="col" role="columnheader"><abbr title="quinta-feira">qui</abbr></th><th scope="col" role="columnheader"><abbr title="sexta-feira">sex</abbr></th><th scope="col" role="columnheader"><abbr title="sábado">sáb</abbr></th></tr>
+                </thead>
+                <tbody role="rowgroup">
+                    <tr role="row" class="month-week">
+                        <td role="cell" class="month-day is-outside"><span class="day-number">29</span></td>
+                        <td role="cell" class="month-day is-outside"><span class="day-number">30</span></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="1" aria-label="1 de dezembro, terça-feira: livre"><span class="day-number">1</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="2" aria-label="2 de dezembro, quarta-feira: livre"><span class="day-number">2</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="3" aria-label="3 de dezembro, quinta-feira: livre"><span class="day-number">3</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="4" aria-label="4 de dezembro, sexta-feira: livre"><span class="day-number">4</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="5" aria-label="5 de dezembro, sábado: livre"><span class="day-number">5</span></a></td>
+                    </tr>
+                    <tr role="row" class="month-week">
+                        <td role="cell" class="month-day is-sunday"><a class="day-link" href="#dia-6" data-day="6" aria-label="6 de dezembro, domingo: 1 festa"><span class="day-number">6</span></a><ul><li style="--lane: 1"><span class="entry is-done"><span class="entry-title">Batizado do Theo</span><span class="sr-only"> Realizada</span></span></li></ul></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="7" aria-label="7 de dezembro, segunda-feira: livre"><span class="day-number">7</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="8" aria-label="8 de dezembro, terça-feira: livre"><span class="day-number">8</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="9" aria-label="9 de dezembro, quarta-feira: livre"><span class="day-number">9</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="10" aria-label="10 de dezembro, quinta-feira: livre"><span class="day-number">10</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="11" aria-label="11 de dezembro, sexta-feira: livre"><span class="day-number">11</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-12" data-day="12" aria-label="12 de dezembro, sábado: 1 festa" aria-current="true"><span class="day-number">12</span></a><ul><li style="--lane: 1"><span class="entry is-done is-continuing"><span class="entry-title">Formatura de Enfermagem</span><span class="sr-only"> Realizada</span></span></li></ul></td>
+                    </tr>
+                    <tr role="row" class="month-week">
+                        <td role="cell" class="month-day is-sunday"><a class="day-link" href="#dia-13" data-day="13" aria-label="13 de dezembro, domingo: 2 festas"><span class="day-number">13</span></a><ul><li style="--lane: 1"><span class="entry is-done is-continued"><span class="entry-title">Formatura de Enfermagem</span><span class="sr-only"> Realizada</span></span></li><li style="--lane: 2"><span class="entry is-done"><span class="entry-title">Bodas de prata</span><span class="sr-only"> Realizada</span></span></li></ul></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="14" aria-label="14 de dezembro, segunda-feira: livre"><span class="day-number">14</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="15" aria-label="15 de dezembro, terça-feira: livre"><span class="day-number">15</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="16" aria-label="16 de dezembro, quarta-feira: livre"><span class="day-number">16</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-17" data-day="17" aria-label="17 de dezembro, quinta-feira: 1 festa"><span class="day-number">17</span></a><ul><li style="--lane: 1"><span class="entry is-quote"><span class="entry-title">Chá de bebê da Lia</span><span class="sr-only"> Orçamento</span></span></li></ul></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-18" data-day="18" aria-label="18 de dezembro, sexta-feira: 1 festa"><span class="day-number">18</span></a><ul><li style="--lane: 1"><span class="entry is-done is-continuing"><span class="entry-title">Feira de noivas</span><span class="sr-only"> Realizada</span></span></li></ul></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-19" data-day="19" aria-label="19 de dezembro, sábado: 1 festa"><span class="day-number">19</span></a><ul><li style="--lane: 1"><span class="entry is-done is-continued is-continuing"><span class="entry-title">Feira de noivas</span><span class="sr-only"> Realizada</span></span></li></ul></td>
+                    </tr>
+                    <tr role="row" class="month-week">
+                        <td role="cell" class="month-day is-sunday"><a class="day-link" href="#dia-20" data-day="20" aria-label="20 de dezembro, domingo: 1 festa"><span class="day-number">20</span></a><ul><li style="--lane: 1"><span class="entry is-done is-continued"><span class="entry-title">Feira de noivas</span><span class="sr-only"> Realizada</span></span></li></ul></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="21" aria-label="21 de dezembro, segunda-feira: livre"><span class="day-number">21</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="22" aria-label="22 de dezembro, terça-feira: livre"><span class="day-number">22</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="23" aria-label="23 de dezembro, quarta-feira: livre"><span class="day-number">23</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="24" aria-label="24 de dezembro, quinta-feira: livre"><span class="day-number">24</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-25" data-day="25" aria-label="25 de dezembro, sexta-feira: 1 festa"><span class="day-number">25</span></a><ul><li style="--lane: 1"><span class="entry is-held is-continuing"><span class="entry-title">Encontro da família</span><span class="sr-only"> Pré-reserva</span></span></li></ul></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-26" data-day="26" aria-label="26 de dezembro, sábado: 3 festas"><span class="day-number">26</span></a><ul><li style="--lane: 1"><span class="entry is-held is-continued is-continuing"><span class="entry-title">Encontro da família</span><span class="sr-only"> Pré-reserva</span></span></li><li style="--lane: 2"><span class="entry is-quote"><span class="entry-title">Casamento</span><span class="sr-only"> Orçamento</span></span></li><li style="--lane: 3"><span class="entry is-held is-continuing"><span class="entry-title">Aniversário de 15 anos</span><span class="sr-only"> Pré-reserva</span></span></li></ul></td>
+                    </tr>
+                    <tr role="row" class="month-week">
+                        <td role="cell" class="month-day is-sunday"><a class="day-link" href="#dia-27" data-day="27" aria-label="27 de dezembro, domingo: 2 festas"><span class="day-number">27</span></a><ul><li style="--lane: 1"><span class="entry is-held is-continued"><span class="entry-title">Encontro da família</span><span class="sr-only"> Pré-reserva</span></span></li><li style="--lane: 3"><span class="entry is-held is-continued"><span class="entry-title">Aniversário de 15 anos</span><span class="sr-only"> Pré-reserva</span></span></li></ul></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="28" aria-label="28 de dezembro, segunda-feira: livre"><span class="day-number">28</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="29" aria-label="29 de dezembro, terça-feira: livre"><span class="day-number">29</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-livre" data-day="30" aria-label="30 de dezembro, quarta-feira: livre"><span class="day-number">30</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia-31" data-day="31" aria-label="31 de dezembro, quinta-feira: 1 festa"><span class="day-number">31</span></a><ul><li style="--lane: 1"><span class="entry is-confirmed"><span class="entry-title">Jantar de fim de ano</span><span class="sr-only"> Confirmada</span></span></li></ul></td>
+                        <td role="cell" class="month-day is-outside"><span class="day-number">1</span><ul><li style="--lane: 1"><span class="entry is-quote"><span class="entry-title">Confraternização da empresa</span></span></li></ul></td>
+                        <td role="cell" class="month-day is-outside"><span class="day-number">2</span></td>
+                    </tr>
+                </tbody>
+            </table>
+            <dl class="legend">
+                <div><dt class="badge is-quote">Orçamento</dt><dd>não segura a data</dd></div>
+                <div><dt class="badge is-held">Pré-reserva</dt><dd>segura a data, sem contrato</dd></div>
+                <div><dt class="badge is-confirmed">Confirmada</dt><dd>contrato assinado</dd></div>
+                <div><dt class="badge is-done">Realizada</dt><dd>já aconteceu</dd></div>
+            </dl>
         </div>
 
-        <div class="proof">
-            <p>Período encostado passa: a ceia das 23:00 entra depois do casamento. No sistema, quem chega depois lê o nome da festa que está no caminho. O teste automático solta 20 processos disputando o mesmo horário e exige uma reserva e 19 recusas.</p>
-            <img class="shot" src="media/conflito.png" loading="lazy" alt="Ficha de um orçamento no hallday com o aviso de que o espaço já está ocupado, citando a outra festa e o horário dela.">
-        </div>
-    </section>
-
-    <section id="ciclo" aria-labelledby="ciclo-title">
-        <h2 id="ciclo-title">Da proposta à festa realizada</h2>
-
-        <article class="quote-step">
-            <div>
-                <span class="stamp is-quote">Orçamento</span>
-                <h3>A conta sai pronta para imprimir</h3>
-                <p>Locação, pacote fixo ou por convidado, extras e desconto, somados em centavos inteiros. Mudar o preço de um pacote não mexe nos orçamentos que já existem.</p>
-            </div>
-            <img class="shot" src="media/orcamento.png" loading="lazy" alt="Orçamento com locação, pacote por convidado, extras, desconto, total e validade.">
-        </article>
-
-        <div class="spread">
-            <article>
-                <span class="stamp is-confirmed">Contrato</span>
-                <h3>Assinado, o texto não muda</h3>
-                <p>Sai do seu modelo com cliente, data, itens e parcelas. Se o valor mudar antes da assinatura, o sistema pede um contrato novo.</p>
-                <img class="shot page" src="media/contrato.png" loading="lazy" alt="Aba de contrato da festa com o texto gerado a partir do modelo.">
+        <div class="page sheets">
+            <button type="button" class="btn plain back" data-back>Voltar ao mês</button>
+            <article class="day" id="dia-6" tabindex="-1" aria-labelledby="dia-6-titulo">
+                <header class="day-head"><span class="folio" aria-hidden="true">6</span><div><h2 id="dia-6-titulo"><span class="sr-only">6, </span>Domingo</h2><p>dezembro de 2026</p></div></header>
+                <section class="party" data-party="Batizado do Theo" data-period="06/12 11:00 a 06/12 16:00">
+                    <div class="party-top"><div><h3>Batizado do Theo</h3><p>Jardim, 11:00 às 16:00</p><p class="soft">Marina Exemplo</p></div><span class="stamp is-done">Realizada</span></div>
+                    <dl class="facts"><div><dt>Convidados</dt><dd>60</dd></div><div><dt>Total</dt><dd>R$&nbsp;7.194,00</dd></div><div><dt>Contrato</dt><dd>assinado</dd></div><div><dt>Parcelas</dt><dd>2 de 2 pagas</dd></div></dl>
+                    <div class="try" hidden data-js><button type="button" class="btn plain" data-try>Marcar outra festa aqui<span class="sr-only">, no horário de Batizado do Theo</span></button><p role="status" data-answer>Tente: o livro recusa.</p></div>
+                </section>
             </article>
-            <article>
-                <span class="stamp is-held">Parcelas</span>
-                <h3>Sinal e mensais que fecham no centavo</h3>
-                <p>Vencimentos mês a mês, pagamento com data, forma e quem recebeu. O que venceu aparece como atrasado.</p>
-                <img class="shot page" src="media/parcelas.png" loading="lazy" alt="Parcelas de uma festa: sinal pago, mensais em aberto e uma atrasada, com as datas de vencimento.">
+            <article class="day is-open" id="dia-12" tabindex="-1" aria-labelledby="dia-12-titulo">
+                <header class="day-head"><span class="folio" aria-hidden="true">12</span><div><h2 id="dia-12-titulo"><span class="sr-only">12, </span>Sábado</h2><p>dezembro de 2026</p></div></header>
+                <section class="party" data-party="Formatura de Enfermagem" data-period="12/12 20:00 a 13/12 03:00">
+                    <div class="party-top"><div><h3>Formatura de Enfermagem</h3><p>Salão Principal, sáb 12, 20:00 até dom 13, 03:00</p><p class="soft">Empresa Fictícia</p></div><span class="stamp is-done">Realizada</span></div>
+                    <dl class="facts"><div><dt>Convidados</dt><dd>220</dd></div><div><dt>Total</dt><dd>R$&nbsp;22.278,00</dd></div><div><dt>Contrato</dt><dd>assinado</dd></div><div><dt>Parcelas</dt><dd>2 de 2 pagas</dd></div></dl>
+                    <div class="try" hidden data-js><button type="button" class="btn plain" data-try>Marcar outra festa aqui<span class="sr-only">, no horário de Formatura de Enfermagem</span></button><p role="status" data-answer>Tente: o livro recusa.</p></div>
+                </section>
+            </article>
+            <article class="day" id="dia-13" tabindex="-1" aria-labelledby="dia-13-titulo">
+                <header class="day-head"><span class="folio" aria-hidden="true">13</span><div><h2 id="dia-13-titulo"><span class="sr-only">13, </span>Domingo</h2><p>dezembro de 2026</p></div></header>
+                <section class="party" data-party="Formatura de Enfermagem" data-period="12/12 20:00 a 13/12 03:00">
+                    <div class="party-top"><div><h3>Formatura de Enfermagem</h3><p>Salão Principal, sáb 12, 20:00 até dom 13, 03:00</p><p class="soft">Empresa Fictícia</p></div><span class="stamp is-done">Realizada</span></div>
+                    <dl class="facts"><div><dt>Convidados</dt><dd>220</dd></div><div><dt>Total</dt><dd>R$&nbsp;22.278,00</dd></div><div><dt>Contrato</dt><dd>assinado</dd></div><div><dt>Parcelas</dt><dd>2 de 2 pagas</dd></div></dl>
+                    <div class="try" hidden data-js><button type="button" class="btn plain" data-try>Marcar outra festa aqui<span class="sr-only">, no horário de Formatura de Enfermagem</span></button><p role="status" data-answer>Tente: o livro recusa.</p></div>
+                </section>
+                <section class="party" data-party="Bodas de prata" data-period="13/12 12:00 a 13/12 17:00">
+                    <div class="party-top"><div><h3>Bodas de prata</h3><p>Jardim, 12:00 às 17:00</p><p class="soft">Rafael Exemplo</p></div><span class="stamp is-done">Realizada</span></div>
+                    <dl class="facts"><div><dt>Convidados</dt><dd>90</dd></div><div><dt>Total</dt><dd>R$&nbsp;9.891,00</dd></div><div><dt>Contrato</dt><dd>assinado</dd></div><div><dt>Parcelas</dt><dd>2 de 2 pagas</dd></div></dl>
+                    <div class="try" hidden data-js><button type="button" class="btn plain" data-try>Marcar outra festa aqui<span class="sr-only">, no horário de Bodas de prata</span></button><p role="status" data-answer>Tente: o livro recusa.</p></div>
+                </section>
+            </article>
+            <article class="day" id="dia-17" tabindex="-1" aria-labelledby="dia-17-titulo">
+                <header class="day-head"><span class="folio" aria-hidden="true">17</span><div><h2 id="dia-17-titulo"><span class="sr-only">17, </span>Quinta-feira</h2><p>dezembro de 2026</p></div></header>
+                <section class="party" data-party="Chá de bebê da Lia">
+                    <div class="party-top"><div><h3>Chá de bebê da Lia</h3><p>Jardim, 15:00 às 19:00</p><p class="soft">Marina Exemplo</p></div><span class="stamp is-quote">Orçamento</span></div>
+                    <dl class="facts"><div><dt>Convidados</dt><dd>45</dd></div><div><dt>Total</dt><dd>R$&nbsp;5.845,50</dd></div><div><dt>Contrato</dt><dd>não gerado</dd></div><div><dt>Parcelas</dt><dd>sem plano</dd></div></dl>
+                    <div class="try" hidden data-js><button type="button" class="btn plain" data-try>Marcar outra festa aqui<span class="sr-only">, no horário de Chá de bebê da Lia</span></button><p role="status" data-answer>Este horário ainda está aberto.</p></div>
+                </section>
+            </article>
+            <article class="day" id="dia-18" tabindex="-1" aria-labelledby="dia-18-titulo">
+                <header class="day-head"><span class="folio" aria-hidden="true">18</span><div><h2 id="dia-18-titulo"><span class="sr-only">18, </span>Sexta-feira</h2><p>dezembro de 2026</p></div></header>
+                <section class="party" data-party="Feira de noivas" data-period="18/12 14:00 a 20/12 18:00">
+                    <div class="party-top"><div><h3>Feira de noivas</h3><p>Salão Principal, sex 18, 14:00 até dom 20, 18:00</p><p class="soft">Empresa Fictícia</p></div><span class="stamp is-done">Realizada</span></div>
+                    <dl class="facts"><div><dt>Convidados</dt><dd>180</dd></div><div><dt>Total</dt><dd>R$&nbsp;18.682,00</dd></div><div><dt>Contrato</dt><dd>assinado</dd></div><div><dt>Parcelas</dt><dd>2 de 2 pagas</dd></div></dl>
+                    <div class="try" hidden data-js><button type="button" class="btn plain" data-try>Marcar outra festa aqui<span class="sr-only">, no horário de Feira de noivas</span></button><p role="status" data-answer>Tente: o livro recusa.</p></div>
+                </section>
+            </article>
+            <article class="day" id="dia-19" tabindex="-1" aria-labelledby="dia-19-titulo">
+                <header class="day-head"><span class="folio" aria-hidden="true">19</span><div><h2 id="dia-19-titulo"><span class="sr-only">19, </span>Sábado</h2><p>dezembro de 2026</p></div></header>
+                <section class="party" data-party="Feira de noivas" data-period="18/12 14:00 a 20/12 18:00">
+                    <div class="party-top"><div><h3>Feira de noivas</h3><p>Salão Principal, sex 18, 14:00 até dom 20, 18:00</p><p class="soft">Empresa Fictícia</p></div><span class="stamp is-done">Realizada</span></div>
+                    <dl class="facts"><div><dt>Convidados</dt><dd>180</dd></div><div><dt>Total</dt><dd>R$&nbsp;18.682,00</dd></div><div><dt>Contrato</dt><dd>assinado</dd></div><div><dt>Parcelas</dt><dd>2 de 2 pagas</dd></div></dl>
+                    <div class="try" hidden data-js><button type="button" class="btn plain" data-try>Marcar outra festa aqui<span class="sr-only">, no horário de Feira de noivas</span></button><p role="status" data-answer>Tente: o livro recusa.</p></div>
+                </section>
+            </article>
+            <article class="day" id="dia-20" tabindex="-1" aria-labelledby="dia-20-titulo">
+                <header class="day-head"><span class="folio" aria-hidden="true">20</span><div><h2 id="dia-20-titulo"><span class="sr-only">20, </span>Domingo</h2><p>dezembro de 2026</p></div></header>
+                <section class="party" data-party="Feira de noivas" data-period="18/12 14:00 a 20/12 18:00">
+                    <div class="party-top"><div><h3>Feira de noivas</h3><p>Salão Principal, sex 18, 14:00 até dom 20, 18:00</p><p class="soft">Empresa Fictícia</p></div><span class="stamp is-done">Realizada</span></div>
+                    <dl class="facts"><div><dt>Convidados</dt><dd>180</dd></div><div><dt>Total</dt><dd>R$&nbsp;18.682,00</dd></div><div><dt>Contrato</dt><dd>assinado</dd></div><div><dt>Parcelas</dt><dd>2 de 2 pagas</dd></div></dl>
+                    <div class="try" hidden data-js><button type="button" class="btn plain" data-try>Marcar outra festa aqui<span class="sr-only">, no horário de Feira de noivas</span></button><p role="status" data-answer>Tente: o livro recusa.</p></div>
+                </section>
+            </article>
+            <article class="day" id="dia-25" tabindex="-1" aria-labelledby="dia-25-titulo">
+                <header class="day-head"><span class="folio" aria-hidden="true">25</span><div><h2 id="dia-25-titulo"><span class="sr-only">25, </span>Sexta-feira</h2><p>dezembro de 2026</p></div></header>
+                <section class="party" data-party="Encontro da família" data-period="25/12 18:00 a 27/12 12:00">
+                    <div class="party-top"><div><h3>Encontro da família</h3><p>Jardim, sex 25, 18:00 até dom 27, 12:00</p><p class="soft">Rafael Exemplo</p></div><span class="stamp is-held">Pré-reserva</span></div>
+                    <dl class="facts"><div><dt>Convidados</dt><dd>80</dd></div><div><dt>Total</dt><dd>R$&nbsp;8.992,00</dd></div><div><dt>Contrato</dt><dd>não gerado</dd></div><div><dt>Parcelas</dt><dd>0 de 5 pagas</dd></div></dl>
+                    <div class="try" hidden data-js><button type="button" class="btn plain" data-try>Marcar outra festa aqui<span class="sr-only">, no horário de Encontro da família</span></button><p role="status" data-answer>Tente: o livro recusa.</p></div>
+                </section>
+            </article>
+            <article class="day" id="dia-26" tabindex="-1" aria-labelledby="dia-26-titulo">
+                <header class="day-head"><span class="folio" aria-hidden="true">26</span><div><h2 id="dia-26-titulo"><span class="sr-only">26, </span>Sábado</h2><p>dezembro de 2026</p></div></header>
+                <section class="party" data-party="Encontro da família" data-period="25/12 18:00 a 27/12 12:00">
+                    <div class="party-top"><div><h3>Encontro da família</h3><p>Jardim, sex 25, 18:00 até dom 27, 12:00</p><p class="soft">Rafael Exemplo</p></div><span class="stamp is-held">Pré-reserva</span></div>
+                    <dl class="facts"><div><dt>Convidados</dt><dd>80</dd></div><div><dt>Total</dt><dd>R$&nbsp;8.992,00</dd></div><div><dt>Contrato</dt><dd>não gerado</dd></div><div><dt>Parcelas</dt><dd>0 de 5 pagas</dd></div></dl>
+                    <div class="try" hidden data-js><button type="button" class="btn plain" data-try>Marcar outra festa aqui<span class="sr-only">, no horário de Encontro da família</span></button><p role="status" data-answer>Tente: o livro recusa.</p></div>
+                </section>
+                <section class="party" data-party="Casamento">
+                    <div class="party-top"><div><h3>Casamento</h3><p>Salão Principal, 18:00 às 23:00</p><p class="soft">Rafael Exemplo</p></div><span class="stamp is-quote">Orçamento</span></div>
+                    <dl class="facts"><div><dt>Convidados</dt><dd>150</dd></div><div><dt>Total</dt><dd>R$&nbsp;15.985,00</dd></div><div><dt>Contrato</dt><dd>não gerado</dd></div><div><dt>Parcelas</dt><dd>sem plano</dd></div></dl>
+                    <div class="try" hidden data-js><button type="button" class="btn plain" data-try>Marcar outra festa aqui<span class="sr-only">, no horário de Casamento</span></button><p role="status" data-answer>Este horário ainda está aberto.</p></div>
+                </section>
+                <section class="party" data-party="Aniversário de 15 anos" data-period="26/12 20:00 a 27/12 02:00">
+                    <div class="party-top"><div><h3>Aniversário de 15 anos</h3><p>Salão Principal, sáb 26, 20:00 até dom 27, 02:00</p><p class="soft">Marina Exemplo</p></div><span class="stamp is-held">Pré-reserva</span></div>
+                    <dl class="facts"><div><dt>Convidados</dt><dd>120</dd></div><div><dt>Total</dt><dd>R$&nbsp;13.288,00</dd></div><div><dt>Contrato</dt><dd>sem assinatura</dd></div><div><dt>Parcelas</dt><dd>1 de 5 pagas</dd></div></dl>
+                    <div class="try" hidden data-js><button type="button" class="btn plain" data-try>Marcar outra festa aqui<span class="sr-only">, no horário de Aniversário de 15 anos</span></button><p role="status" data-answer>Tente: o livro recusa.</p></div>
+                </section>
+            </article>
+            <article class="day" id="dia-27" tabindex="-1" aria-labelledby="dia-27-titulo">
+                <header class="day-head"><span class="folio" aria-hidden="true">27</span><div><h2 id="dia-27-titulo"><span class="sr-only">27, </span>Domingo</h2><p>dezembro de 2026</p></div></header>
+                <section class="party" data-party="Encontro da família" data-period="25/12 18:00 a 27/12 12:00">
+                    <div class="party-top"><div><h3>Encontro da família</h3><p>Jardim, sex 25, 18:00 até dom 27, 12:00</p><p class="soft">Rafael Exemplo</p></div><span class="stamp is-held">Pré-reserva</span></div>
+                    <dl class="facts"><div><dt>Convidados</dt><dd>80</dd></div><div><dt>Total</dt><dd>R$&nbsp;8.992,00</dd></div><div><dt>Contrato</dt><dd>não gerado</dd></div><div><dt>Parcelas</dt><dd>0 de 5 pagas</dd></div></dl>
+                    <div class="try" hidden data-js><button type="button" class="btn plain" data-try>Marcar outra festa aqui<span class="sr-only">, no horário de Encontro da família</span></button><p role="status" data-answer>Tente: o livro recusa.</p></div>
+                </section>
+                <section class="party" data-party="Aniversário de 15 anos" data-period="26/12 20:00 a 27/12 02:00">
+                    <div class="party-top"><div><h3>Aniversário de 15 anos</h3><p>Salão Principal, sáb 26, 20:00 até dom 27, 02:00</p><p class="soft">Marina Exemplo</p></div><span class="stamp is-held">Pré-reserva</span></div>
+                    <dl class="facts"><div><dt>Convidados</dt><dd>120</dd></div><div><dt>Total</dt><dd>R$&nbsp;13.288,00</dd></div><div><dt>Contrato</dt><dd>sem assinatura</dd></div><div><dt>Parcelas</dt><dd>1 de 5 pagas</dd></div></dl>
+                    <div class="try" hidden data-js><button type="button" class="btn plain" data-try>Marcar outra festa aqui<span class="sr-only">, no horário de Aniversário de 15 anos</span></button><p role="status" data-answer>Tente: o livro recusa.</p></div>
+                </section>
+            </article>
+            <article class="day" id="dia-31" tabindex="-1" aria-labelledby="dia-31-titulo">
+                <header class="day-head"><span class="folio" aria-hidden="true">31</span><div><h2 id="dia-31-titulo"><span class="sr-only">31, </span>Quinta-feira</h2><p>dezembro de 2026</p></div></header>
+                <section class="party" data-party="Jantar de fim de ano" data-period="31/12 19:30 a 31/12 23:30">
+                    <div class="party-top"><div><h3>Jantar de fim de ano</h3><p>Salão Principal, 19:30 às 23:30</p><p class="soft">Empresa Fictícia</p></div><span class="stamp is-confirmed">Confirmada</span></div>
+                    <dl class="facts"><div><dt>Convidados</dt><dd>140</dd></div><div><dt>Total</dt><dd>R$&nbsp;15.086,00</dd></div><div><dt>Contrato</dt><dd>assinado</dd></div><div><dt>Parcelas</dt><dd>1 de 2 pagas</dd></div></dl>
+                    <div class="try" hidden data-js><button type="button" class="btn plain" data-try>Marcar outra festa aqui<span class="sr-only">, no horário de Jantar de fim de ano</span></button><p role="status" data-answer>Tente: o livro recusa.</p></div>
+                </section>
+            </article>
+            <article class="day" id="dia-livre" tabindex="-1" aria-labelledby="dia-livre-titulo">
+                <header class="day-head"><span class="folio" aria-hidden="true" data-free-number></span><div><h2 id="dia-livre-titulo">Dia livre</h2><p>dezembro de 2026</p></div></header>
+                <p class="ruled">Nenhuma festa nem orçamento.</p>
             </article>
         </div>
-
-        <article class="today-step">
-            <div class="today-text">
-                <span class="stamp is-done">Hoje</span>
-                <h3>O que precisa de você antes do fim do dia</h3>
-                <p>Festas em andamento e dos próximos sete dias, parcelas vencidas, pré-reservas que passaram do prazo e tarefas atrasadas, cada uma com o link.</p>
-            </div>
-            <picture>
-                <source media="(prefers-color-scheme: dark)" srcset="media/hoje-escuro.png">
-                <img class="shot" src="media/hoje.png" loading="lazy" alt="Painel Hoje com as próximas festas, parcelas atrasadas e tarefas pendentes.">
-            </picture>
-        </article>
     </section>
 
-    <section class="motion" aria-labelledby="video-title">
-        <div>
-            <h2 id="video-title">O sistema em uso</h2>
-            <video class="shot" src="media/demo.mp4" poster="media/calendario.png" controls muted playsinline preload="none" aria-describedby="video-text">
-                <a href="media/demo.mp4">Baixar o vídeo</a>
-            </video>
-            <p id="video-text">Gravação sem som: orçamento, pré-reserva, parcelas, contrato e confirmação.</p>
+    <section class="spread" id="disputa" aria-labelledby="disputa-titulo">
+        <div class="page">
+            <h2 id="disputa-titulo">Um espaço, um horário, uma festa</h2>
+            <p class="lead">Cada meia hora do salão é uma linha no banco, e o banco não aceita duas iguais.</p>
+            <dl class="rules">
+                <div><dt>Orçamento não segura a data</dt><dd>Vários clientes podem pedir o mesmo sábado. Quem reserva primeiro fica com ele.</dd></div>
+                <div><dt>Quem chega depois lê o motivo</dt><dd>A recusa traz o nome e o horário da festa que está no caminho.</dd></div>
+                <div><dt>Período encostado passa</dt><dd>A ceia das 23:00 entra depois do casamento que termina às 23:00.</dd></div>
+                <div><dt>Dois cliques no mesmo instante</dt><dd>O teste automático solta 20 processos disputando o mesmo horário e exige uma reserva e 19 recusas.</dd></div>
+            </dl>
         </div>
-        <figure class="phone">
-            <picture>
-                <source media="(prefers-color-scheme: dark)" srcset="media/calendario-375-escuro.png">
-                <img class="shot" src="media/calendario-375.png" loading="lazy" alt="O mesmo calendário no celular, como lista por dia.">
-            </picture>
-            <figcaption>No celular o mês vira lista, e os dias livres se juntam numa linha.</figcaption>
-        </figure>
+        <div class="page">
+            <h3 class="page-name">Sábado, dia 26, Salão Principal</h3>
+            <p>Três clientes querem a mesma noite.<span data-js hidden> Reserve em qualquer ordem.</span></p>
+            <div class="race" data-race>
+                <div class="hours" aria-hidden="true"><span>18h</span><span>20h</span><span>22h</span><span>00h</span></div>
+
+                <div class="line">
+                    <p class="who"><strong>No livro</strong></p>
+                    <div class="slots" data-book aria-hidden="true"><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                </div>
+
+                <div class="line" data-request data-name="Casamento da Marina" data-from="0" data-to="10" data-period="26/12 18:00 a 26/12 23:00">
+                    <p class="who"><strong>Casamento da Marina</strong><span>18:00 às 23:00</span></p>
+                    <div class="span" style="--from:1; --to:11" aria-hidden="true"></div>
+                    <div class="act"><button type="button" class="btn" hidden>Reservar<span class="sr-only"> Casamento da Marina</span></button><span class="badge is-held" data-state>Pré-reserva</span></div>
+                </div>
+
+                <div class="line" data-request data-name="15 anos do Caio" data-from="4" data-to="16" data-period="26/12 20:00 a 27/12 02:00">
+                    <p class="who"><strong>15 anos do Caio</strong><span>20:00 às 02:00</span></p>
+                    <div class="span" style="--from:5; --to:17" aria-hidden="true"></div>
+                    <div class="act"><button type="button" class="btn" hidden>Reservar<span class="sr-only"> 15 anos do Caio</span></button><span class="badge is-danger" data-state>Recusada</span></div>
+                </div>
+
+                <div class="line" data-request data-name="Ceia da firma" data-from="10" data-to="16" data-period="26/12 23:00 a 27/12 02:00">
+                    <p class="who"><strong>Ceia da firma</strong><span>23:00 às 02:00</span></p>
+                    <div class="span" style="--from:11; --to:17" aria-hidden="true"></div>
+                    <div class="act"><button type="button" class="btn" hidden>Reservar<span class="sr-only"> Ceia da firma</span></button><span class="badge is-quote" data-state>Orçamento</span></div>
+                </div>
+
+                <p class="verdict is-danger" role="status" data-verdict>Espaço ocupado por "Casamento da Marina", de 26/12 18:00 a 26/12 23:00.</p>
+                <p class="controls" hidden data-js>
+                    <button type="button" class="btn" data-together>Os três clicam juntos</button>
+                    <button type="button" class="btn plain" data-reset>Apagar o livro</button>
+                </p>
+            </div>
+        </div>
     </section>
 
-    <section id="instalar" aria-labelledby="instalar-title">
-        <h2 id="instalar-title">Instalar</h2>
-        <div class="install">
-            <div>
-                <p>Precisa de PHP 8.4, Composer 2 e Node 24. O banco é um arquivo SQLite, sem serviço para configurar.</p>
-                <p>Sem cadastro aberto e sem envio de e-mail: o gerente cria os usuários e define as senhas.</p>
-                <p><a href="https://github.com/edsuuu/hallday#readme">Passo a passo, cópia e restauração do banco</a></p>
-                <p><a href="https://github.com/edsuuu/hallday#limites-conhecidos">Limites conhecidos</a></p>
+    <section class="spread" id="ciclo" aria-labelledby="ciclo-titulo">
+        <div class="page">
+            <h2 id="ciclo-titulo">Aniversário de 15 anos, da proposta ao recebimento</h2>
+            <p class="lead">A mesma festa do dia 26, com cliente de demonstração, nas quatro partes da ficha.</p>
+
+            <h3 class="page-name">Itens</h3>
+            <p>Locação, pacote fixo ou por convidado, extras e desconto, somados em centavos inteiros. Mudar o preço de um pacote não mexe nos orçamentos que já existem.</p>
+            <table class="ledger" role="table">
+                <caption class="sr-only">Itens do orçamento</caption>
+                <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Item</th><th scope="col" role="columnheader">Conta</th><th scope="col" role="columnheader" class="amount">Valor</th></tr></thead>
+                <tbody role="rowgroup">
+                    <tr role="row"><td role="cell">Locação: Salão Principal</td><td role="cell">1 x R$&nbsp;2.500,00</td><td role="cell" class="amount">R$&nbsp;2.500,00</td></tr>
+                    <tr role="row"><td role="cell">Buffet completo</td><td role="cell">120 x R$&nbsp;89,90</td><td role="cell" class="amount">R$&nbsp;10.788,00</td></tr>
+                </tbody>
+                <tfoot role="rowgroup"><tr role="row"><th scope="row" role="rowheader" colspan="2">Total</th><td role="cell" class="amount">R$&nbsp;13.288,00</td></tr></tfoot>
+            </table>
+        </div>
+        <div class="page">
+            <h3 class="page-name">Contrato</h3>
+            <p>Sai do modelo do salão com cliente, data, itens e parcelas. Depois de assinado, o texto não muda. Se o valor mudar antes, o sistema pede um contrato novo.</p>
+            <div class="paper">
+                <p><strong>Contrato de locação de espaço para festa</strong></p>
+                <p>1. Objeto<br>Uso do espaço Salão Principal para "Aniversário de 15 anos", em 26/12/2026, das 20:00 às 02:00 de 27/12/2026, para 120 convidados.</p>
+                <p>2. Itens contratados<br>Locação: Salão Principal: 1 x R$&nbsp;2.500,00 = R$&nbsp;2.500,00<br>Buffet completo: 120 x R$&nbsp;89,90 = R$&nbsp;10.788,00<br>Total: R$&nbsp;13.288,00</p>
+                <p>4. Cancelamento<br>Em caso de cancelamento, as parcelas em aberto deixam de ser cobradas. A devolução do que já foi pago será combinada por escrito entre as partes.</p>
+                <p class="soft">Trecho do contrato gerado pelo sistema. O modelo de exemplo pede revisão de um advogado antes do uso.</p>
             </div>
-            <pre tabindex="0"><code>git clone https://github.com/edsuuu/hallday.git
+        </div>
+    </section>
+
+    <section class="spread" aria-label="Parcelas e tarefas">
+        <div class="page">
+            <h3 class="page-name">Parcelas</h3>
+            <p>Sinal e mensais que fecham no centavo, com data, forma e quem recebeu. O que venceu aparece como atrasado.</p>
+            <table class="ledger" role="table">
+                <caption class="sr-only">Parcelas do Aniversário de 15 anos</caption>
+                <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Vence em</th><th scope="col" role="columnheader">Situação</th><th scope="col" role="columnheader" class="amount">Valor</th></tr></thead>
+                <tbody role="rowgroup">
+                    <tr role="row"><td role="cell">25/12/2026</td><td role="cell"><span class="badge is-confirmed">Paga</span></td><td role="cell" class="amount">R$&nbsp;1.000,00</td></tr>
+                    <tr role="row"><td role="cell">25/01/2027</td><td role="cell"><span class="badge is-due">Em aberto</span></td><td role="cell" class="amount">R$&nbsp;3.072,00</td></tr>
+                    <tr role="row"><td role="cell">25/02/2027</td><td role="cell"><span class="badge is-due">Em aberto</span></td><td role="cell" class="amount">R$&nbsp;3.072,00</td></tr>
+                    <tr role="row"><td role="cell">25/03/2027</td><td role="cell"><span class="badge is-due">Em aberto</span></td><td role="cell" class="amount">R$&nbsp;3.072,00</td></tr>
+                    <tr role="row"><td role="cell">25/04/2027</td><td role="cell"><span class="badge is-due">Em aberto</span></td><td role="cell" class="amount">R$&nbsp;3.072,00</td></tr>
+                </tbody>
+                <tfoot role="rowgroup"><tr role="row"><th scope="row" role="rowheader" colspan="2">Falta pagar</th><td role="cell" class="amount">R$&nbsp;12.288,00</td></tr></tfoot>
+            </table>
+        </div>
+        <div class="page">
+            <h3 class="page-name">Tarefas</h3>
+            <p>Cada festa tem a lista do que falta fazer, com prazo e responsável. Os modelos do salão entram sozinhos quando a festa é confirmada.</p>
+            <ul class="tasks">
+                <li><span class="day-number">24</span><span>Ligar para o fotógrafo</span></li>
+                <li><span class="day-number">28</span><span>Pedir a lista de convidados</span></li>
+            </ul>
+            <p>A aba Hoje junta o que precisa de alguém antes do fim do dia: festas dos próximos sete dias, parcelas vencidas, pré-reservas que passaram do prazo e tarefas atrasadas.</p>
+        </div>
+    </section>
+
+    <section class="spread" id="instalar" aria-labelledby="instalar-titulo">
+        <div class="page">
+            <h2 id="instalar-titulo">Instalar</h2>
+            <p class="lead">Precisa de PHP 8.4, Composer 2 e Node 24. O banco é um arquivo SQLite, sem serviço para configurar.</p>
+            <p>Sem cadastro aberto e sem envio de e-mail: o gerente cria os usuários e define as senhas.</p>
+            <p class="links"><a href="https://github.com/edsuuu/hallday#readme">Passo a passo, cópia e restauração do banco</a><a href="https://github.com/edsuuu/hallday#limites-conhecidos">Limites conhecidos</a></p>
+            <figure>
+                <picture>
+                    <source media="(max-width: 40rem) and (prefers-color-scheme: dark)" srcset="media/painel-375-escuro.png">
+                    <source media="(max-width: 40rem)" srcset="media/painel-375.png">
+                    <source media="(prefers-color-scheme: dark)" srcset="media/painel-escuro.png">
+                    <img class="shot" src="media/painel.png" width="1440" height="900" loading="lazy" alt="O hallday aberto no navegador na ficha do Aniversário de 15 anos: dia 26, situação Pré-reserva, período, espaço, convidados, total e as partes Itens, Contrato, Parcelas, Tarefas e Histórico. No computador, o mês fica na página esquerda.">
+                </picture>
+                <figcaption>É este o livro que abre no navegador, com os dados de demonstração.</figcaption>
+            </figure>
+        </div>
+        <div class="page back-cover">
+            <div class="label">
+                <p id="comandos">No terminal do computador do salão:</p>
+                <pre tabindex="0" aria-labelledby="comandos"><code>git clone https://github.com/edsuuu/hallday.git
 cd hallday
 composer setup
 php artisan app:create-manager
 php artisan serve</code></pre>
+            </div>
+            <footer>
+                <span class="wordmark">hall<b>day</b></span>
+                <nav aria-label="Projeto">
+                    <a href="https://github.com/edsuuu/hallday/blob/main/CONTRIBUTING.md">Como contribuir</a>
+                    <a href="https://github.com/edsuuu/hallday/blob/main/docs/primeiras-tarefas.md">Primeiras tarefas</a>
+                    <a href="https://github.com/edsuuu/hallday/blob/main/SECURITY.md">Segurança</a>
+                </nav>
+                <p>Licença MIT.</p>
+            </footer>
         </div>
     </section>
 </main>
-
-<footer class="cover">
-    <p>Licença MIT.</p>
-    <nav aria-label="Projeto">
-        <a href="https://github.com/edsuuu/hallday/blob/main/CONTRIBUTING.md">Como contribuir</a>
-        <a href="https://github.com/edsuuu/hallday/blob/main/docs/primeiras-tarefas.md">Primeiras tarefas</a>
-        <a href="https://github.com/edsuuu/hallday/blob/main/SECURITY.md">Segurança</a>
-    </nav>
-</footer>
+</div>
 </body>
 </html>

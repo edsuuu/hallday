@@ -30,7 +30,7 @@ Versões conferidas em 2026-12-22 no Packagist e no npm.
 | Pint, Larastan, Rector | 1.33.0, 3.16.0, a do template atualizada | padrão do template |
 | Tailwind, Vite, laravel-vite-plugin | 4.3.5, 8.4.5, 3.2.2 | |
 | Fontes | `@fontsource-variable/bricolage-grotesque` 5.3.2, `@fontsource-variable/instrument-sans` 5.3.1 | OFL, servidas pelo próprio app |
-| Playwright | 1.66.1 | só no QA: prints e vídeo |
+| Playwright | 1.66.1 | só no QA: telas e prints |
 | SQLite | 3.x com WAL e `synchronous` FULL | local 3.54 |
 | Node | 24 | npm, não pnpm |
 
@@ -79,7 +79,7 @@ app/
   Models/                   User, Space, Customer, Package, Party, PartyItem, Occupancy, Contract,
                             Installment, Task, TaskTemplate, Setting, PartyLog
   Livewire/
-    Calendar/Month
+    Calendar/{Month,Day}    a página esquerda (o mês, em todas as telas) e a ficha do dia
     Dashboard/Today
     Parties/                Index, Create, Show, Items, ContractPanel, Installments, Tasks, History
     Finance/Index
@@ -397,6 +397,8 @@ Ler o calendário: `Calendar\Month` busca as festas que tocam o intervalo visív
 
 ## Direção visual
 
+O desenho atual é o livro aberto, de 25/12/2026. Onde esta seção for diferente, valem `resources/css/tokens.css` e `docs/design/design-system.html`.
+
 Nome da direção: **livro de reservas**. A referência é a agenda grande de balcão do salão: papel quente, tinta escura, datas enormes e carimbo. É ferramenta de trabalho, densa e legível, com identidade própria.
 
 - O que marca: numerais de data monumentais no cabeçalho do calendário e da ficha da festa (`clamp(3rem, 8vw, 7rem)` em Bricolage Grotesque, peso 800, largura condensada), e o carimbo: ao confirmar, a etiqueta "Confirmada" entra girada em −6° com 240 ms.
@@ -450,7 +452,7 @@ Três regras que saíram da conta:
 - Calendário em `<table>` com `<caption>`, cabeçalhos de dia da semana e cada festa como link; em 375 px, lista com `<h3>` por dia.
 - Todo campo com `<label>`; erro ligado por `aria-describedby`; toast com `role="status"`; confirmação em `<dialog>`.
 - `@media (prefers-reduced-motion: reduce)`: durações em 0,01 ms e carimbo sem giro animado.
-- Alvo de clique de pelo menos 40 px de altura.
+- Alvo de clique de pelo menos 24 px, e 44 px de altura com o dedo (`pointer: coarse`). Botão e campo têm 40 px com o mouse. `tests/Browser/audit.js` confere.
 
 ## Testes
 

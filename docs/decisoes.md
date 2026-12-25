@@ -230,3 +230,36 @@ Onde a correção ficou diferente da sugerida, e por quê:
 - Com movimento reduzido o sistema também passou a usar `transition: none`: com 0,01 ms, a cor do tema anterior ficava presa depois da troca de tema.
 - `SITE_URL` aponta o teste da página para o endereço publicado. Pela rede, a imagem da nova largura ou tema chega depois: a conferência se repete por até 5 s enquanto falta imagem, e reprova se ela não vier.
 - Falha que só aparece no CI não ganha nova tentativa automática, que a esconderia. O CI guarda o rastro do Playwright por 7 dias.
+
+## O livro de reservas aberto (2026-12-25)
+
+O dono pediu um desenho próprio para cada projeto. A página e o painel deixaram de ser "menu mais conteúdo" e viraram o livro aberto.
+
+- O mês fica na página esquerda em todas as telas do painel. A direita traz o assunto da aba. Só a apresentação mudou: nenhuma rota, coluna, migration ou regra.
+- O dia é um link para `/calendario?dia=AAAA-MM-DD`, que abre a ficha do dia na direita. O endereço já existia e o parâmetro só escolhe o que mostrar. Data que não existe conta como nenhuma.
+- A festa no quadrado do dia não é link: o alvo é o dia inteiro. O link da festa está na ficha do dia e, no celular, na lista embaixo do mês.
+- Abrir uma festa leva o mês para a data dela e marca o dia. Voltar para o mês de hoje é o botão "Hoje".
+- Abaixo de 64rem aparece uma página por vez, escolhida pelo servidor: o mês em `/calendario` sem dia, a direita em todo o resto. Sem JavaScript funciona igual.
+- A partir de 64rem o livro tem a altura da janela e cada página rola por dentro, para as abas e o mês não saírem da vista.
+- O Tab para num dia só do mês e as setas andam pelos outros. Com 35 paradas em toda tela, quem usa teclado não chegaria à ficha.
+- No quadrado do dia o título fica em duas linhas e o resto é cortado, com reticências. O nome inteiro está na ficha do dia e no leitor de tela. É a quarta exceção da conferência de telas.
+- Cabem três festas por dia e o resto vira "+2", com o total no nome do link para o leitor de tela.
+- As telas da direita usam a largura da página, não a da janela (`@container`): a mesma tela tem 590 px num monitor de 1440 e 700 num tablet de 768.
+- Financeiro e Clientes são as duas únicas tabelas. O resto continua lista e ficha.
+- Entrar, confirmar a senha e erros são o livro fechado, com a etiqueta colada na capa.
+- O contorno de foco passou de azul para o vermelhão, e o fundo atrás do livro é um creme mais escuro (`--desk`). Os dois entraram em `qa/contrast.mjs`.
+- As fontes ficam: Bricolage Grotesque já era a letra do livro.
+- Na página, a primeira dobra é o próprio livro com dezembro de 2026 do `DemoSeeder`, em HTML, sem print. Todas as fichas estão no HTML: sem JavaScript o dia abre por `:target`. As fichas não dizem a data de assinatura, porque no banco de exemplo ela é o dia em que ele foi criado.
+- "Marcar outra festa aqui" mostra a recusa do produto, com as mesmas palavras. Em orçamento, diz que a data ainda está aberta.
+- Tocar num dia nunca rola a página, com uma exceção: no celular, se o alto da ficha ficou acima da tela, ela volta para o começo da ficha.
+- Os prints da página caíram de 18 para 4, um por tamanho e tema, todos da ficha do dia 26. O vídeo mostrava o painel antigo e saiu. `QA_VIDEO=1 node qa/roteiro.mjs` grava outro em `site/media/demo.mp4`.
+- A partir de 90rem a mesa em volta do livro tem 1rem em cima e embaixo, para o mês com três festas num dia e a legenda caberem em 1440x900.
+- A folga para letra larga foi medida com Verdana no lugar da Instrument Sans. Por isso o preço do item fica com dois terços da linha quando a página é estreita, e "Por convidado" e "Remover" ganharam uma linha própria. Substitui a medida de 9rem de 23/12.
+- As abas de índice usam margem e borda físicas (`left`): com a escrita vertical, a margem "do início" é a de cima, e a aba ativa subia sobre a vizinha.
+- O nome da festa aparece no mês a partir de 24rem de página, e não de 35rem. Em 1024 e 1280 px as festas eram caixas vazias. A hora saiu da faixa do meio: ela está na ficha do dia.
+- Janela de computador com menos de 57rem de altura deixa as semanas mais baixas. Na página, o mês e a legenda cabem em 1280x800. No painel, em 1280x800, cabe o mês de cinco semanas, e a legenda aparece ao rolar a página esquerda, como já era.
+- Com o dedo (`pointer: coarse`), botão, campo, link solto e olho da senha têm 44 px de altura. Com o mouse continuam em 40 px. O dia do mês em 320 px tem 41 px de largura, porque sete colunas não cabem com 44, e 60 px de altura.
+- Na página, `:target` só vale sem JavaScript. Com ele, o endereço do dia (`#dia-26`) abre a ficha ao carregar, e o dia livre também tem endereço próprio.
+- As abas vêm antes das páginas no HTML, para o Tab seguir a tela abaixo de 64rem. No computador elas continuam na borda direita e recebem o foco antes do mês, como na página.
+- O roteiro usa o Chromium do Playwright, o mesmo da suíte, e não mais o Chrome instalado. No Linux do GitHub o Chrome partia "Confraternização" sem hífen no quadrado do dia, e o Chromium, na mesma máquina, põe o hífen.
+- Os prints de 375 px são gravados com toque, para mostrar os alvos de 44 px. Os de 768 e 1440 px, com mouse.

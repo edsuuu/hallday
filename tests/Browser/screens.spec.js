@@ -1,4 +1,4 @@
-// Todas as telas do sistema e a página de site/, em seis larguras, nos dois temas, com e sem movimento reduzido.
+// Todas as telas do sistema e a página de site/, em sete larguras, nos dois temas, com e sem movimento reduzido.
 // SITE_URL=<endereço> confere a página publicada no lugar dos arquivos de site/.
 // PRINTS=<pasta> grava também cada tela em 320, 375, 768 e 1440 px.
 import { pathToFileURL } from 'node:url';
@@ -10,7 +10,7 @@ const SITE = process.env.SITE_URL ?? pathToFileURL(`${import.meta.dirname}/../..
 const PASSWORD = 'senha-de-teste';
 const DEVICES = {
     celular: { hasTouch: true, sizes: [[320, 568], [375, 667], [768, 1024]] },
-    computador: { hasTouch: false, sizes: [[1024, 768], [1440, 900], [1920, 1080]] },
+    computador: { hasTouch: false, sizes: [[1024, 768], [1280, 800], [1440, 900], [1920, 1080]] },
 };
 const MODES = [['light', 'no-preference'], ['dark', 'reduce'], ['light', 'reduce'], ['dark', 'no-preference']];
 
@@ -42,6 +42,8 @@ const openAccount = async (page) => {
     await expect(page.getByRole('link', { name: 'Minha conta' })).toBeVisible();
 };
 
+const dayFromToday = (days) => new Date(Date.now() + days * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+
 const FULL = '/festas/15';
 const HELD = '/festas/1';
 const DONE = '/festas/5';
@@ -64,25 +66,24 @@ const screens = {
 
     'hoje': ['/hoje'],
     'hoje vazio': [`${EMPTY}/hoje`],
-    'menu': ['/hoje', async (page) => {
-        await button(page, 'Abrir menu').click();
-        await expect(button(page, 'Fechar menu')).toBeVisible();
-    }, { user: 'atendente', device: 'celular', scope: 'aside.cover' }],
-    'menu com a conta aberta': ['/hoje', async (page) => {
-        await button(page, 'Abrir menu').click();
-        await openAccount(page);
-    }, { user: 'atendente', device: 'celular', scope: 'aside .cover-panel' }],
-    'menu do gerente': ['/configuracoes/usuarios', (page) => button(page, 'Abrir menu').click(), { device: 'celular', scope: 'aside.cover' }],
-    'conta aberta': ['/hoje', (page) => openAccount(page), { user: 'atendente', device: 'computador', scope: 'aside .cover-panel' }],
+    'conta aberta': ['/hoje', (page) => openAccount(page), { user: 'atendente', scope: '.index-menu:has([data-test=logout-button])' }],
+    'configurações abertas': ['/configuracoes/usuarios', async (page) => {
+        await button(page, 'Configurações').click();
+        await expect(page.getByRole('link', { name: 'Modelo de contrato' })).toBeVisible();
+    }, { scope: '.index-menu' }],
     'calendário': ['/calendario'],
     'calendário vazio': [`${EMPTY}/calendario`],
     'calendário de um espaço': ['/calendario', async (page) => {
-        await page.getByLabel('Espaço').selectOption('Jardim');
+        await page.getByLabel('Espaço no calendário').selectOption('Jardim');
         await expect(page.getByText(/no mês, Jardim|Nenhuma festa em .*, Jardim/)).toBeVisible();
-        const month = await page.locator('h1').innerText();
+        const month = await page.locator('h1').textContent();
         await button(page, /Próximo mês/).click();
         await expect(page.locator('h1')).not.toHaveText(month);
     }],
+
+    // O dia 2 dias depois de hoje tem nove festas; o 400º dia, nenhuma.
+    'dia cheio': [`/calendario?dia=${dayFromToday(2)}`],
+    'dia livre': [`/calendario?dia=${dayFromToday(400)}`],
 
     // Janeiro e outubro têm os vizinhos de nome mais largo: "dezembro" e "fevereiro", "setembro" e "novembro".
     'calendário de janeiro': ['/calendario?mes=2027-01'],
@@ -215,8 +216,17 @@ const screens = {
     }, { user: null }],
 
     'página': [SITE, null, { user: null }],
-    'página no Salão Principal': [SITE, (page) => page.getByLabel('Salão Principal').check(), { user: null }],
-    'página no Jardim': [SITE, (page) => page.getByLabel('Jardim').check(), { user: null }],
+    // No celular a ficha toma o lugar do mês; no computador os dois ficam lado a lado.
+    'página com um dia cheio': [SITE, async (page) => {
+        await page.getByRole('link', { name: /^26 de dezembro/ }).click();
+        const party = page.locator('#dia-26 [data-party="Encontro da família"]');
+        await button(party, /Marcar outra festa/).click();
+        await expect(party.getByText('Espaço ocupado por "Encontro da família", de 25/12 18:00 a 27/12 12:00.')).toBeVisible();
+    }, { user: null }],
+    'página com um dia livre': [SITE, async (page) => {
+        await page.getByRole('link', { name: /^8 de dezembro/ }).click();
+        await expect(page.getByText('Nenhuma festa nem orçamento.')).toBeVisible();
+    }, { user: null }],
     'página com recusa': [SITE, async (page) => {
         await button(page, 'Reservar 15 anos do Caio').click();
         await button(page, 'Reservar Casamento da Marina').click();
@@ -327,11 +337,13 @@ const breakages = [
     ['rolagem lateral', { css: '.race { width: 120vw }' }],
     ['texto fora da tela', { css: '.lead { translate: 60vw }' }],
     ['texto cortado', { css: '.verdict { height: 0.5em; min-height: 0; overflow: hidden }' }],
-    ['texto sobreposto', { css: '.opening p { margin-top: -5rem }' }],
+    ['texto sobreposto', { css: '.intro { margin-top: -3rem !important }' }],
     ['texto encosta', { css: '.verdict { min-height: 0; margin-bottom: 0 }' }],
     ['contraste', { css: '.lead { color: #999 }' }],
     ['alvo de', { css: '.btn { min-height: 0; padding-block: 0; line-height: 1 }' }],
-    ['fora do alcance', { css: '.cover { position: fixed; inset: 0; z-index: 9 }' }],
+    ['alvo de', { css: '.btn { min-height: 2.5rem !important }' }],
+    ['festa sem nome', { css: '.month-day .entry-title { display: none !important }', width: 1280 }],
+    ['fora do alcance', { css: '.index { position: fixed; inset: 0; z-index: 9 }' }],
     ['fora do alcance', { css: '.btn { position: fixed; top: 110vh }' }],
     ['passa da caixa', { html: '<span style="display: flex; width: 9rem"><button style="flex: none; width: 9.2rem">Fevereiro</button></span>' }],
     ['imagem quebrada', { html: '<img src="media/nao-existe.png" alt="">' }],
@@ -342,15 +354,16 @@ const breakages = [
 ];
 
 test('a conferência reprova página quebrada', async ({ openPage }) => {
-    const { page } = await openPage({ user: null, viewport: { width: 375, height: 667 } });
+    const { page } = await openPage({ user: null, hasTouch: true, viewport: { width: 375, height: 667 } });
 
-    for (const [problem, { css, html }] of breakages) {
+    for (const [problem, { css, html, width = 375 }] of breakages) {
+        await page.setViewportSize({ width, height: 667 });
         await page.goto(SITE);
 
         if (css) {
             await page.addStyleTag({ content: css });
         } else {
-            await page.locator('.lead').evaluate((lead, content) => (lead.innerHTML = content), html);
+            await page.locator('.lead').first().evaluate((lead, content) => (lead.innerHTML = content), html);
         }
 
         await page.evaluate(settle);
@@ -358,9 +371,97 @@ test('a conferência reprova página quebrada', async ({ openPage }) => {
     }
 });
 
+// De pé, a aba ativa cobre a capa e começa na borda da folha, sem invadir a vizinha nem perder a borda de cima.
+test('abas de índice encostam na folha', async ({ openPage }) => {
+    const { page } = await openPage();
+
+    for (const [width, height] of DEVICES.computador.sizes) {
+        await page.setViewportSize({ width, height });
+
+        for (const path of ['/financeiro', '/configuracoes/usuarios', `${SITE}#ciclo`]) {
+            // Trocar só a âncora não abriria a página de novo.
+            await page.goto('about:blank');
+            await page.goto(path);
+            await expect(page.locator('.index-tab:is([aria-current], .is-active), .index [aria-current]')).toHaveCount(1);
+            const tabs = await page.evaluate(() => {
+                const sheet = document.querySelector('.page-right, #ciclo > .page:last-child');
+                const edge = sheet.getBoundingClientRect().right - parseFloat(getComputedStyle(sheet).borderRightWidth);
+
+                return [...document.querySelectorAll('.index a, .index-tab')].map((tab) => {
+                    const { left, top, bottom } = tab.getBoundingClientRect();
+                    const active = tab.matches('[aria-current], .is-active');
+
+                    return { left: left - edge, top, bottom, active, border: getComputedStyle(tab).borderTopWidth, over: tab.contains(document.elementFromPoint(edge + 4, (top + bottom) / 2)) };
+                });
+            });
+
+            tabs.forEach((tab, index) => {
+                const label = `${path}, ${width} px, aba ${index + 1}`;
+                expect(tab.left, label).toBeCloseTo(tab.active ? 0 : 8, 0);
+                expect(tab.over, label).toBe(tab.active);
+                expect(tab.border, label).toBe('1px');
+                expect(tab.top - (tabs[index - 1]?.bottom ?? -Infinity), label).toBeGreaterThanOrEqual(3.5);
+            });
+        }
+    }
+});
+
+test('o mês e a legenda da página cabem na primeira dobra', async ({ openPage }) => {
+    const { page } = await openPage();
+
+    for (const [width, height] of [[1280, 800], [1440, 900]]) {
+        await page.setViewportSize({ width, height });
+        await page.goto(SITE);
+        const legend = await page.locator('.legend').boundingBox();
+        expect(legend.y + legend.height, `${width} px`).toBeLessThanOrEqual(height - 8);
+    }
+});
+
+// A tela estreita põe as abas no alto: elas também vêm primeiro para o teclado.
+test('ordem do teclado segue a tela', async ({ openPage }) => {
+    const { page } = await openPage({ viewport: { width: 720, height: 450 } });
+    await page.goto('/financeiro');
+    const controls = page.locator('main').locator('a, button').locator('visible=true');
+    const tops = await controls.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().top));
+    await expect(controls.first()).toHaveText('Hoje');
+    expect(tops.slice(0, 8).every((top) => top < tops[8]), tops.join()).toBe(true);
+});
+
+// Um dia só recebe o Tab, e as setas andam pelos outros. Abrir um dia no celular mostra a ficha, e a volta devolve o foco.
+test('teclado no mês do painel e da página', async ({ openPage }) => {
+    const { page } = await openPage({ viewport: { width: 1440, height: 900 } });
+
+    for (const path of ['/calendario?dia=2026-12-12', SITE]) {
+        await page.goto(path);
+        await expect(page.locator('.day-link[tabindex="0"], .day-link:not([tabindex])')).toHaveCount(1);
+        await page.locator('.day-link[aria-current]').focus();
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('ArrowRight');
+        await expect(page.getByRole('link', { name: /^20 de dezembro/ })).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(page.locator('.folio:visible')).toHaveText('20');
+        await expect(page.locator('.day-link[aria-current]')).toHaveAccessibleName(/^20 de dezembro/);
+    }
+
+    // Link copiado ou aberto em outra aba: abre o dia do endereço, e o clique seguinte troca de dia.
+    for (const day of ['26', '8']) {
+        await page.goto('about:blank');
+        await page.goto(`${SITE}#dia-${day}`);
+        await expect(page.locator('.folio:visible')).toHaveText(day);
+        await expect(page.locator('.day-link[aria-current]')).toHaveAccessibleName(new RegExp(`^${day} de dezembro`));
+        await page.getByRole('link', { name: /^20 de dezembro/ }).click();
+        await expect(page.locator('.folio:visible')).toHaveText('20');
+    }
+
+    await page.setViewportSize({ width: 375, height: 667 });
+    await expect(page.locator('.month-table')).toBeHidden();
+    await button(page, 'Voltar ao mês').click();
+    await expect(page.getByRole('link', { name: /^20 de dezembro/ })).toBeFocused();
+});
+
 for (const [name, path, act] of [
     ['calendário', '/calendario', (page) => button(page, /Próximo mês/).click()],
-    ['página', SITE, (page) => page.getByLabel('Jardim').check()],
+    ['página', SITE, (page) => page.getByRole('link', { name: /^26 de dezembro/ }).click()],
 ]) {
     test(`movimento reduzido: ${name}`, async ({ openPage }) => {
         for (const reducedMotion of ['no-preference', 'reduce']) {

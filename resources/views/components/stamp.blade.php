@@ -5,7 +5,7 @@
     x-data
     x-init="
         const sheet = $el.closest('[data-status]');
-        if (sheet.dataset.status !== '{{ $status->value }}') {
+        if (sheet && sheet.dataset.status !== '{{ $status->value }}') {
             sheet.dataset.status = '{{ $status->value }}';
             $el.classList.add('stamp-in');
         }

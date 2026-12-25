@@ -12,6 +12,7 @@
     --font-sans: var(--type-text);
     --font-display: var(--type-display);
 
+    --color-desk: var(--desk);
     --color-paper: var(--paper);
     --color-surface: var(--surface);
     --color-surface-2: var(--surface-2);

@@ -1,6 +1,6 @@
 <main class="mx-auto max-w-3xl p-4 md:p-8 print:max-w-none print:p-0">
     <div class="mb-6 flex flex-wrap justify-between gap-3 print:hidden">
-        <a href="{{ $partyUrl }}" class="inline-flex min-h-10 items-center text-sm font-medium underline">Voltar para a festa</a>
+        <a href="{{ $partyUrl }}" class="inline-flex min-h-10 pointer-coarse:min-h-11 items-center text-sm font-medium underline">Voltar para a festa</a>
         @if (! is_null($body))
             <x-forms.button onclick="window.print()">Imprimir</x-forms.button>
         @endif

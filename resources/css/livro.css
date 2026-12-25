@@ -15,26 +15,26 @@ h3,
 }
 
 .page-title {
-    font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+    font-size: 1.75rem;
     font-weight: 800;
     font-stretch: 80%;
-    line-height: 1;
-    letter-spacing: -0.02em;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
     overflow-wrap: anywhere;
 }
 
 .section-title {
-    font-size: 1.375rem;
+    font-size: 1.25rem;
     font-weight: 700;
-    font-stretch: 88%;
+    font-stretch: 85%;
     line-height: 1.15;
 }
 
-/* O número da folha: a data em tamanho de folhinha. */
+/* O dia, em 72 px: o maior elemento da página direita. */
 .folio {
     color: var(--brand);
     font-family: var(--type-display);
-    font-size: clamp(4.5rem, 3rem + 6vw, 8rem);
+    font-size: 4.5rem;
     font-weight: 800;
     font-stretch: 75%;
     font-variant-numeric: lining-nums;
@@ -44,11 +44,12 @@ h3,
 
 .day-number {
     font-family: var(--type-display);
-    font-size: 2.75rem;
+    font-size: 2.25rem;
     font-weight: 800;
     font-stretch: 75%;
+    font-variant-numeric: tabular-nums;
     line-height: 0.85;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.02em;
 }
 
 /* Folha, pauta e avisos */
@@ -58,15 +59,6 @@ h3,
     border-top: 2px solid var(--ink);
     border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
     background: var(--surface);
-}
-
-.ruled {
-    border-block: 2px solid var(--ink);
-    border-bottom-width: 1px;
-}
-
-.ruled > * + * {
-    border-top: 1px solid var(--line);
 }
 
 .row-link {
@@ -117,8 +109,8 @@ h3,
 }
 
 /* A recusa fica aberta até a pessoa fechar: no fim da página sobra lugar para o botão que ela cobriria. */
-body:has(.toasts .notice-danger) main {
-    margin-bottom: 9rem;
+body:has(.toasts .notice-danger) .page-right {
+    padding-bottom: 10rem;
 }
 
 /* Botões e campos */
@@ -235,13 +227,6 @@ body:has(.toasts .notice-danger) main {
     font-weight: 500;
 }
 
-/* No celular, 16 px: abaixo disso o Safari do iPhone amplia a página ao focar. */
-@media (pointer: coarse) {
-    .field {
-        font-size: 1rem;
-    }
-}
-
 /*
  * Situação: lápis, caneta e carimbo. Rótulo e borda distinguem sem a cor.
  * Orçamento é tracejado, pré-reserva pontilhada, confirmada sólida e grossa,
@@ -348,9 +333,9 @@ body:has(.toasts .notice-danger) main {
     }
 }
 
-/* Assinatura: "day" é a célula de hoje do calendário. Na capa ela é papel; no papel, vermelhão. */
+/* Assinatura, em 22 px na página do mês: "day" é a célula de hoje. Na capa ela é papel; no papel, vermelhão. */
 .wordmark {
-    font: 800 1.875em/1 var(--type-display);
+    font: 800 1.375em/1 var(--type-display);
     font-stretch: 78%;
     white-space: nowrap;
 }
@@ -363,83 +348,56 @@ body:has(.toasts .notice-danger) main {
     font-weight: inherit;
 }
 
-.cover .wordmark b {
+.closed-book .wordmark b {
     background: var(--cover-ink);
     color: var(--cover);
 }
 
-/* Capa: o menu é a lateral do livro e a página atual é a orelha que sai dela. */
+/* O livro aberto: capa atrás, duas páginas iguais, lombada no meio e as abas de índice na borda direita. */
 
-.cover {
-    background: var(--cover);
-    color: var(--cover-ink);
+body {
+    background: var(--desk);
 }
 
-/* A capa desce até o fim da página, mesmo quando ela é mais alta que a janela. */
-@media (width >= 64rem) {
-    .cover-gutter {
-        background: linear-gradient(to right, var(--cover) 15rem, transparent 15rem);
-    }
+.book {
+    display: grid;
+    min-height: 100dvh;
+    grid-template-rows: auto 1fr;
 }
 
-.cover :focus-visible {
-    outline-color: var(--cover-ink);
-}
-
-.cover-link {
-    display: flex;
-    min-height: 2.5rem;
-    align-items: center;
-    padding: 0.25rem 0.75rem;
-    border-radius: var(--radius-field);
-    color: var(--cover-ink);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    transition: background-color var(--dur-1) var(--ease);
-}
-
-.cover-link:hover {
-    background: var(--cover-strong);
-}
-
-.cover-link[aria-current='page'] {
-    margin-inline-end: -1rem;
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
+.page {
+    min-width: 0;
+    padding: 1.25rem 1rem 5rem;
     background: var(--paper);
-    color: var(--ink);
-    font-weight: 700;
+    outline: none;
 }
 
-.cover-link[aria-current='page']:focus-visible {
-    outline-color: var(--focus);
-    outline-offset: -4px;
+.page-left {
+    container-type: inline-size;
 }
 
-.cover-panel {
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-field);
-    background: var(--surface);
-    color: var(--ink);
-    box-shadow: var(--shadow);
-}
-
-.cover-panel :focus-visible {
-    outline-color: var(--focus);
-}
-
-/* Orelhas da ficha */
-
-.tabs {
+.book-index {
+    position: relative;
     display: flex;
+    grid-row: 1;
+    flex-wrap: wrap;
     gap: 0.25rem;
-    border-bottom: 2px solid var(--ink);
+    padding: 0.5rem 0.5rem 0;
+    border-bottom: 6px solid var(--cover);
 }
 
-.tab {
+.book-index nav {
+    display: contents;
+}
+
+.index-tab {
+    display: flex;
     min-height: 2.75rem;
-    padding: 0.375rem 1rem;
-    border: 1px solid var(--line);
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--line-strong);
     border-bottom: 0;
     border-radius: var(--radius-field) var(--radius-field) 0 0;
     background: var(--surface-2);
@@ -447,49 +405,498 @@ body:has(.toasts .notice-danger) main {
     cursor: pointer;
     font-size: 0.875rem;
     font-weight: 600;
+    white-space: nowrap;
+    transition: background-color var(--dur-1) var(--ease);
+}
+
+.index-tab:hover,
+.index-tab[aria-expanded='true'] {
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.index-tab[aria-current],
+.index-tab.is-active {
+    background: var(--cover);
+    border-color: var(--cover);
+    color: var(--cover-ink);
+}
+
+/* No celular a folha abre presa à fila de etiquetas: a etiqueta pode cair em qualquer ponto dela. */
+.index-menu {
+    display: flex;
+    flex: 1 1 auto;
+}
+
+.index-sheet {
+    position: absolute;
+    inset-block-start: calc(100% + 0.625rem);
+    inset-inline-end: 0.5rem;
+    z-index: 40;
+    width: 16rem;
+    max-width: calc(100vw - 1rem);
+    padding: 0.75rem 0.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sheet);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    color: var(--ink);
+    text-align: start;
+}
+
+.index-line {
+    display: flex;
+    width: 100%;
+    min-height: 2.75rem;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-top: 1px solid var(--line);
+    cursor: pointer;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-align: start;
+}
+
+.index-line:hover {
+    background: var(--surface-2);
+}
+
+.index-line[aria-current='page'] {
+    box-shadow: inset 4px 0 0 var(--brand);
+    font-weight: 700;
+}
+
+@media (width < 64rem) {
+    .book:not(.opens-at-month) .page-left,
+    .book.opens-at-month .page-right {
+        display: none;
+    }
+}
+
+@media (width >= 48rem) {
+    .page {
+        padding: 1.75rem 2rem 3rem;
+    }
+}
+
+@media (width >= 64rem) {
+    .book {
+        height: 100dvh;
+        min-height: 36rem;
+        max-width: 118rem;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+        grid-template-rows: minmax(0, 1fr);
+        margin-inline: auto;
+        padding: 1.5rem 0.75rem 1.5rem 1.5rem;
+    }
+
+    /* A capa aparece 8 px em volta das folhas. */
+    .page {
+        padding: 1.5rem;
+        border-block: 8px solid var(--cover);
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--line-strong) transparent;
+    }
+
+    .page-left {
+        border-inline-start: 8px solid var(--cover);
+        border-radius: 6px 0 0 6px;
+        background: linear-gradient(to left, var(--spine-ink), transparent var(--spine)) var(--paper);
+    }
+
+    .page-right {
+        border-inline-end: 8px solid var(--cover);
+        border-radius: 0 6px 6px 0;
+        background: linear-gradient(to right, var(--spine-ink), transparent var(--spine)) var(--paper);
+    }
+
+    .book-index {
+        grid-area: 1 / 3;
+        flex-flow: column nowrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        padding: 2rem 0;
+        border: 0;
+    }
+
+    .book-index nav {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }
+
+    .index-tab {
+        width: 2.5rem;
+        min-height: 2.75rem;
+        flex: none;
+        padding: 0.875rem 0;
+        border: 1px solid var(--line-strong);
+        border-left: 0;
+        border-radius: 0 var(--radius-field) var(--radius-field) 0;
+        writing-mode: vertical-rl;
+    }
+
+    .index-menu {
+        position: relative;
+        flex: none;
+    }
+
+    .index-tab-short {
+        width: 2.125rem;
+        font-size: 0.8125rem;
+    }
+
+    /* A aba ativa é da mesma folha: cobre a capa e encosta na página. Lados físicos, porque a escrita dela é vertical. */
+    .index-tab[aria-current],
+    .index-tab.is-active {
+        width: calc(2.75rem + 8px);
+        margin-left: -8px;
+        border-color: var(--cover);
+        background: var(--paper);
+        color: var(--ink);
+        font-weight: 700;
+    }
+
+    .index-sheet {
+        inset-block: auto 0;
+        inset-inline-end: calc(100% + 1rem);
+    }
+
+    .index-menu:has(.is-active) .index-sheet {
+        inset-inline-end: calc(100% + 0.5rem);
+    }
+}
+
+@media (width >= 90rem) {
+    .book {
+        padding: 1rem 1.5rem 1rem 2.5rem;
+    }
+
+    .page {
+        padding: 1.5rem 2rem 2rem;
+    }
+}
+
+@media print {
+    .page-left,
+    .book-index {
+        display: none;
+    }
+}
+
+/* O livro fechado: entrar, confirmar a senha e as páginas de erro. A faixa mais escura é a lombada. */
+.closed-book {
+    display: flex;
+    min-height: 100dvh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    padding: 2.5rem 1rem 2.5rem 2.25rem;
+    background: linear-gradient(to right, rgb(0 0 0 / 0.32) 1rem, rgb(0 0 0 / 0.12) 1rem 1.125rem, transparent 1.125rem) var(--cover);
+    color: var(--cover-ink);
+    outline: none;
+}
+
+.closed-book > a:focus-visible {
+    outline-color: var(--cover-ink);
+}
+
+.cover-label {
+    width: 100%;
+    max-width: 25rem;
+    padding: 1.5rem;
+    border: 6px solid var(--surface);
+    border-radius: var(--radius-sheet);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    color: var(--ink);
+}
+
+@media (width >= 48rem) {
+    .closed-book {
+        width: 34rem;
+        min-height: min(46rem, 100dvh - 4rem);
+        margin: 2rem auto;
+        padding: 3rem 3rem 3rem 4.5rem;
+        border-radius: 6px;
+        background: linear-gradient(to right, rgb(0 0 0 / 0.32) 2rem, rgb(0 0 0 / 0.12) 2rem 2.25rem, transparent 2.25rem) var(--cover);
+    }
+}
+
+/* Fita marcadora: presa no alto do livro, cai sobre o dia de hoje. */
+.ribbon {
+    align-self: flex-start;
+    margin: -1.75rem 0 0 auto;
+    padding: 1.5rem 0.625rem 1.25rem;
+    background: var(--brand);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.625rem), 0 100%);
+    color: var(--brand-ink);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* Fatos da festa, na pauta */
+.facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 2px solid var(--ink);
+}
+
+.facts > div {
+    min-width: 0;
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.facts .is-wide,
+.facts .is-wide ~ :last-child:nth-child(even) {
+    grid-column: 1 / -1;
+}
+
+.facts dt {
+    color: var(--ink-2);
+    font-size: 0.875rem;
+}
+
+.facts dd {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.day-parties > li {
+    margin-top: 1.75rem;
+}
+
+.day-parties > li + li {
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--line-strong);
+}
+
+/* O resto da página do dia é a pauta em branco. */
+@media (width >= 64rem) {
+    .page-right > div {
+        min-height: 100%;
+    }
+
+    .day-page {
+        display: flex;
+        min-height: calc(100dvh - 8rem - 16px);
+        flex-direction: column;
+    }
+
+    .day-page > .blank {
+        flex: 1;
+        padding-bottom: 0;
+    }
+}
+
+/* Livro-caixa: a única tabela, em Financeiro e Clientes. Na página estreita cada linha vira duas. */
+.ledger {
+    display: block;
+    border-top: 2px solid var(--ink);
+}
+
+.ledger thead {
+    position: absolute;
+    clip-path: inset(50%);
+}
+
+.ledger tbody {
+    display: block;
+}
+
+.ledger tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.375rem 1rem;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.ledger td {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ledger td:first-child,
+.ledger .is-date + td {
+    grid-column: 1 / -1;
+}
+
+.ledger .is-amount {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+}
+
+.ledger .is-date .day-number {
+    font-size: 1.75rem;
+}
+
+.ledger-link {
+    display: inline-block;
+    min-height: 1.5rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+}
+
+.ledger-link:hover {
+    text-decoration-color: currentcolor;
+}
+
+@container (width >= 34rem) {
+    .ledger {
+        display: table;
+        width: 100%;
+    }
+
+    .ledger thead {
+        position: static;
+        display: table-header-group;
+        clip-path: none;
+    }
+
+    .ledger tbody {
+        display: table-row-group;
+    }
+
+    .ledger tr {
+        display: table-row;
+    }
+
+    .ledger :is(td, th) {
+        display: table-cell;
+        padding: 0.75rem 1rem 0.75rem 0;
+        border-bottom: 1px solid var(--line);
+        text-align: start;
+        vertical-align: top;
+    }
+
+    .ledger th {
+        padding-block: 0.375rem;
+        border-bottom-color: var(--line-strong);
+        color: var(--ink-2);
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .ledger .is-amount {
+        padding-inline-end: 0;
+        text-align: end;
+    }
+
+    .ledger .is-date {
+        white-space: nowrap;
+    }
+}
+
+/* Os três totais do Financeiro escolhem a lista: o escolhido é um círculo cheio, como na folha de opções. */
+.ledger-heads {
+    display: grid;
+    border-top: 2px solid var(--ink);
+}
+
+.ledger-heads button {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 0.75rem;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0.5rem 0.25rem;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    font-size: 0.9375rem;
+    text-align: start;
+}
+
+.ledger-heads button::before {
+    width: 0.875rem;
+    height: 0.875rem;
+    grid-row: 1 / 3;
+    border: 2px solid var(--ink-2);
+    border-radius: 50%;
+    content: '';
+}
+
+.ledger-heads button[aria-pressed='true'] {
+    background: var(--surface);
+}
+
+.ledger-heads button[aria-pressed='true']::before {
+    border-color: var(--brand);
+    background: var(--brand);
+    box-shadow: inset 0 0 0 2px var(--surface);
+}
+
+.ledger-heads button:hover {
+    background: var(--surface-2);
+}
+
+.ledger-heads strong {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    font-family: var(--type-display);
+    font-size: 1.375rem;
+    font-stretch: 85%;
+    font-variant-numeric: tabular-nums;
+}
+
+.ledger-heads button > :last-child {
+    grid-column: 2;
+    font-size: 0.875rem;
+}
+
+/* Partes da ficha: escritas na pauta, a aberta com traço grosso embaixo. */
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    border-bottom: 1px solid var(--line-strong);
+}
+
+.tab {
+    min-width: 1.5rem;
+    min-height: 2.75rem;
+    border-bottom: 4px solid transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    font-size: 0.9375rem;
+    font-weight: 600;
 }
 
 .tab:hover {
+    border-bottom-color: var(--line);
     color: var(--ink);
 }
 
 .tab[aria-current='true'] {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--paper);
+    border-bottom-color: var(--brand);
+    color: var(--ink);
 }
 
-@media (width < 40rem) {
-    .tab {
-        flex: 1 1 auto;
-        padding-inline: 0.25rem;
-        font-size: 0.8125rem;
-    }
-}
+/* Mês, na página esquerda */
 
-@media (width < 22rem) {
-    .tabs {
-        gap: 0.125rem;
-    }
-
-    .tab {
-        padding-inline: 0.125rem;
-        font-size: 0.75rem;
-    }
-}
-
-/* Calendário do mês */
-
-.month {
-    container-type: inline-size;
+.month-step {
+    width: 2.5rem;
+    padding-inline: 0;
 }
 
 .month-table {
-    display: none;
+    display: block;
     width: 100%;
-    border: 1px solid var(--line);
-    border-top: 3px solid var(--ink);
-    background: var(--surface);
+    border-top: 2px solid var(--ink);
 }
 
 .month-table thead,
@@ -503,11 +910,16 @@ body:has(.toasts .notice-danger) main {
 }
 
 .month-table th {
-    padding: 0.5rem;
+    padding: 0.375rem 0.5rem;
     border-bottom: 1px solid var(--line-strong);
-    font-size: 0.8125rem;
+    color: var(--ink-2);
+    font-size: 0.875rem;
     font-weight: 600;
     text-align: start;
+}
+
+.month-table abbr {
+    text-decoration: none;
 }
 
 .month-table .is-sunday {
@@ -516,15 +928,16 @@ body:has(.toasts .notice-danger) main {
 
 /* Cada linha da semana vale para os sete dias, para a festa seguir reta de um dia ao outro. */
 .month-week {
-    grid-template-rows: auto repeat(var(--lanes), auto) minmax(1.5rem, 1fr);
-    min-height: 7.5rem;
+    grid-template-rows: 2.375rem repeat(3, auto) minmax(0, 1fr);
+    min-height: 3.75rem;
 }
 
 .month-week + .month-week {
-    border-top: 1px solid var(--line-strong);
+    border-top: 1px solid var(--line);
 }
 
 .month-day {
+    position: relative;
     display: grid;
     grid-row: 1 / -1;
     grid-template-columns: minmax(0, 1fr);
@@ -540,10 +953,35 @@ body:has(.toasts .notice-danger) main {
     background: var(--surface-2);
 }
 
+/* O dia inteiro é o alvo: o link cobre o quadrado. */
+.day-link {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+}
+
+.day-link:hover {
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.day-link:focus-visible {
+    z-index: 3;
+}
+
+.month-day.is-selected {
+    background: var(--surface);
+}
+
+.month-day.is-selected .day-link {
+    box-shadow: inset 0 0 0 3px var(--ink);
+}
+
 .month-day .day-number {
-    justify-self: start;
-    padding: 0.5rem;
-    font-size: 1.625rem;
+    display: block;
+    width: fit-content;
+    min-width: 1.75rem;
+    padding: 0.5rem 0.4375rem;
+    font-size: 1.25rem;
 }
 
 .month-day.is-outside .day-number {
@@ -551,11 +989,14 @@ body:has(.toasts .notice-danger) main {
     font-weight: 500;
 }
 
+/* Hoje: a fita marcadora cai sobre o número. */
 .month-day.is-today .day-number {
-    margin: 0 0 0.25rem;
-    padding: 0.5rem 0.625rem 0.4375rem;
+    margin-inline-start: 0.25rem;
+    padding: 0.4375rem 0.375rem 0.875rem;
     background: var(--brand);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.375rem), 0 100%);
     color: var(--brand-ink);
+    text-align: center;
 }
 
 .month-day ul {
@@ -568,7 +1009,15 @@ body:has(.toasts .notice-danger) main {
 .month-day li {
     display: grid;
     grid-row: var(--lane);
-    padding: 0 0.3125rem 0.3125rem;
+    padding: 0 0.25rem 0.25rem;
+}
+
+.month-day .month-more {
+    grid-row: 4;
+    padding: 0.25rem 0.4375rem 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.25;
 }
 
 /* Um pixel para trás cobre a linha entre os dias. */
@@ -590,9 +1039,7 @@ body:has(.toasts .notice-danger) main {
     color: var(--status-ink);
     font-size: 0.8125rem;
     line-height: 1.3;
-    hyphens: auto;
     overflow-wrap: anywhere;
-    transition: box-shadow var(--dur-1) var(--ease);
 }
 
 .entry.is-confirmed {
@@ -603,13 +1050,8 @@ body:has(.toasts .notice-danger) main {
     background: var(--surface);
 }
 
-.entry:hover {
+a.entry:hover {
     box-shadow: inset 0 0 0 1px var(--status-ink);
-}
-
-.entry:focus-visible {
-    position: relative;
-    z-index: 1;
 }
 
 .entry-title {
@@ -636,17 +1078,120 @@ body:has(.toasts .notice-danger) main {
     border-end-end-radius: 0;
 }
 
+/* No quadrado do dia cabem a marca (estreito), o título em duas linhas (médio) ou a hora com o título (largo). */
+.month-day .entry {
+    min-height: 0.875rem;
+    padding: 0;
+    font-size: 0.75rem;
+}
+
+.month-day .entry-time,
+.month-day .entry-title {
+    display: none;
+}
+
+@container (width >= 24rem) {
+    .month-week {
+        min-height: 4.5rem;
+    }
+
+    .month-day .entry {
+        min-height: 1.5rem;
+        padding: 0.1875rem 0.25rem;
+    }
+
+    /* Folga para o contorno do dia escolhido. */
+    .month-day .entry.is-continued {
+        padding-inline-start: 0.5rem;
+    }
+
+    .month-day .entry .entry-title {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        font-weight: 600;
+        hyphens: auto;
+        line-height: 1.25;
+    }
+}
+
+@container (width >= 35rem) {
+    .month-week {
+        min-height: 5rem;
+    }
+}
+
+@container (width >= 46rem) {
+    .month-day .entry:not(.is-continued) .entry-time {
+        display: block;
+        line-height: 1.25;
+    }
+}
+
+.month-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+}
+
+.month-legend > div {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.month-legend dd {
+    color: var(--ink-2);
+}
+
+/* Janela de notebook: o mês inteiro cabe na página sem rolar. */
+@media (width >= 64rem) and (height < 57rem) {
+    .book {
+        padding-block: 0.75rem;
+    }
+
+    .month-week {
+        grid-template-rows: 1.875rem repeat(3, auto) minmax(0, 1fr);
+        min-height: 4rem;
+    }
+
+    .month-day .day-number {
+        padding-block: 0.25rem;
+    }
+
+    .month-day.is-today .day-number {
+        padding-block: 0.25rem 0.5rem;
+    }
+
+    .month-day .entry {
+        padding-block: 0.125rem;
+    }
+
+    .month-day .entry .entry-title {
+        line-height: 1.2;
+    }
+
+    .month-legend {
+        margin-top: 0.75rem;
+    }
+}
+
+/* Na página estreita a marca não diz o nome: a lista embaixo do mês diz. */
 .month-list {
-    border-top: 3px solid var(--ink);
+    margin-top: 1.25rem;
+    border-top: 2px solid var(--ink);
 }
 
 .month-list > li {
     display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr);
+    grid-template-columns: 4rem minmax(0, 1fr);
     gap: 0.75rem;
     align-items: start;
     padding-block: 0.875rem;
-    border-bottom: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line);
 }
 
 .month-list h3 {
@@ -660,18 +1205,8 @@ body:has(.toasts .notice-danger) main {
     padding-bottom: 0.25rem;
 }
 
-.month-list .is-today h3 {
-    padding: 0.625rem 0.5rem 0.375rem;
-    background: var(--brand);
-    color: var(--brand-ink);
-}
-
 .month-list .is-sunday h3 {
     color: var(--brand);
-}
-
-.month-list .is-today.is-sunday h3 {
-    color: var(--brand-ink);
 }
 
 .month-list .month-free {
@@ -685,40 +1220,33 @@ body:has(.toasts .notice-danger) main {
     font-size: 0.9375rem;
 }
 
-@container (width >= 43rem) {
-    .month-table {
-        display: block;
-    }
-
+@container (width >= 35rem) {
     .month-list {
         display: none;
     }
 }
 
-@container (width < 56rem) {
-    .month-table .entry {
-        padding-inline: 0.3125rem;
-        font-size: 0.75rem;
+@media (width >= 64rem) {
+    .month-list {
+        display: none;
     }
 }
 
-/* Virar a folha: o mês novo entra do lado para onde se andou. Até 1rem, a margem da página, para não criar rolagem lateral. */
-.month-turn {
-    animation: turn var(--dur-2) var(--ease);
+/* Virar a página: a folha dobra na lombada e volta. À esquerda a dobra fica à direita, e o contrário. */
+.leaf {
+    animation: turn var(--dur-turn) var(--ease-turn);
+    transform-origin: left center;
 }
 
-[data-turn='next'] .month-turn {
-    --turn: 1rem;
-}
+.page-left .leaf {
+    --turn: -12deg;
 
-[data-turn='previous'] .month-turn {
-    --turn: -1rem;
+    transform-origin: right center;
 }
 
 @keyframes turn {
-    from {
-        opacity: 0;
-        translate: var(--turn, 0) 0;
+    50% {
+        transform: perspective(90rem) rotateY(var(--turn, 12deg));
     }
 }
 
@@ -745,6 +1273,28 @@ body:has(.toasts .notice-danger) main {
 
 .skip-link:not(:focus) {
     translate: 0 -200%;
+}
+
+/* Dedo: alvo de 44 px de altura. No campo, 16 px: abaixo disso o Safari do iPhone amplia a página ao focar. */
+@media (pointer: coarse) {
+    .btn,
+    .field {
+        min-height: 2.75rem;
+    }
+
+    .field {
+        font-size: 1rem;
+    }
+
+    .month-step {
+        width: 2.75rem;
+    }
+
+    .ledger-link {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

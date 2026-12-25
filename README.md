@@ -6,6 +6,14 @@ Sistema para salão de festas e buffet: calendário, orçamento, contrato, parce
 
 Uma instalação atende um negócio, e quem usa é a equipe do salão.
 
+![Painel aberto na ficha de uma festa: o mês na página esquerda, a ficha na direita e as abas de índice na borda](site/media/painel.png)
+
+O sistema é um livro de reservas aberto. O mês fica sempre na página esquerda; tocar num dia abre a ficha dele na direita. No celular aparece uma página por vez.
+
+| Ficha no celular | [Página do projeto](https://edsuuu.github.io/hallday/) |
+|---|---|
+| <img src="site/media/painel-375.png" width="240" alt="Ficha de uma festa em 375 px, com as abas em etiquetas no alto"> | <img src="docs/evidencias/design/pagina-topo-1440-claro.jpg" width="560" alt="Página do projeto: o livro aberto em dezembro de 2026, com a ficha do dia 12"> |
+
 ## Instalar
 
 Precisa de PHP 8.4 (com `pdo_sqlite`), Composer 2 e Node 24. O banco é um arquivo SQLite, sem serviço para configurar.
@@ -34,7 +42,7 @@ php artisan db:seed --class=DemoSeeder
 2. Em **Novo orçamento**, escolha cliente, espaço, data, horário e convidados. Ajuste os itens e imprima. Orçamento não segura a data.
 3. **Reservar** transforma o orçamento em pré-reserva e segura a data. Se o horário estiver ocupado, o sistema mostra qual festa está lá.
 4. Na aba **Parcelas**, gere o sinal e as mensais. Na aba **Contrato**, gere o texto, imprima e registre a assinatura: a festa fica confirmada e os valores travam.
-5. **Hoje** mostra o que pede atenção; **Calendário**, o que está livre; **Financeiro** e **Tarefas**, o que falta receber e fazer.
+5. **Hoje** mostra o que pede atenção; **Calendário**, o que está livre e a ficha de cada dia; **Financeiro** e **Tarefas**, o que falta receber e fazer.
 6. Depois que a festa começa, marque como realizada.
 
 Início e fim são sempre em hora cheia ou meia hora, e uma festa dura no máximo 72 horas.
@@ -106,7 +114,7 @@ composer ci:check                     # Pint, Rector, PHPStan e testes
 node qa/contrast.mjs                  # contraste AA dos tokens de cor
 node qa/check-site.mjs --sem-midia    # arquivos citados pela página em site/
 npx playwright install chromium firefox webkit   # só na primeira vez
-npx playwright test                   # telas e página em seis larguras, dois temas e três motores
+npx playwright test                   # telas e página em sete larguras, dois temas e três motores
 ```
 
 Arquitetura em [`docs/arquitetura.md`](docs/arquitetura.md), decisões em [`docs/decisoes.md`](docs/decisoes.md). Antes de mandar um PR, leia o [guia de contribuição](CONTRIBUTING.md). Há [primeiras tarefas](docs/primeiras-tarefas.md) para quem está chegando. Falha de segurança: veja [`SECURITY.md`](SECURITY.md).

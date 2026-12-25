@@ -1,6 +1,7 @@
 // QA do zero pelo navegador, sem janela. Roda contra um clone descartável que já passou por `composer setup`:
-// APAGA o banco dele e grava os prints e o vídeo em site/media/ deste repositório.
-// Uso: QA_APP=/private/tmp/<clone> node qa/roteiro.mjs   (Chrome instalado e ffmpeg no PATH)
+// APAGA o banco dele e grava os prints em site/media/ deste repositório.
+// Uso: QA_APP=/private/tmp/<clone> node qa/roteiro.mjs   (uma vez antes: npx playwright install chromium)
+// QA_VIDEO=1 grava também o ciclo em site/media/demo.mp4, e aí precisa do ffmpeg no PATH.
 // Também grava todas as telas em docs/evidencias/design/. QA_PORT muda a primeira das nove portas tentadas (padrão 4191).
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
@@ -129,7 +130,8 @@ const button = (page, name, exact = true) => page.getByRole('button', { name, ex
 const dialog = (page) => page.locator('dialog[open]');
 const toasts = async (page) => (await page.getByRole('status').allInnerTexts()).join(' ').replace(/\s+/g, ' ').trim();
 const alerts = async (page) => (await page.getByRole('alert').allInnerTexts()).join(' ').replace(/\s+/g, ' ').trim();
-const main = async (page) => (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+// Só a página direita do livro: o mês, na esquerda, cita as mesmas festas e situações.
+const main = async (page) => (await page.locator('#conteudo, main').last().innerText()).replace(/\s+/g, ' ');
 const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 // Texto que termina em reticências porque não coube, em qualquer parte visível da tela.
 const cutTexts = (page) => page.evaluate(() => [...document.querySelectorAll('body *')]
@@ -148,7 +150,7 @@ const createQuote = async (page, { title, customer = 'Marina Exemplo', space = '
     await go(page, '/festas/nova');
     await page.getByRole('textbox', { name: 'Título' }).fill(title);
     await page.getByRole('combobox', { name: 'Cliente' }).selectOption({ label: customer });
-    await page.getByRole('combobox', { name: 'Espaço' }).selectOption({ label: space });
+    await page.getByRole('combobox', { name: 'Espaço', exact: true }).selectOption({ label: space });
     await page.getByLabel('Data de início').fill(start);
     await page.getByLabel('Hora de início').fill(from);
     await page.getByLabel('Data do fim').fill(end);
@@ -210,7 +212,7 @@ const press = async (page, target, key = 'Enter') => {
 };
 const type = async (page, target, text) => {
     await tabTo(page, target);
-    await page.keyboard.press('Meta+A');
+    await page.keyboard.press('ControlOrMeta+A');
     await page.keyboard.type(text, { delay: 25 });
 };
 // Campos nativos de data e hora: digita na ordem pt-BR, sem usar o mouse.
@@ -229,6 +231,7 @@ const typeTime = async (page, target, time) => {
 };
 
 const record = async (page) => {
+    if (process.env.QA_VIDEO !== '1') return null;
     const session = await page.context().newCDPSession(page);
     const captured = [];
     session.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
@@ -248,13 +251,13 @@ const record = async (page) => {
     };
 };
 
-// As três folhas da primeira dobra: todos os espaços e cada salão. Quem chama já abriu o calendário.
-const keepHalls = async (page, suffix) => {
-    for (const [label, name] of [['Todos', ''], ['Salão Principal', '-salao'], ['Jardim', '-jardim']]) {
-        await page.getByRole('combobox', { name: 'Espaço' }).selectOption({ label });
-        await settle(page);
-        await page.waitForTimeout(400);
-        await page.screenshot({ path: `${media}calendario${name}${suffix}.png` });
+// O livro aberto na ficha do Aniversário de 15 anos, que a página do projeto mostra.
+const keepPanel = async (colorScheme, storageState) => {
+    for (const [width, height, size] of [[1440, 900, ''], [375, 812, '-375']]) {
+        const page = await open({ viewport: { width, height }, hasTouch: width === 375, colorScheme, storageState });
+        await go(page, '/festas/1');
+        await page.screenshot({ path: `${media}painel${size}${colorScheme === 'dark' ? '-escuro' : ''}.png`, animations: 'disabled' });
+        await page.context().close();
     }
 };
 
@@ -267,7 +270,7 @@ try {
     const attendantEmail = 'atendente@hallday.test';
 
     await startServer();
-    browser = await chromium.launch({ channel: 'chrome', args: ['--lang=pt-BR'] });
+    browser = await chromium.launch({ channel: 'chromium', args: ['--lang=pt-BR'] });
     const manager = await open();
 
     await scenario('login e rotas que não existem', async () => {
@@ -287,19 +290,11 @@ try {
     });
 
     await scenario('calendário, painel e celular (prints da demonstração)', async () => {
-        // O tema é lido quando a página abre.
-        await manager.emulateMedia({ colorScheme: 'dark' });
-        await go(manager, '/hoje');
-        await manager.screenshot({ path: `${media}hoje-escuro.png` });
+        const storageState = await manager.context().storageState();
+        await keepPanel('dark', storageState);
+        await keepPanel('light', storageState);
         await go(manager, '/calendario');
-        await keepHalls(manager, '-escuro');
-        await manager.setViewportSize({ width: 375, height: 812 });
-        await go(manager, '/calendario');
-        await keepHalls(manager, '-375-escuro');
-        await manager.setViewportSize({ width: 1440, height: 900 });
-        await manager.emulateMedia({ colorScheme: 'light' });
-        await go(manager, '/calendario');
-        const styles = await manager.locator('table a').evaluateAll((links) => links.map((link) => {
+        const styles = await manager.locator('table .entry').evaluateAll((links) => links.map((link) => {
             const status = ['Orçamento', 'Pré-reserva', 'Confirmada', 'Realizada'].find((word) => link.innerText.includes(word));
             const box = [link, ...link.querySelectorAll('*'), link.parentElement].map((node) => getComputedStyle(node)).find((style) => parseFloat(style.borderTopWidth) > 0);
             return [status, box ? `${box.borderTopStyle} ${box.borderTopWidth}` : 'sem borda'];
@@ -307,12 +302,14 @@ try {
         const byStatus = Object.fromEntries(styles);
         check(8, 'toda festa do mês mostra a situação em texto', styles.length > 0 && styles.every(([status]) => status), `${styles.length} entradas`);
         check(8, 'situação também pelo tipo de borda', new Set(Object.values(byStatus)).size >= 3, JSON.stringify(byStatus));
-        await keepHalls(manager, '');
-        // Com o filtro ligado a entrada omite o nome do espaço, então confere pelo id de cada festa no banco.
-        const ids = await manager.locator('table a').evaluateAll((links) => [...new Set(links.map((link) => link.pathname.split('/').pop()))]);
+        const filter = manager.getByRole('combobox', { name: 'Espaço no calendário' });
+        await filter.selectOption({ label: 'Jardim' });
+        await settle(manager);
+        // Confere pelo id de cada festa no banco.
+        const ids = await manager.locator('table .entry').evaluateAll((entries) => [...new Set(entries.map((entry) => entry.dataset.party))]);
         const spaces = sql(`select group_concat(distinct s.name) from parties p join spaces s on s.id=p.space_id where p.id in (${ids.join(',') || 0})`);
         check(8, 'filtro por espaço', spaces === 'Jardim', `${ids.length} festas, espaços: ${spaces}`);
-        await manager.getByRole('combobox', { name: 'Espaço' }).selectOption({ label: 'Todos' });
+        await filter.selectOption({ label: 'Todos os espaços' });
         await settle(manager);
         const month = await manager.locator('h1').innerText();
         await manager.getByRole('button', { name: /Próximo mês/ }).click();
@@ -320,12 +317,11 @@ try {
         check(8, 'navegação entre meses', (await manager.locator('h1').innerText()) !== month, `${month} -> ${await manager.locator('h1').innerText()}`);
 
         await go(manager, '/hoje');
-        await manager.screenshot({ path: `${media}hoje.png` });
         const today = await main(manager);
         for (const title of [/Festas em andamento e nos próximos 7 dias/, /Parcelas que vencem em 7 dias/, /Parcelas atrasadas/, /Pré-reservas vencidas/, /Tarefas atrasadas/]) {
             check(18, `painel Hoje tem ${title.source}`, title.test(today));
         }
-        const hrefs = await manager.locator('main a').evaluateAll((links) => links.map((link) => link.href));
+        const hrefs = await manager.locator('#conteudo a').evaluateAll((links) => links.map((link) => link.href));
         check(18, 'cada item do painel tem link para a festa', hrefs.length > 0 && hrefs.every((href) => /\/festas\/\d+/.test(href)), `${hrefs.length} links`);
 
         await manager.setViewportSize({ width: 375, height: 812 });
@@ -334,7 +330,6 @@ try {
         const widths = await manager.locator('main a[href*="/festas/"]:visible:not([href$="/nova"])').evaluateAll((links) => links.map((link) => Math.round(link.getBoundingClientRect().width)));
         const free = await manager.getByText(/sem festas/).locator('visible=true').count();
         check(8, '375 px: o mês vira lista por dia', widths.length > 0 && Math.min(...widths) > 220 && free > 0, `${widths.length} festas em linha própria, a mais estreita com ${Math.min(...widths)} px; ${free} faixas "sem festas"`);
-        await keepHalls(manager, '-375');
         await manager.setViewportSize({ width: 1440, height: 900 });
     });
 
@@ -344,7 +339,6 @@ try {
         const message = await hold(manager);
         check(2, 'reserva sobreposta é recusada e cita a festa', /Espaço ocupado por "Aniversário de 15 anos"/.test(message), message);
         check(2, 'recusa não grava nada', sql('select count(*) from occupancies') === before && /Situação: Orçamento|Orçamento/.test(await main(manager)));
-        await manager.screenshot({ path: `${media}conflito.png` });
         await keep(manager, 'estado-conflito');
     });
 
@@ -355,7 +349,7 @@ try {
         await manager.getByRole('textbox', { name: 'Nome do cliente' }).fill('Comissão Horizonte (fictícia)');
         await manager.getByRole('textbox', { name: 'Telefone' }).fill('(11) 90000-0009');
         await manager.getByRole('textbox', { name: 'E-mail' }).fill('comissao@example.com');
-        await manager.getByRole('combobox', { name: 'Espaço' }).selectOption({ label: 'Salão Principal' });
+        await manager.getByRole('combobox', { name: 'Espaço', exact: true }).selectOption({ label: 'Salão Principal' });
         await manager.getByLabel('Data de início').fill(day(45));
         await manager.getByLabel('Hora de início').fill('19:00');
         await manager.getByLabel('Data do fim').fill(day(45));
@@ -385,6 +379,8 @@ try {
         check(9, '121 convidados: R$ 13.327,89', (await main(manager)).includes('R$ 13.327,89'));
         await manager.getByRole('spinbutton', { name: 'Convidados' }).fill('120');
         await save();
+        // Página nova: o aviso "Orçamento salvo." dura 6 s e sairia no print da recusa.
+        await go(manager, `/festas/${id}`);
         await manager.getByRole('textbox', { name: 'Desconto (R$)' }).fill('99.999,00');
         await save();
         await keep(manager, 'estado-desconto-recusado');
@@ -423,17 +419,10 @@ try {
         await keep(manager, 'papel-orcamento', { fullPage: true });
         // Sem isto a aba segue em modo de impressão, que esconde o menu e os avisos.
         await manager.emulateMedia({ media: null });
-
-        // Zoom de 120%: mesmo 1440x900, com o texto legível quando a página do projeto reduz a imagem.
-        const zoomed = await open({ viewport: { width: 1200, height: 750 }, deviceScaleFactor: 1.2 });
-        await login(zoomed, managerEmail, password);
-        await go(zoomed, `/festas/${id}/orcamento/imprimir`);
-        await zoomed.screenshot({ path: `${media}orcamento.png` });
-        await zoomed.context().close();
     });
 
     let cycleId;
-    await scenario('ciclo completo só com teclado (vídeo)', async () => {
+    await scenario('ciclo completo só com teclado', async () => {
         const page = await open({ viewport: { width: 1280, height: 800 } });
         await login(page, managerEmail, password);
         await go(page, '/calendario');
@@ -442,7 +431,7 @@ try {
         await type(page, page.getByRole('textbox', { name: 'Título' }), 'Noite de Autógrafos');
         await tabTo(page, page.getByRole('combobox', { name: 'Cliente' }));
         await page.keyboard.type('Rafael');
-        await tabTo(page, page.getByRole('combobox', { name: 'Espaço' }));
+        await tabTo(page, page.getByRole('combobox', { name: 'Espaço', exact: true }));
         await page.keyboard.type('Jardim');
         await typeDate(page, page.getByLabel('Data de início'), day(-1));
         await typeTime(page, page.getByLabel('Hora de início'), '09:00');
@@ -510,22 +499,11 @@ try {
         const history = await main(page);
         check(17, 'histórico mostra quem fez cada passo e quando', (history.match(/Gerente de demonstração \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/g) ?? []).length >= 4, history.slice(history.indexOf('Histórico', history.indexOf('Histórico') + 1)).slice(0, 400));
         await page.waitForTimeout(1500);
-        const total = await stop(`${media}demo.mp4`);
-        console.log(`vídeo: ${total} quadros`);
+        if (stop) console.log(`vídeo: ${await stop(`${media}demo.mp4`)} quadros`);
         check(20, 'ciclo inteiro pelo teclado com foco sempre visível', unseen.size === 0, unseen.size ? `sem contorno: ${[...unseen].join(' | ')}` : `${focusStops} paradas de foco, todas com contorno`);
 
         console.log(lostFocus.length ? `obs: o foco voltou para o começo da página depois de: ${lostFocus.join(', ')}` : 'obs: o foco nunca voltou para o começo da página');
 
-        // Zoom de 80% (1280x960 em 1024x768): cabe a ficha inteira, do título à última parcela, sem cabeçalho cortado.
-        const zoomed = await open({ viewport: { width: 1280, height: 960 }, deviceScaleFactor: 0.8 });
-        await login(zoomed, managerEmail, password);
-        await go(zoomed, `/festas/${cycleId}?aba=installments`);
-        await zoomed.screenshot({ path: `${media}parcelas.png` });
-        await zoomed.context().close();
-        await page.setViewportSize({ width: 1024, height: 768 });
-        await go(page, `/festas/${cycleId}?aba=contract`);
-        await page.evaluate(() => window.scrollTo(0, document.querySelector('.tab').getBoundingClientRect().top + window.scrollY - 16));
-        await page.screenshot({ path: `${media}contrato.png` });
         await go(page, `/festas/${cycleId}/contrato/imprimir`);
         await page.emulateMedia({ media: 'print' });
         check(15, 'contrato tem página de impressão sem menus', !(await page.locator('nav:visible, aside:visible, button:visible').count()) && /CONTRATO/.test(await page.locator('body').innerText()));
@@ -652,7 +630,7 @@ try {
         check(6, 'sexta 18:00 a domingo 12:00 aparece nos três dias', seen.size === 3, [...seen].join(', '));
         for (const [iso, label] of [['2027-01-31', 'janeiro'], ['2027-02-01', 'fevereiro']]) {
             await seek(iso);
-            const texts = await manager.locator('table a', { hasText: 'Virada de janeiro' }).allInnerTexts();
+            const texts = await manager.locator('table .entry', { hasText: 'Virada de janeiro' }).allInnerTexts();
             check(6, `31/01 20:00 a 01/02 02:00 aparece em ${label}`, texts.length > 0, texts.join(' / ').replace(/\s+/g, ' '));
         }
     });
@@ -715,7 +693,7 @@ try {
     await scenario('375 px, tema escuro e movimento reduzido', async () => {
         // O login aceita poucas tentativas por minuto: daqui em diante as telas usam a sessão do gerente.
         const storageState = await manager.context().storageState();
-        const phone = await open({ viewport: { width: 375, height: 812 }, storageState });
+        const phone = await open({ viewport: { width: 375, height: 812 }, hasTouch: true, storageState });
         const paths = ['/hoje', '/calendario', '/festas', '/festas/nova', `/festas/${cycleId ?? 10}`, ...['contract', 'installments', 'tasks', 'history'].map((tab) => `/festas/10?aba=${tab}`), '/financeiro', '/tarefas', '/clientes', '/configuracoes/usuarios', '/configuracoes/pacotes', '/festas/10/orcamento/imprimir'];
         const wide = [];
         const cut = [];
@@ -725,9 +703,8 @@ try {
             if (!(await noSideScroll(phone))) wide.push(path);
         }
         check(20, '375 px sem rolagem horizontal', wide.length === 0, wide.length ? wide.join(', ') : `${paths.length} telas`);
-        // A última tela da lista é a de impressão, que não tem menu.
+        // A última tela da lista é a de impressão, que não tem abas.
         await go(phone, '/hoje');
-        await button(phone, 'Abrir menu').click();
         await openAccount(phone);
         cut.push(...await cutTexts(phone));
         await keep(phone, 'menu-375-claro');
@@ -744,19 +721,17 @@ try {
 
         const name = sql(`select name from users where email='${managerEmail}'`);
         sql(`update users set name='Maria Aparecida dos Santos Albuquerque de Vasconcellos Superlongosobrenomesemespaco' where email='${managerEmail}'`);
-        const long = await open({ storageState });
         for (const width of [375, 768, 1440]) {
-            await long.setViewportSize({ width, height: 900 });
+            const long = await open({ viewport: { width, height: 900 }, hasTouch: width === 375, storageState });
             await go(long, '/hoje');
-            if (width < 1024) await button(long, 'Abrir menu').click();
             await openAccount(long);
             cut.push(...await cutTexts(long));
             if (!(await noSideScroll(long))) cut.push(`rolagem lateral em ${width}`);
             await keep(long, `menu-nome-longo-${width}`);
+            await long.context().close();
         }
-        await long.context().close();
         sql(`update users set name='${name}' where email='${managerEmail}'`);
-        check(20, 'nenhum texto cortado, com o menu e a conta abertos', cut.length === 0, [...new Set(cut)].join(' | '));
+        check(20, 'nenhum texto cortado, com a conta aberta', cut.length === 0, [...new Set(cut)].join(' | '));
         const luminance = await dark.evaluate(() => {
             const context = document.createElement('canvas').getContext('2d');
             context.fillStyle = getComputedStyle(document.body).backgroundColor;
@@ -789,7 +764,7 @@ try {
 
     await scenario('todas as telas em três larguras e dois temas (evidências)', async () => {
         const screens = {
-            hoje: '/hoje', calendario: '/calendario', lista: '/festas', novo: '/festas/nova', ficha: '/festas/10',
+            hoje: '/hoje', calendario: '/calendario', dia: `/calendario?dia=${day(1)}`, lista: '/festas', novo: '/festas/nova', ficha: '/festas/10',
             contrato: `/festas/${cycleId}?aba=contract`, parcelas: `/festas/${cycleId}?aba=installments`, 'tarefas-da-ficha': `/festas/${cycleId}?aba=tasks`, historico: `/festas/${cycleId}?aba=history`,
             financeiro: '/financeiro', tarefas: '/tarefas', clientes: '/clientes',
             espacos: '/configuracoes/espacos', pacotes: '/configuracoes/pacotes', 'modelo-de-contrato': '/configuracoes/contrato', 'modelos-de-tarefa': '/configuracoes/tarefas', usuarios: '/configuracoes/usuarios',
@@ -800,8 +775,11 @@ try {
         const storageState = await manager.context().storageState();
         for (const colorScheme of ['light', 'dark']) {
             const theme = colorScheme === 'light' ? 'claro' : 'escuro';
-            const capture = async (page, name) => {
+            // O celular tem contexto próprio: `pointer: coarse` só vale com hasTouch, que não muda depois de aberto.
+            const devices = async (options) => [await open({ hasTouch: true, ...options }), await open(options)];
+            const capture = async ([phone, computer], name) => {
                 for (const width of [375, 768, 1440]) {
+                    const page = width === 375 ? phone : computer;
                     await page.setViewportSize({ width, height: 900 });
                     await page.waitForTimeout(150);
                     opened++;
@@ -809,17 +787,18 @@ try {
                     await keep(page, `${name}-${width}-${theme}`);
                 }
             };
-            const stranger = await open({ colorScheme });
-            await login(stranger, `ninguem-${theme}@hallday.test`, 'senha errada');
-            await capture(stranger, 'login-recusado');
-            await stranger.context().close();
-            const page = await open({ colorScheme, storageState });
+            const strangers = await devices({ colorScheme });
+            for (const stranger of strangers) await login(stranger, `ninguem-${theme}@hallday.test`, 'senha errada');
+            await capture(strangers, 'login-recusado');
+            const pages = await devices({ colorScheme, storageState });
             for (const [name, path] of Object.entries(screens)) {
-                await go(page, path);
-                if (page.url().includes('/login')) throw new Error('a sessão do gerente caiu');
-                await capture(page, name);
+                for (const page of pages) {
+                    await go(page, path);
+                    if (page.url().includes('/login')) throw new Error('a sessão do gerente caiu');
+                }
+                await capture(pages, name);
             }
-            await page.context().close();
+            for (const page of [...strangers, ...pages]) await page.context().close();
         }
         check(20, 'nenhuma tela com rolagem lateral em 375, 768 e 1440, claro e escuro', wide.length === 0, wide.length ? wide.join(', ') : `${opened} prints`);
     });
@@ -869,42 +848,35 @@ try {
         const problems = [];
         for (const colorScheme of ['light', 'dark']) {
             for (const width of [375, 768, 1440]) {
-                const page = await open({ viewport: { width, height: 900 }, colorScheme });
+                const page = await open({ viewport: { width, height: 900 }, hasTouch: width === 375, colorScheme });
                 await page.goto(new URL('../site/index.html', import.meta.url).href);
                 const state = await page.evaluate(async () => {
                     for (const image of document.images) {
                         image.loading = 'eager';
                         await image.decode().catch(() => {});
                     }
-                    // As orelhas escondem duas folhas; só a escolhida ocupa a tela.
-                    const halls = [];
-                    for (const input of document.querySelectorAll('.halls input')) {
-                        input.click();
-                        halls.push([...document.querySelectorAll('.days picture')].filter((picture) => picture.checkVisibility()).length);
+                    // Tocar num dia abre a ficha dele, uma por vez.
+                    const sheets = [];
+                    for (const day of ['26', '8', '12']) {
+                        document.querySelector(`[data-day="${day}"]`).click();
+                        sheets.push([...document.querySelectorAll('.day')].filter((sheet) => sheet.checkVisibility({ visibilityProperty: true })).map((sheet) => sheet.id));
                     }
-                    document.querySelector('.halls input').click();
-                    const video = document.querySelector('video');
-                    video.preload = 'auto';
-                    video.load();
-                    await new Promise((resolve) => {
-                        video.addEventListener('canplaythrough', resolve, { once: true });
-                        setTimeout(resolve, 5000);
-                    });
+                    document.querySelector('[data-back]').click();
+                    document.activeElement.blur();
                     return {
                         images: document.images.length,
                         broken: [...document.images].filter((image) => !image.naturalWidth).map((image) => image.getAttribute('src')),
-                        halls: halls.join(),
-                        duration: video.duration || 0,
+                        sheets: sheets.join(),
                         sideScroll: document.documentElement.scrollWidth > window.innerWidth,
                     };
                 });
-                if (state.broken.length || state.halls !== '1,1,1' || !state.duration || state.sideScroll) problems.push(`${width} ${colorScheme}: ${JSON.stringify(state)}`);
-                if (width === 1440 && colorScheme === 'light') console.log(`${state.images} imagens, vídeo de ${state.duration.toFixed(1)} s`);
+                if (state.broken.length || state.sheets !== 'dia-26,dia-livre,dia-12' || state.sideScroll) problems.push(`${width} ${colorScheme}: ${JSON.stringify(state)}`);
+                if (width === 1440 && colorScheme === 'light') await keep(page, 'pagina-topo-1440-claro');
                 await keep(page, `pagina-${width}-${colorScheme === 'light' ? 'claro' : 'escuro'}`, { fullPage: true });
                 await page.context().close();
             }
         }
-        check(22, 'site/ abre do disco com as imagens e o vídeo, sem rolagem lateral, em 375, 768 e 1440, claro e escuro', problems.length === 0, problems.join(' | '));
+        check(22, 'site/ abre do disco com as imagens e a ficha do dia, sem rolagem lateral, em 375, 768 e 1440, claro e escuro', problems.length === 0, problems.join(' | '));
     });
 
     // O 403 das telas de configuração e o 404 do endereço inventado são provocados pelo próprio roteiro.

@@ -2,20 +2,20 @@
     <h1 class="page-title">Novo orçamento</h1>
     <p class="mt-1 text-sm text-ink-2">Orçamento não segura a data. Para segurar, reserve na ficha da festa.</p>
 
-    <form wire:submit="save" class="mt-6 grid gap-5 sheet p-5 sm:grid-cols-2">
-        <div class="sm:col-span-2">
+    <form wire:submit="save" class="mt-6 grid gap-5 sheet p-5 @lg:grid-cols-2">
+        <div class="@lg:col-span-2">
             <x-forms.input wire:model="title" label="Título" type="text" required maxlength="120" placeholder="Aniversário de 15 anos" />
         </div>
 
-        <fieldset class="grid gap-4 sm:col-span-2 sm:grid-cols-2">
+        <fieldset class="grid gap-4 @lg:col-span-2 @lg:grid-cols-2">
             <legend class="sr-only">Cliente</legend>
 
-            <div class="sm:col-span-2">
+            <div class="@lg:col-span-2">
                 <x-forms.checkbox wire:model.live="newCustomer" label="Cadastrar cliente novo" />
             </div>
 
             @if ($newCustomer)
-                <div class="sm:col-span-2" wire:key="customer-name">
+                <div class="@lg:col-span-2" wire:key="customer-name">
                     <x-forms.input wire:model="customerName" label="Nome do cliente" required maxlength="120" />
                 </div>
                 <x-forms.input wire:model="customerPhone" label="Telefone" type="tel" maxlength="40" />
@@ -40,7 +40,7 @@
             @endif
         </fieldset>
 
-        <div class="sm:col-span-2">
+        <div class="@lg:col-span-2">
             <x-forms.select wire:model.live="spaceId" label="Espaço" required>
                 <option value="">Escolha</option>
                 @foreach ($spaces as $id => $name)
@@ -54,7 +54,7 @@
         <x-forms.input wire:model.live.blur="endsOn" label="Data do fim" type="date" required />
         <x-forms.input wire:model.live.blur="endsAt" label="Hora do fim" type="time" step="1800" required />
 
-        <div role="status" class="sm:col-span-2">
+        <div role="status" class="@lg:col-span-2">
             @if (! is_null($availability))
                 <p @class([
                     'notice',
@@ -70,7 +70,7 @@
 
         <p class="self-end text-sm text-ink-2">Pacotes e extras entram na aba Itens da festa.</p>
 
-        <div class="sm:col-span-2">
+        <div class="@lg:col-span-2">
             <x-forms.button type="submit" wire:loading.attr="disabled" wire:target="save">Criar orçamento</x-forms.button>
         </div>
     </form>

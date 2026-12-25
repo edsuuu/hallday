@@ -1,82 +1,85 @@
-<div x-data wire:ignore.self class="flex flex-col">
-    <header class="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
-        <div class="flex items-end gap-4 md:gap-6">
-            <span class="folio" aria-hidden="true">{{ $monthNumber }}</span>
+<div class="month">
+    <div class="flex items-center justify-between gap-3">
+        <x-app-logo :href="route('today')" class="min-h-10" wire:navigate />
 
-            <div aria-live="polite">
-                <h1 class="page-title first-letter:uppercase">{{ $title }}</h1>
-                <p class="mt-1.5 text-sm text-ink-2">
-                    @if ($count === 0)
-                        Nenhuma festa em {{ $title }}@if (! is_null($spaceName)), {{ $spaceName }}@endif.
-                    @else
-                        {{ $count }} {{ $count === 1 ? 'festa' : 'festas' }} no mês{{ is_null($spaceName) ? '' : ', '.$spaceName }}.
-                    @endif
-                </p>
-            </div>
+        <a href="{{ route('parties.create') }}" wire:navigate class="btn btn-primary">Novo orçamento</a>
+    </div>
+
+    <header class="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div aria-live="polite">
+            <{{ $isMain ? 'h1' : 'h2' }} class="page-title first-letter:uppercase">{{ $title }}</{{ $isMain ? 'h1' : 'h2' }}>
+            <p class="mt-1.5 text-sm text-ink-2">
+                @if ($count === 0)
+                    Nenhuma festa em {{ $title }}@if (! is_null($spaceName)), {{ $spaceName }}@endif.
+                @else
+                    {{ $count }} {{ $count === 1 ? 'festa' : 'festas' }} no mês{{ is_null($spaceName) ? '' : ', '.$spaceName }}.
+                @endif
+            </p>
         </div>
 
-        <div class="flex flex-wrap items-end gap-2 max-sm:w-full">
-            <div class="w-52 max-sm:w-full">
-                <x-forms.select wire:model.live="space" label="Espaço">
-                    <option value="">Todos</option>
+        <div class="flex flex-wrap items-end gap-2">
+            <div class="w-44 pointer-coarse:w-52">
+                <x-forms.select wire:model.live="space" aria-label="Espaço no calendário">
+                    <option value="">Todos os espaços</option>
                     @foreach ($spaces as $id => $name)
                         <option value="{{ $id }}">{{ $name }}</option>
                     @endforeach
                 </x-forms.select>
             </div>
 
-            <div role="group" aria-label="Mudar de mês" class="flex gap-2 max-sm:w-full max-sm:justify-between">
-                <x-forms.button variant="outline" class="ps-2 max-[22rem]:gap-1 max-sm:pe-2" wire:click="previousMonth" x-on:click="$root.dataset.turn = 'previous'">
+            <div role="group" aria-label="Mudar de mês" class="flex gap-1">
+                <x-forms.button variant="outline" class="month-step" wire:click="previousMonth">
                     <x-icon name="chevron-left" class="size-4" />
-                    <span><span class="sr-only">Mês anterior:</span> {{ $previous }}</span>
+                    <span class="sr-only">Mês anterior: {{ $previous }}</span>
                 </x-forms.button>
-                <x-forms.button variant="outline" class="max-[22rem]:px-3" wire:click="currentMonth" x-on:click="$root.dataset.turn = ''">Hoje</x-forms.button>
-                <x-forms.button variant="outline" class="pe-2 max-[22rem]:gap-1 max-sm:ps-2" wire:click="nextMonth" x-on:click="$root.dataset.turn = 'next'">
-                    <span><span class="sr-only">Próximo mês:</span> {{ $next }}</span>
+                <x-forms.button variant="outline" wire:click="currentMonth">Hoje</x-forms.button>
+                <x-forms.button variant="outline" class="month-step" wire:click="nextMonth">
                     <x-icon name="chevron-right" class="size-4" />
+                    <span class="sr-only">Próximo mês: {{ $next }}</span>
                 </x-forms.button>
             </div>
-
-            <a href="{{ route('parties.create') }}" wire:navigate class="btn btn-primary max-sm:w-full">Novo orçamento</a>
         </div>
     </header>
 
-    <dl class="mt-6 flex max-sm:order-last flex-wrap gap-x-5 gap-y-2 text-sm">
-        @foreach ($legend as [$status, $meaning])
-            <div class="flex items-center gap-2">
-                <dt><x-status-badge :$status /></dt>
-                <dd class="text-ink-2">{{ $meaning }}</dd>
-            </div>
-        @endforeach
-    </dl>
-
-    <div class="month mt-3" wire:loading.class="opacity-60">
-        <div class="month-turn" wire:key="month-{{ $title }}">
+    <div class="mt-4" wire:loading.class="opacity-60">
+        <div class="leaf" wire:key="month-{{ $title }}">
             <table class="month-table" role="table">
                 <caption class="sr-only">Festas de {{ $title }}</caption>
                 <thead role="rowgroup">
                     <tr role="row">
-                        @foreach ($weekdays as $weekday)
-                            <th scope="col" role="columnheader" @class(['is-sunday' => $loop->first])>{{ $weekday }}</th>
+                        @foreach ($weekdays as $weekday => $short)
+                            <th scope="col" role="columnheader" @class(['is-sunday' => $loop->first])><abbr title="{{ $weekday }}">{{ $short }}</abbr></th>
                         @endforeach
                     </tr>
                 </thead>
                 <tbody role="rowgroup">
                     @foreach ($weeks as $week => $days)
-                        <tr role="row" class="month-week" wire:key="week-{{ $week }}" style="--lanes: {{ $lanes[$week] }}">
+                        <tr role="row" class="month-week" wire:key="week-{{ $week }}">
                             @foreach ($days as $day)
                                 <td
                                     role="cell"
                                     data-date="{{ $day['date'] }}"
-                                    @class(['month-day', 'is-outside' => ! $day['inMonth'], 'is-today' => $day['isToday'], 'is-sunday' => $loop->first && $day['inMonth'] && ! $day['isToday']])
+                                    @class(['month-day', 'is-outside' => ! $day['inMonth'], 'is-today' => $day['isToday'], 'is-selected' => $day['isSelected'], 'is-sunday' => $loop->first && $day['inMonth']])
                                 >
-                                    <time datetime="{{ $day['date'] }}" @if ($day['isToday']) aria-current="date" @endif class="day-number">{{ $day['number'] }}</time>
+                                    <a
+                                        href="{{ $day['url'] }}"
+                                        wire:navigate
+                                        aria-label="{{ $day['label'] }}"
+                                        @if ($day['isSelected']) aria-current="true" @endif
+                                        @if (! $day['isTabStop']) tabindex="-1" @endif
+                                        class="day-link"
+                                    ><time datetime="{{ $day['date'] }}" @if ($day['isToday']) aria-current="date" @endif class="day-number">{{ $day['number'] }}</time></a>
 
                                     @if ($day['entries'] !== [])
                                         <ul role="list">
                                             @foreach ($day['entries'] as $entry)
-                                                <li style="--lane: {{ $entry['lane'] }}"><x-entry :$entry :with-space="is_null($spaceName)" /></li>
+                                                @if ($entry['lane'] <= $maxLanes)
+                                                    <li style="--lane: {{ $entry['lane'] }}"><x-day-mark :$entry /></li>
+                                                @endif
                                             @endforeach
+                                            @if ($day['more'] > 0)
+                                                <li class="month-more"><span aria-hidden="true">+{{ $day['more'] }}</span><span class="sr-only">e mais {{ $day['more'] }}</span></li>
+                                            @endif
                                         </ul>
                                     @endif
                                 </td>
@@ -91,7 +94,7 @@
                     @if (is_null($row['day']))
                         <li class="month-free" wire:key="free-{{ $row['free'] }}">{{ $row['free'] }}: sem festas</li>
                     @else
-                        <li wire:key="day-{{ $row['day']['date'] }}" @class(['is-today' => $row['day']['isToday'], 'is-sunday' => $row['day']['weekday'] === 'domingo'])>
+                        <li wire:key="day-{{ $row['day']['date'] }}" @class(['is-sunday' => $row['day']['weekday'] === 'domingo'])>
                             <h3>
                                 <span class="day-number">{{ $row['day']['number'] }}</span>
                                 {{ $row['day']['isToday'] ? 'hoje' : $row['day']['weekday'] }}
@@ -112,4 +115,13 @@
             </ol>
         </div>
     </div>
+
+    <dl class="month-legend">
+        @foreach ($legend as [$status, $meaning])
+            <div>
+                <dt><x-status-badge :$status /></dt>
+                <dd>{{ $meaning }}</dd>
+            </div>
+        @endforeach
+    </dl>
 </div>

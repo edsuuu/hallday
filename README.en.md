@@ -4,6 +4,12 @@ Booking system for party venues and caterers: calendar, quotes, contracts, insta
 
 [Versão em português](README.md) · [Project page](https://edsuuu.github.io/hallday/) · [MIT license](LICENSE)
 
+![The app open on a party sheet: the month on the left page, the sheet on the right page and index tabs on the edge](site/media/painel.png)
+
+The app is an open booking ledger: the month stays on the left page, and touching a day opens its sheet on the right one. Phones show one page at a time.
+
+![Project page: the ledger open on December 2026](docs/evidencias/design/pagina-topo-1440-claro.jpg)
+
 ## Install
 
 Requires PHP 8.4 (with `pdo_sqlite`), Composer 2 and Node 24.

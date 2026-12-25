@@ -1,3 +1,3 @@
-<x-layout :title="__('Profile settings')" layout="sidebar">
+<x-layout :title="__('Profile settings')">
     <livewire:settings.profile />
 </x-layout>

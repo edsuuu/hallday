@@ -49,7 +49,7 @@
                                 'is-cancelled' => $row['state'] === 'cancelled',
                             ])>{{ $row['stateLabel'] }}</span>
                         </p>
-                        <p class="mt-1 text-sm break-words text-ink-2">Parcela {{ $row['number'] }}@if ($row['payment'] !== ''). {{ $row['payment'] }}@endif</p>
+                        <p class="mt-2 text-sm break-words text-ink-2">Parcela {{ $row['number'] }}@if ($row['payment'] !== ''). {{ $row['payment'] }}@endif</p>
                     </div>
 
                     <p @class([

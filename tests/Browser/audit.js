@@ -75,13 +75,16 @@ export const audit = (scope) => {
             continue;
         }
 
+        // Título em duas linhas no quadrado do dia: o que passa do corte não é desenhado, e o nome inteiro está na página do dia.
+        const clamp = path(parent).find((step) => !['none', '', undefined].includes(style(step).webkitLineClamp));
+        const floor = clamp ? clamp.getBoundingClientRect().bottom - 2 : Infinity;
         const range = document.createRange();
         range.selectNodeContents(node);
 
         for (const rect of range.getClientRects()) {
             const trim = Math.max(0, (rect.height - 0.8 * parseFloat(style(parent).fontSize)) / 2);
 
-            if (rect.width > 1) {
+            if (rect.width > 1 && rect.bottom - trim <= floor) {
                 lines.push({ node, parent, layer: layer(parent), left: rect.left, right: rect.right, top: rect.top + trim, bottom: rect.bottom - trim });
             }
         }
@@ -92,7 +95,8 @@ export const audit = (scope) => {
             problems.add(`texto fora da tela: ${name(line.parent)}`);
         }
 
-        for (const box of path(line.parent, document.body)) {
+        // O diálogo aberto sai da página que rola.
+        for (const box of path(line.parent, root.matches('dialog') ? root.parentElement : document.body)) {
             const { overflowX, overflowY } = style(box);
 
             if (overflowX === 'visible' && overflowY === 'visible') {
@@ -220,7 +224,16 @@ export const audit = (scope) => {
         }
     }
 
-    // Controles: alvo de 24 px e nada por cima, depois de rolar até ele.
+    // Festa no mês: no computador toda caixa diz o nome. No celular o nome fica na lista ou na ficha.
+    for (const entry of width >= 1024 ? document.querySelectorAll('.month-day .entry') : []) {
+        if (entry.checkVisibility() && !entry.querySelector('.entry-title').checkVisibility()) {
+            problems.add(`festa sem nome no mês: ${name(entry)}`);
+        }
+    }
+
+    // Controles: alvo de 24 px, 44 px de altura com o dedo, e nada por cima, depois de rolar até ele.
+    const height = matchMedia('(pointer: coarse)').matches ? 43.5 : 23.5;
+
     for (const control of root.querySelectorAll('a[href], button, input, select, textarea, summary, video[controls], [tabindex="0"]')) {
         if (!seen(control) && !(control.matches('input') && control.closest('label'))) {
             continue;
@@ -236,7 +249,8 @@ export const audit = (scope) => {
         target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
 
         const rect = target.getClientRects()[0];
-        const { left, right } = target.parentElement.getBoundingClientRect();
+        const box = path(target.parentElement, null).find((step) => style(step).display !== 'contents');
+        const { left, right } = box.getBoundingClientRect();
 
         // Margem negativa é recuo de propósito: a orelha do menu e o "Fechar" do diálogo.
         const [before, after] = [style(target).marginLeft, style(target).marginRight].map((margin) => Math.min(0, parseFloat(margin)));
@@ -249,7 +263,7 @@ export const audit = (scope) => {
         // Exceção da WCAG 2.5.8: link no meio de uma frase.
         const inSentence = style(target).display === 'inline' && target.parentElement.textContent.trim() !== target.textContent.trim();
 
-        if (!inSentence && (rect.width < 23.5 || rect.height < 23.5)) {
+        if (!inSentence && (rect.width < 23.5 || rect.height < height)) {
             problems.add(`alvo de ${Math.round(rect.width)} x ${Math.round(rect.height)} px: ${name(target)}`);
         }
 
