@@ -42,6 +42,8 @@ const openAccount = async (page) => {
     await expect(page.getByRole('link', { name: 'Minha conta' })).toBeVisible();
 };
 
+const dayFromToday = (days) => new Date(Date.now() + days * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+
 const FULL = '/festas/15';
 const HELD = '/festas/1';
 const DONE = '/festas/5';
@@ -64,25 +66,24 @@ const screens = {
 
     'hoje': ['/hoje'],
     'hoje vazio': [`${EMPTY}/hoje`],
-    'menu': ['/hoje', async (page) => {
-        await button(page, 'Abrir menu').click();
-        await expect(button(page, 'Fechar menu')).toBeVisible();
-    }, { user: 'atendente', device: 'celular', scope: 'aside.cover' }],
-    'menu com a conta aberta': ['/hoje', async (page) => {
-        await button(page, 'Abrir menu').click();
-        await openAccount(page);
-    }, { user: 'atendente', device: 'celular', scope: 'aside .cover-panel' }],
-    'menu do gerente': ['/configuracoes/usuarios', (page) => button(page, 'Abrir menu').click(), { device: 'celular', scope: 'aside.cover' }],
-    'conta aberta': ['/hoje', (page) => openAccount(page), { user: 'atendente', device: 'computador', scope: 'aside .cover-panel' }],
+    'conta aberta': ['/hoje', (page) => openAccount(page), { user: 'atendente', scope: '.index-menu:has([data-test=logout-button])' }],
+    'configurações abertas': ['/configuracoes/usuarios', async (page) => {
+        await button(page, 'Configurações').click();
+        await expect(page.getByRole('link', { name: 'Modelo de contrato' })).toBeVisible();
+    }, { scope: '.index-menu' }],
     'calendário': ['/calendario'],
     'calendário vazio': [`${EMPTY}/calendario`],
     'calendário de um espaço': ['/calendario', async (page) => {
-        await page.getByLabel('Espaço').selectOption('Jardim');
+        await page.getByLabel('Espaço no calendário').selectOption('Jardim');
         await expect(page.getByText(/no mês, Jardim|Nenhuma festa em .*, Jardim/)).toBeVisible();
-        const month = await page.locator('h1').innerText();
+        const month = await page.locator('h1').textContent();
         await button(page, /Próximo mês/).click();
         await expect(page.locator('h1')).not.toHaveText(month);
     }],
+
+    // O dia 2 dias depois de hoje tem nove festas; o 400º dia, nenhuma.
+    'dia cheio': [`/calendario?dia=${dayFromToday(2)}`],
+    'dia livre': [`/calendario?dia=${dayFromToday(400)}`],
 
     // Janeiro e outubro têm os vizinhos de nome mais largo: "dezembro" e "fevereiro", "setembro" e "novembro".
     'calendário de janeiro': ['/calendario?mes=2027-01'],

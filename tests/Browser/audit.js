@@ -75,13 +75,16 @@ export const audit = (scope) => {
             continue;
         }
 
+        // Título em duas linhas no quadrado do dia: o que passa do corte não é desenhado, e o nome inteiro está na página do dia.
+        const clamp = path(parent).find((step) => !['none', '', undefined].includes(style(step).webkitLineClamp));
+        const floor = clamp ? clamp.getBoundingClientRect().bottom - 2 : Infinity;
         const range = document.createRange();
         range.selectNodeContents(node);
 
         for (const rect of range.getClientRects()) {
             const trim = Math.max(0, (rect.height - 0.8 * parseFloat(style(parent).fontSize)) / 2);
 
-            if (rect.width > 1) {
+            if (rect.width > 1 && rect.bottom - trim <= floor) {
                 lines.push({ node, parent, layer: layer(parent), left: rect.left, right: rect.right, top: rect.top + trim, bottom: rect.bottom - trim });
             }
         }
@@ -92,7 +95,8 @@ export const audit = (scope) => {
             problems.add(`texto fora da tela: ${name(line.parent)}`);
         }
 
-        for (const box of path(line.parent, document.body)) {
+        // O diálogo aberto sai da página que rola.
+        for (const box of path(line.parent, root.matches('dialog') ? root.parentElement : document.body)) {
             const { overflowX, overflowY } = style(box);
 
             if (overflowX === 'visible' && overflowY === 'visible') {
@@ -236,7 +240,8 @@ export const audit = (scope) => {
         target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
 
         const rect = target.getClientRects()[0];
-        const { left, right } = target.parentElement.getBoundingClientRect();
+        const box = path(target.parentElement, null).find((step) => style(step).display !== 'contents');
+        const { left, right } = box.getBoundingClientRect();
 
         // Margem negativa é recuo de propósito: a orelha do menu e o "Fechar" do diálogo.
         const [before, after] = [style(target).marginLeft, style(target).marginRight].map((margin) => Math.min(0, parseFloat(margin)));
