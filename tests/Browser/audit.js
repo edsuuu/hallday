@@ -224,7 +224,16 @@ export const audit = (scope) => {
         }
     }
 
-    // Controles: alvo de 24 px e nada por cima, depois de rolar até ele.
+    // Festa no mês: no computador toda caixa diz o nome. No celular o nome fica na lista ou na ficha.
+    for (const entry of width >= 1024 ? document.querySelectorAll('.month-day .entry') : []) {
+        if (entry.checkVisibility() && !entry.querySelector('.entry-title').checkVisibility()) {
+            problems.add(`festa sem nome no mês: ${name(entry)}`);
+        }
+    }
+
+    // Controles: alvo de 24 px, 44 px de altura com o dedo, e nada por cima, depois de rolar até ele.
+    const height = matchMedia('(pointer: coarse)').matches ? 43.5 : 23.5;
+
     for (const control of root.querySelectorAll('a[href], button, input, select, textarea, summary, video[controls], [tabindex="0"]')) {
         if (!seen(control) && !(control.matches('input') && control.closest('label'))) {
             continue;
@@ -254,7 +263,7 @@ export const audit = (scope) => {
         // Exceção da WCAG 2.5.8: link no meio de uma frase.
         const inSentence = style(target).display === 'inline' && target.parentElement.textContent.trim() !== target.textContent.trim();
 
-        if (!inSentence && (rect.width < 23.5 || rect.height < 23.5)) {
+        if (!inSentence && (rect.width < 23.5 || rect.height < height)) {
             problems.add(`alvo de ${Math.round(rect.width)} x ${Math.round(rect.height)} px: ${name(target)}`);
         }
 

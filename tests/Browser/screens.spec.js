@@ -10,7 +10,7 @@ const SITE = process.env.SITE_URL ?? pathToFileURL(`${import.meta.dirname}/../..
 const PASSWORD = 'senha-de-teste';
 const DEVICES = {
     celular: { hasTouch: true, sizes: [[320, 568], [375, 667], [768, 1024]] },
-    computador: { hasTouch: false, sizes: [[1024, 768], [1440, 900], [1920, 1080]] },
+    computador: { hasTouch: false, sizes: [[1024, 768], [1280, 800], [1440, 900], [1920, 1080]] },
 };
 const MODES = [['light', 'no-preference'], ['dark', 'reduce'], ['light', 'reduce'], ['dark', 'no-preference']];
 
@@ -341,6 +341,8 @@ const breakages = [
     ['texto encosta', { css: '.verdict { min-height: 0; margin-bottom: 0 }' }],
     ['contraste', { css: '.lead { color: #999 }' }],
     ['alvo de', { css: '.btn { min-height: 0; padding-block: 0; line-height: 1 }' }],
+    ['alvo de', { css: '.btn { min-height: 2.5rem !important }' }],
+    ['festa sem nome', { css: '.month-day .entry-title { display: none !important }', width: 1280 }],
     ['fora do alcance', { css: '.index { position: fixed; inset: 0; z-index: 9 }' }],
     ['fora do alcance', { css: '.btn { position: fixed; top: 110vh }' }],
     ['passa da caixa', { html: '<span style="display: flex; width: 9rem"><button style="flex: none; width: 9.2rem">Fevereiro</button></span>' }],
@@ -352,9 +354,10 @@ const breakages = [
 ];
 
 test('a conferência reprova página quebrada', async ({ openPage }) => {
-    const { page } = await openPage({ user: null, viewport: { width: 375, height: 667 } });
+    const { page } = await openPage({ user: null, hasTouch: true, viewport: { width: 375, height: 667 } });
 
-    for (const [problem, { css, html }] of breakages) {
+    for (const [problem, { css, html, width = 375 }] of breakages) {
+        await page.setViewportSize({ width, height: 667 });
         await page.goto(SITE);
 
         if (css) {
@@ -366,6 +369,62 @@ test('a conferência reprova página quebrada', async ({ openPage }) => {
         await page.evaluate(settle);
         expect((await page.evaluate(audit, 'body')).filter((line) => line.startsWith(problem)), `${problem}: ${css ?? html}`).not.toEqual([]);
     }
+});
+
+// De pé, a aba ativa cobre a capa e começa na borda da folha, sem invadir a vizinha nem perder a borda de cima.
+test('abas de índice encostam na folha', async ({ openPage }) => {
+    const { page } = await openPage();
+
+    for (const [width, height] of DEVICES.computador.sizes) {
+        await page.setViewportSize({ width, height });
+
+        for (const path of ['/financeiro', '/configuracoes/usuarios', `${SITE}#ciclo`]) {
+            // Trocar só a âncora não abriria a página de novo.
+            await page.goto('about:blank');
+            await page.goto(path);
+            await expect(page.locator('.index-tab:is([aria-current], .is-active), .index [aria-current]')).toHaveCount(1);
+            const tabs = await page.evaluate(() => {
+                const sheet = document.querySelector('.page-right, #ciclo > .page:last-child');
+                const edge = sheet.getBoundingClientRect().right - parseFloat(getComputedStyle(sheet).borderRightWidth);
+
+                return [...document.querySelectorAll('.index a, .index-tab')].map((tab) => {
+                    const { left, top, bottom } = tab.getBoundingClientRect();
+                    const active = tab.matches('[aria-current], .is-active');
+
+                    return { left: left - edge, top, bottom, active, border: getComputedStyle(tab).borderTopWidth, over: tab.contains(document.elementFromPoint(edge + 4, (top + bottom) / 2)) };
+                });
+            });
+
+            tabs.forEach((tab, index) => {
+                const label = `${path}, ${width} px, aba ${index + 1}`;
+                expect(tab.left, label).toBeCloseTo(tab.active ? 0 : 8, 0);
+                expect(tab.over, label).toBe(tab.active);
+                expect(tab.border, label).toBe('1px');
+                expect(tab.top - (tabs[index - 1]?.bottom ?? -Infinity), label).toBeGreaterThanOrEqual(3.5);
+            });
+        }
+    }
+});
+
+test('o mês e a legenda da página cabem na primeira dobra', async ({ openPage }) => {
+    const { page } = await openPage();
+
+    for (const [width, height] of [[1280, 800], [1440, 900]]) {
+        await page.setViewportSize({ width, height });
+        await page.goto(SITE);
+        const legend = await page.locator('.legend').boundingBox();
+        expect(legend.y + legend.height, `${width} px`).toBeLessThanOrEqual(height - 8);
+    }
+});
+
+// A tela estreita põe as abas no alto: elas também vêm primeiro para o teclado.
+test('ordem do teclado segue a tela', async ({ openPage }) => {
+    const { page } = await openPage({ viewport: { width: 720, height: 450 } });
+    await page.goto('/financeiro');
+    const controls = page.locator('main').locator('a, button').locator('visible=true');
+    const tops = await controls.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().top));
+    await expect(controls.first()).toHaveText('Hoje');
+    expect(tops.slice(0, 8).every((top) => top < tops[8]), tops.join()).toBe(true);
 });
 
 // Um dia só recebe o Tab, e as setas andam pelos outros. Abrir um dia no celular mostra a ficha, e a volta devolve o foco.
@@ -382,6 +441,16 @@ test('teclado no mês do painel e da página', async ({ openPage }) => {
         await page.keyboard.press('Enter');
         await expect(page.locator('.folio:visible')).toHaveText('20');
         await expect(page.locator('.day-link[aria-current]')).toHaveAccessibleName(/^20 de dezembro/);
+    }
+
+    // Link copiado ou aberto em outra aba: abre o dia do endereço, e o clique seguinte troca de dia.
+    for (const day of ['26', '8']) {
+        await page.goto('about:blank');
+        await page.goto(`${SITE}#dia-${day}`);
+        await expect(page.locator('.folio:visible')).toHaveText(day);
+        await expect(page.locator('.day-link[aria-current]')).toHaveAccessibleName(new RegExp(`^${day} de dezembro`));
+        await page.getByRole('link', { name: /^20 de dezembro/ }).click();
+        await expect(page.locator('.folio:visible')).toHaveText('20');
     }
 
     await page.setViewportSize({ width: 375, height: 667 });
