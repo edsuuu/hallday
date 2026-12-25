@@ -384,6 +384,7 @@ body {
 }
 
 .book-index {
+    position: relative;
     display: flex;
     grid-row: 1;
     flex-wrap: wrap;
@@ -428,8 +429,8 @@ body {
     color: var(--cover-ink);
 }
 
+/* No celular a folha abre presa à fila de etiquetas: a etiqueta pode cair em qualquer ponto dela. */
 .index-menu {
-    position: relative;
     display: flex;
     flex: 1 1 auto;
 }
@@ -437,7 +438,7 @@ body {
 .index-sheet {
     position: absolute;
     inset-block-start: calc(100% + 0.625rem);
-    inset-inline-end: 0;
+    inset-inline-end: 0.5rem;
     z-index: 40;
     width: 16rem;
     max-width: calc(100vw - 1rem);
@@ -546,6 +547,7 @@ body {
     }
 
     .index-menu {
+        position: relative;
         flex: none;
     }
 

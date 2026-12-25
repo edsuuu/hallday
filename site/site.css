@@ -1084,6 +1084,30 @@ ul {
     font-stretch: 85%;
 }
 
+@media (width < 40rem) {
+    .ledger {
+        font-size: 0.875rem;
+    }
+
+    .ledger :is(td, th) {
+        padding-inline-end: 0.5rem;
+    }
+
+    .ledger tfoot :is(td, th) {
+        font-size: 1.25rem;
+    }
+}
+
+@media (width < 23rem) {
+    .ledger {
+        font-size: 0.8125rem;
+    }
+
+    .ledger .badge {
+        padding-inline: 0.25rem;
+    }
+}
+
 .paper {
     display: grid;
     gap: 0.875rem;
