@@ -6,7 +6,7 @@ O desenho parte do objeto que o sistema substitui: o livro de reservas em papel,
 
 - Links: https://www.fontsinuse.com/uses/1289/stendig-calendar e https://www.aram.co.uk/blogs/journal/massimo-vignelli-and-the-stendig-calendar
 - Tirado: o número como imagem principal, com o espaço entre dígitos apertado, numa folha de 91 x 122 cm sem ilustração.
-- Mudado: o original usa Helvetica em preto e branco. Aqui o número é Bricolage Grotesque a 75 % de largura, em vermelhão, e marca a página: mês no calendário, dia na ficha e no painel.
+- Mudado: o original usa Helvetica em preto e branco. Aqui o número é Bricolage Grotesque a 75 % de largura, em vermelhão, e é o dia, em 72 px, no alto da página direita.
 
 ## WIRED
 
@@ -24,8 +24,9 @@ O desenho parte do objeto que o sistema substitui: o livro de reservas em papel,
 
 - Situação por tipo de traço: tracejado para o que se apaga, pontilhado para o que segura a data, cheio para o que tem contrato.
 - A continuação da festa com a borda aberta do lado em que ela segue, na mesma linha do dia seguinte.
-- A orelha de papel que sai da capa para mostrar a página aberta.
-- O carimbo que bate quando a situação muda e a folha que vira quando o mês muda.
+- O livro aberto como tela: mês na página esquerda, ficha na direita, lombada com a única sombra e abas de índice na borda.
+- A fita marcadora no dia de hoje.
+- O carimbo que bate quando a situação muda e a folha que dobra na lombada quando o dia ou o mês muda.
 - Domingo em vermelho, como na folhinha de parede. É costume, não vem de uma referência só.
 
 ## Fontes

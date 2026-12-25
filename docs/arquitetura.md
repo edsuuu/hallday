@@ -30,7 +30,7 @@ Versões conferidas em 2026-12-22 no Packagist e no npm.
 | Pint, Larastan, Rector | 1.33.0, 3.16.0, a do template atualizada | padrão do template |
 | Tailwind, Vite, laravel-vite-plugin | 4.3.5, 8.4.5, 3.2.2 | |
 | Fontes | `@fontsource-variable/bricolage-grotesque` 5.3.2, `@fontsource-variable/instrument-sans` 5.3.1 | OFL, servidas pelo próprio app |
-| Playwright | 1.66.1 | só no QA: prints e vídeo |
+| Playwright | 1.66.1 | só no QA: telas e prints |
 | SQLite | 3.x com WAL e `synchronous` FULL | local 3.54 |
 | Node | 24 | npm, não pnpm |
 
@@ -79,7 +79,7 @@ app/
   Models/                   User, Space, Customer, Package, Party, PartyItem, Occupancy, Contract,
                             Installment, Task, TaskTemplate, Setting, PartyLog
   Livewire/
-    Calendar/Month
+    Calendar/{Month,Day}    a página esquerda (o mês, em todas as telas) e a ficha do dia
     Dashboard/Today
     Parties/                Index, Create, Show, Items, ContractPanel, Installments, Tasks, History
     Finance/Index

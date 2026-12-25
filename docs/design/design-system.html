@@ -17,23 +17,22 @@
     a { color: inherit; text-decoration: none; }
     button, input, select { font: inherit; color: inherit; background: none; border: 0; }
     table { border-collapse: collapse; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
     /* Só desta página. */
-    body { background: var(--paper); color: var(--ink); font-family: var(--type-text); line-height: 1.5; }
-    .top { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; padding: .75rem clamp(1rem, 4vw, 3rem); }
-    .top .cover-link { min-height: 2.25rem; }
-    .top .wordmark { margin-inline-end: auto; }
+    body { color: var(--ink); font-family: var(--type-text); line-height: 1.5; }
+    .guide > section { padding-top: 3rem; }
+    .guide > section > .section-title { padding-bottom: .5rem; border-bottom: 2px solid var(--ink); }
+    .guide > section > p, .intro p { max-width: 65ch; margin-top: .75rem; color: var(--ink-2); }
+    .page-left > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1.25rem; }
+    /* Aqui as duas páginas aparecem também na tela estreita, uma embaixo da outra. */
+    @media (width < 64rem) { .book .page-left { display: block !important; } }
     .symbols { align-items: flex-end; }
     .on-cover { padding: 1rem 1.25rem 1.125rem; }
-    main { max-width: 76rem; padding: 2.5rem clamp(1rem, 4vw, 3rem) 5rem; }
-    main > section { padding-top: 3.5rem; }
-    main > section > .section-title { padding-bottom: .5rem; border-bottom: 2px solid var(--ink); }
-    main > section > p, .intro p { max-width: 65ch; margin-top: .75rem; color: var(--ink-2); }
-    .intro { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 2rem; }
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.25rem; }
-    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.5rem; margin-top: 1.25rem; align-items: start; }
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.5rem; margin-top: 1.25rem; align-items: start; }
     .colors { margin-top: 1.25rem; }
-    .colors li { display: grid; grid-template-columns: 4rem 9rem 5.5rem 1fr; gap: .75rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid var(--line); font-size: .875rem; }
+    .colors li { display: grid; grid-template-columns: 3rem 8.5rem 5rem 1fr; gap: .75rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid var(--line); font-size: .875rem; }
     .colors i { height: 1.75rem; border: 1px solid var(--line-strong); }
     .colors span:last-child { color: var(--ink-2); }
     @media (width < 40rem) { .colors li { grid-template-columns: 2.5rem 1fr auto; } .colors span:last-child { grid-column: 2 / -1; margin-top: -.5rem; } }
@@ -42,37 +41,106 @@
     label { display: block; margin-bottom: .375rem; font-size: .875rem; font-weight: 600; }
     .field-error { margin-top: .375rem; }
     .force-focus { outline: 2px solid var(--focus); outline-offset: 2px; }
-    .shelf { width: 15rem; max-width: 100%; padding: 1rem; overflow: hidden; }
+    .on-cover { background: var(--cover); color: var(--cover-ink); }
+    .on-cover .wordmark b { background: var(--cover-ink); color: var(--cover); }
+    .cover-label .btn { width: 100%; }
+    .sample { min-height: 0; border-radius: 6px; }
     .pad { padding: 1rem; }
 </style>
 </head>
-<body id="top">
-<header class="cover top">
-    <span class="wordmark">hall<b>day</b></span>
-    <button class="cover-link" type="button" id="theme" aria-pressed="false">Tema escuro</button>
-</header>
-
-<main>
-    <div class="intro">
-        <span class="folio" aria-hidden="true">26</span>
-        <div>
-            <h1 class="page-title">Livro de reservas</h1>
-            <p>Quem aluga salão anota a data num livro de capa vermelha: a lápis enquanto é orçamento, a caneta quando reserva, com carimbo quando o contrato volta assinado. O sistema usa esses mesmos sinais.</p>
-        </div>
+<body>
+<main class="book">
+<section class="page page-left" aria-label="Mês de exemplo">
+    <header>
+        <span class="wordmark">hall<b>day</b></span>
+        <button class="btn btn-outline" type="button" id="theme" aria-pressed="false">Tema escuro</button>
+    </header>
+    <div class="leaf" id="turning">
+    <h2 class="page-title" style="margin-bottom: 1rem">Dezembro de 2026</h2>
+    <table class="month-table" role="table">
+                <caption class="sr-only">Festas de dezembro de 2026, com dados de demonstração</caption>
+                <thead role="rowgroup">
+                    <tr role="row"><th scope="col" role="columnheader" class=is-sunday><abbr title="domingo">dom</abbr></th><th scope="col" role="columnheader"><abbr title="segunda-feira">seg</abbr></th><th scope="col" role="columnheader"><abbr title="terça-feira">ter</abbr></th><th scope="col" role="columnheader"><abbr title="quarta-feira">qua</abbr></th><th scope="col" role="columnheader"><abbr title="quinta-feira">qui</abbr></th><th scope="col" role="columnheader"><abbr title="sexta-feira">sex</abbr></th><th scope="col" role="columnheader"><abbr title="sábado">sáb</abbr></th></tr>
+                </thead>
+                <tbody role="rowgroup">
+                    <tr role="row" class="month-week">
+                        <td role="cell" class="month-day is-outside"><span class="day-number">29</span></td>
+                        <td role="cell" class="month-day is-outside"><span class="day-number">30</span></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="1 de dezembro, terça-feira: livre"><span class="day-number">1</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="2 de dezembro, quarta-feira: livre"><span class="day-number">2</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="3 de dezembro, quinta-feira: livre"><span class="day-number">3</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="4 de dezembro, sexta-feira: livre"><span class="day-number">4</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="5 de dezembro, sábado: livre"><span class="day-number">5</span></a></td>
+                    </tr>
+                    <tr role="row" class="month-week">
+                        <td role="cell" class="month-day is-sunday"><a class="day-link" href="#dia" aria-label="6 de dezembro, domingo: 1 festa"><span class="day-number">6</span></a><ul><li style="--lane: 1"><span class="entry is-done"><span class="entry-title">Batizado do Theo</span><span class="sr-only"> Realizada</span></span></li></ul></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="7 de dezembro, segunda-feira: livre"><span class="day-number">7</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="8 de dezembro, terça-feira: livre"><span class="day-number">8</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="9 de dezembro, quarta-feira: livre"><span class="day-number">9</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="10 de dezembro, quinta-feira: livre"><span class="day-number">10</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="11 de dezembro, sexta-feira: livre"><span class="day-number">11</span></a></td>
+                        <td role="cell" class="month-day is-selected"><a class="day-link" href="#dia" aria-label="12 de dezembro, sábado: 1 festa" aria-current="true"><span class="day-number">12</span></a><ul><li style="--lane: 1"><span class="entry is-done is-continuing"><span class="entry-title">Formatura de Enfermagem</span><span class="sr-only"> Realizada</span></span></li></ul></td>
+                    </tr>
+                    <tr role="row" class="month-week">
+                        <td role="cell" class="month-day is-sunday"><a class="day-link" href="#dia" aria-label="13 de dezembro, domingo: 2 festas"><span class="day-number">13</span></a><ul><li style="--lane: 1"><span class="entry is-done is-continued"><span class="entry-title">Formatura de Enfermagem</span><span class="sr-only"> Realizada</span></span></li><li style="--lane: 2"><span class="entry is-done"><span class="entry-title">Bodas de prata</span><span class="sr-only"> Realizada</span></span></li></ul></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="14 de dezembro, segunda-feira: livre"><span class="day-number">14</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="15 de dezembro, terça-feira: livre"><span class="day-number">15</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="16 de dezembro, quarta-feira: livre"><span class="day-number">16</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="17 de dezembro, quinta-feira: 1 festa"><span class="day-number">17</span></a><ul><li style="--lane: 1"><span class="entry is-quote"><span class="entry-title">Chá de bebê da Lia</span><span class="sr-only"> Orçamento</span></span></li></ul></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="18 de dezembro, sexta-feira: 1 festa"><span class="day-number">18</span></a><ul><li style="--lane: 1"><span class="entry is-done is-continuing"><span class="entry-title">Feira de noivas</span><span class="sr-only"> Realizada</span></span></li></ul></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="19 de dezembro, sábado: 1 festa"><span class="day-number">19</span></a><ul><li style="--lane: 1"><span class="entry is-done is-continued is-continuing"><span class="entry-title">Feira de noivas</span><span class="sr-only"> Realizada</span></span></li></ul></td>
+                    </tr>
+                    <tr role="row" class="month-week">
+                        <td role="cell" class="month-day is-sunday"><a class="day-link" href="#dia" aria-label="20 de dezembro, domingo: 1 festa"><span class="day-number">20</span></a><ul><li style="--lane: 1"><span class="entry is-done is-continued"><span class="entry-title">Feira de noivas</span><span class="sr-only"> Realizada</span></span></li></ul></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="21 de dezembro, segunda-feira: livre"><span class="day-number">21</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="22 de dezembro, terça-feira: livre"><span class="day-number">22</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="23 de dezembro, quarta-feira: livre"><span class="day-number">23</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="24 de dezembro, quinta-feira: livre"><span class="day-number">24</span></a></td>
+                        <td role="cell" class="month-day is-today"><a class="day-link" href="#dia" aria-label="25 de dezembro, sexta-feira: 1 festa"><span class="day-number">25</span></a><ul><li style="--lane: 1"><span class="entry is-held is-continuing"><span class="entry-title">Encontro da família</span><span class="sr-only"> Pré-reserva</span></span></li></ul></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="26 de dezembro, sábado: 3 festas"><span class="day-number">26</span></a><ul><li style="--lane: 1"><span class="entry is-held is-continued is-continuing"><span class="entry-title">Encontro da família</span><span class="sr-only"> Pré-reserva</span></span></li><li style="--lane: 2"><span class="entry is-quote"><span class="entry-title">Casamento</span><span class="sr-only"> Orçamento</span></span></li><li style="--lane: 3"><span class="entry is-held is-continuing"><span class="entry-title">Aniversário de 15 anos</span><span class="sr-only"> Pré-reserva</span></span></li></ul></td>
+                    </tr>
+                    <tr role="row" class="month-week">
+                        <td role="cell" class="month-day is-sunday"><a class="day-link" href="#dia" aria-label="27 de dezembro, domingo: 2 festas"><span class="day-number">27</span></a><ul><li style="--lane: 1"><span class="entry is-held is-continued"><span class="entry-title">Encontro da família</span><span class="sr-only"> Pré-reserva</span></span></li><li style="--lane: 3"><span class="entry is-held is-continued"><span class="entry-title">Aniversário de 15 anos</span><span class="sr-only"> Pré-reserva</span></span></li></ul></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="28 de dezembro, segunda-feira: livre"><span class="day-number">28</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="29 de dezembro, terça-feira: livre"><span class="day-number">29</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="30 de dezembro, quarta-feira: livre"><span class="day-number">30</span></a></td>
+                        <td role="cell" class="month-day"><a class="day-link" href="#dia" aria-label="31 de dezembro, quinta-feira: 1 festa"><span class="day-number">31</span></a><ul><li style="--lane: 1"><span class="entry is-confirmed"><span class="entry-title">Jantar de fim de ano</span><span class="sr-only"> Confirmada</span></span></li></ul></td>
+                        <td role="cell" class="month-day is-outside"><span class="day-number">1</span><ul><li style="--lane: 1"><span class="entry is-quote"><span class="entry-title">Confraternização da empresa</span></span></li></ul></td>
+                        <td role="cell" class="month-day is-outside"><span class="day-number">2</span></td>
+                    </tr>
+                </tbody>
+            </table>
     </div>
+    <dl class="month-legend"><div><dt><span class="badge is-quote">Orçamento</span></dt><dd>não segura a data</dd></div><div><dt><span class="badge is-held">Pré-reserva</span></dt><dd>segura a data, sem contrato</dd></div><div><dt><span class="badge is-confirmed">Confirmada</span></dt><dd>contrato assinado</dd></div><div><dt><span class="badge is-done">Realizada</span></dt><dd>já aconteceu</dd></div></dl>
+</section>
+
+<div class="page page-right" id="guia" tabindex="-1">
+<div class="guide" id="dia">
+    <h1 class="page-title">O livro de reservas aberto</h1>
+    <div class="intro"><p>Quem aluga salão anota a data num livro de capa vermelha: a lápis enquanto é orçamento, a caneta quando reserva, com carimbo quando o contrato volta assinado. O sistema é esse livro. O mês fica na página esquerda, a ficha na direita, e as abas de índice na borda trocam o assunto da direita.</p></div>
+
+    <section id="livro">
+        <h2 class="section-title">Livro, páginas e abas</h2>
+        <p>Esta página usa as mesmas peças. A partir de 64rem as duas páginas têm a altura da janela e cada uma rola por dentro. Abaixo disso aparece uma por vez, e as abas viram etiquetas no alto. A única sombra é a lombada: 24 px para dentro de cada página. A aba ativa tem a cor da folha e cobre a capa para encostar nela.</p>
+        <pre><code>&lt;main class="book"&gt;
+  &lt;section class="page page-left"&gt;mês&lt;/section&gt;
+  &lt;div class="page page-right"&gt;ficha&lt;/div&gt;
+  &lt;x-book-index /&gt;
+&lt;/main&gt; &lt;!-- .opens-at-month: na tela estreita, abre no mês --&gt;</code></pre>
+    </section>
 
     <section>
         <h2 class="section-title">Nome e símbolo</h2>
         <p>Salão e dia: as duas perguntas de quem reserva. Na assinatura, "day" é a célula de hoje do calendário. No símbolo, o arco do "h" é a porta do salão, com o dia dentro. O nome é sempre em minúsculas. Dentro do produto e da página vai a assinatura; o símbolo fica para onde ela não cabe, como a aba do navegador.</p>
         <div class="row symbols" style="gap: 1.5rem">
             <span class="wordmark" style="font-size: 2.25rem">hall<b>day</b></span>
-            <span class="cover on-cover"><span class="wordmark">hall<b>day</b></span></span>
+            <span class="on-cover"><span class="wordmark">hall<b>day</b></span></span>
             <img src="../../public/favicon.svg" width="96" height="96" alt="Símbolo do hallday"><img src="../../public/favicon.svg" width="32" height="32" alt=""><img src="../../public/favicon.svg" width="16" height="16" alt="">
         </div>
         <pre><code>&lt;span class="wordmark"&gt;hall&lt;b&gt;day&lt;/b&gt;&lt;/span&gt;</code></pre>
     </section>
 
-    <section>
+    <section id="cores">
         <h2 class="section-title">Cores</h2>
         <p>Os valores vêm de <code>resources/css/tokens.css</code> e mudam com o tema. <code>node qa/contrast.mjs</code> confere o contraste AA dos pares usados.</p>
         <ul class="colors" id="colors"></ul>
@@ -87,7 +155,7 @@
         <pre><code>&lt;span class="folio" aria-hidden="true"&gt;12&lt;/span&gt; &lt;h1 class="page-title"&gt;Dezembro de 2026&lt;/h1&gt;</code></pre>
     </section>
 
-    <section>
+    <section id="situacao">
         <h2 class="section-title">Situação</h2>
         <p>A borda e o texto dizem a situação mesmo sem a cor. Tracejado é lápis e pode ser apagado, pontilhado é caneta e segura a data, traço cheio é carimbo.</p>
         <div class="row">
@@ -130,63 +198,70 @@
         <pre><code>&lt;div class="sheet"&gt;…&lt;/div&gt; &lt;p class="notice notice-danger" role="alert"&gt;…&lt;/p&gt; &lt;p class="blank"&gt;…&lt;/p&gt;</code></pre>
     </section>
 
-    <section>
-        <h2 class="section-title">Capa e orelhas</h2>
-        <p>O menu é a capa. A página aberta sai dela como uma orelha de papel.</p>
-        <div class="two">
-            <nav class="cover shelf" aria-label="Exemplo de menu"><a class="cover-link" href="#top">Hoje</a><a class="cover-link" href="#top" aria-current="page">Calendário</a><a class="cover-link" href="#top">Festas</a></nav>
-            <div class="tabs"><button class="tab" type="button" aria-current="true">Itens</button><button class="tab" type="button">Contrato</button><button class="tab" type="button">Parcelas</button></div>
-        </div>
-        <pre><code>&lt;a class="cover-link" aria-current="page"&gt;Calendário&lt;/a&gt; &lt;button class="tab" aria-current="true"&gt;Itens&lt;/button&gt;</code></pre>
+    <section id="mes">
+        <h2 class="section-title">Dia do mês</h2>
+        <p>O quadrado inteiro é o link do dia. Livre fica em branco, fora do mês tem fundo, hoje leva a fita marcadora e o dia aberto leva contorno de tinta. A festa que passa da meia-noite segue na mesma linha, com a borda aberta do lado em que continua. Cabem três por dia, e o resto vira "+2".</p>
+        <p>A largura da página decide o que cabe: só a marca até 24rem, a hora até 35rem, o título em duas linhas daí em diante, e hora com título a partir de 46rem. O Tab para num dia só e as setas andam pelos outros.</p>
+        <pre><code>&lt;td class="month-day is-today"&gt;&lt;a class="day-link"&gt;…&lt;/a&gt;&lt;ul&gt;&lt;li style="--lane: 1"&gt;&lt;x-day-mark :$entry /&gt;&lt;/li&gt;&lt;/ul&gt;&lt;/td&gt;</code></pre>
     </section>
 
-    <section>
-        <h2 class="section-title">Calendário</h2>
-        <p>A festa que passa da meia-noite segue na mesma linha: a borda abre do lado em que ela continua e o texto diz "continua". Com menos de 43rem a tabela vira uma lista por dia.</p>
-        <div class="month" id="turning" style="margin-top: 1.25rem" data-turn="next">
-            <div class="month-turn">
-                <table class="month-table" role="table">
-                    <thead role="rowgroup"><tr role="row"><th class="is-sunday" role="columnheader">Domingo</th><th role="columnheader">Segunda</th><th role="columnheader">Terça</th><th role="columnheader">Quarta</th><th role="columnheader">Quinta</th><th role="columnheader">Sexta</th><th role="columnheader">Sábado</th></tr></thead>
-                    <tbody role="rowgroup"><tr role="row" class="month-week" style="--lanes: 2">
-                        <td role="cell" class="month-day is-sunday"><span class="day-number">20</span></td>
-                        <td role="cell" class="month-day"><span class="day-number">21</span></td>
-                        <td role="cell" class="month-day is-today"><span class="day-number">22</span></td>
-                        <td role="cell" class="month-day"><span class="day-number">23</span></td>
-                        <td role="cell" class="month-day"><span class="day-number">24</span><ul><li style="--lane: 1"><a class="entry is-confirmed" href="#top"><span class="entry-time">19:30 às 23:30</span><span class="entry-title">Jantar</span>Confirmada</a></li></ul></td>
-                        <td role="cell" class="month-day"><span class="day-number">25</span><ul><li style="--lane: 1"><a class="entry is-held is-continuing" href="#top"><span class="entry-time">18:00 até dom 12:00</span><span class="entry-title">Encontro da família</span>Pré-reserva</a></li></ul></td>
-                        <td role="cell" class="month-day"><span class="day-number">26</span><ul><li style="--lane: 1"><a class="entry is-held is-continued is-continuing" href="#top"><span class="entry-time">continua o dia todo</span><span class="entry-title">Encontro da família</span>Pré-reserva</a></li><li style="--lane: 2"><a class="entry is-quote" href="#top"><span class="entry-time">18:00 às 23:00</span><span class="entry-title">Casamento</span>Orçamento</a></li></ul></td>
-                    </tr></tbody>
-                </table>
-                <ol class="month-list">
-                    <li class="month-free">20 e 21: sem festas</li>
-                    <li class="is-today"><h3><span class="day-number">22</span>hoje</h3><p>Nada marcado para hoje.</p></li>
-                    <li><h3><span class="day-number">25</span>sexta</h3><a class="entry is-held is-continuing" href="#top"><span class="entry-time">18:00 até dom 12:00</span><span class="entry-title">Encontro da família</span>Pré-reserva</a></li>
-                    <li><h3><span class="day-number">26</span>sábado</h3><a class="entry is-held is-continued is-continuing" href="#top"><span class="entry-time">continua o dia todo</span><span class="entry-title">Encontro da família</span>Pré-reserva</a></li>
-                </ol>
-            </div>
-        </div>
-        <pre><code>&lt;x-entry :entry="$entry" /&gt;</code></pre>
+    <section id="ficha">
+        <h2 class="section-title">Ficha</h2>
+        <p>O dia em 72 px, o carimbo e os fatos na pauta. As partes da ficha são escritas na linha, mais quietas que as abas do livro.</p>
+        <div class="row" style="justify-content: space-between"><span class="folio">12</span><span class="stamp is-done">Realizada</span></div>
+        <dl class="facts" style="margin-top: 1.25rem"><div><dt>Convidados</dt><dd>220</dd></div><div><dt>Total</dt><dd>R$ 22.278,00</dd></div><div><dt>Contrato</dt><dd>assinado</dd></div><div><dt>Parcelas</dt><dd>2 de 2 pagas</dd></div></dl>
+        <div class="tabs" style="margin-top: 1.25rem"><button class="tab" type="button" aria-current="true">Itens</button><button class="tab" type="button">Contrato</button><button class="tab" type="button">Parcelas</button></div>
+        <pre><code>&lt;span class="folio"&gt;12&lt;/span&gt; &lt;dl class="facts"&gt;…&lt;/dl&gt; &lt;div class="tabs"&gt;&lt;button class="tab" aria-current="true"&gt;Itens&lt;/button&gt;&lt;/div&gt;</code></pre>
     </section>
 
-    <section>
+    <section id="livro-caixa">
+        <h2 class="section-title">Livro-caixa</h2>
+        <p>A única tabela, em Financeiro e Clientes. Com menos de 34rem cada linha vira duas.</p>
+        <div style="container-type: inline-size; margin-top: 1.25rem"><table class="ledger" role="table">
+            <thead role="rowgroup"><tr role="row"><th role="columnheader">Vence em</th><th role="columnheader">Festa</th><th role="columnheader">Situação</th><th role="columnheader" class="is-amount">Valor</th></tr></thead>
+            <tbody role="rowgroup"><tr role="row"><td role="cell" class="is-date"><span class="day-number">25</span> jan 2027</td><td role="cell"><a class="ledger-link" href="#livro-caixa">Aniversário de 15 anos</a></td><td role="cell"><span class="badge is-held">Pré-reserva</span></td><td role="cell" class="is-amount">R$ 3.072,00</td></tr></tbody>
+        </table></div>
+        <pre><code>&lt;table class="ledger" role="table"&gt;…&lt;td class="is-amount"&gt;R$ 3.072,00&lt;/td&gt;&lt;/table&gt;</code></pre>
+    </section>
+
+    <section id="fechado">
+        <h2 class="section-title">Livro fechado</h2>
+        <p>Entrar, confirmar a senha e as páginas de erro: a capa, com a etiqueta colada.</p>
+        <div class="closed-book sample" style="margin: 1.25rem 0 0; width: 100%"><span class="wordmark">hall<b>day</b></span><div class="cover-label"><strong>Entrar</strong></div></div>
+        <pre><code>&lt;x-layout layout="guest"&gt;…&lt;/x-layout&gt;</code></pre>
+    </section>
+
+    <section id="movimento">
         <h2 class="section-title">Movimento</h2>
-        <p>Só dois gestos, os dois em 240 ms: o carimbo bate quando a situação muda e a folha vira quando o mês muda. Com movimento reduzido no sistema, nenhum dos dois se mexe.</p>
+        <p>Só dois gestos: o carimbo bate em 240 ms quando a situação muda, e a folha dobra na lombada em 280 ms quando o dia ou o mês muda. Com movimento reduzido, nenhum dos dois se mexe.</p>
         <div class="row" style="gap: 1.5rem">
             <span class="stamp is-confirmed" id="stamp">Confirmada</span>
             <button class="btn btn-outline" type="button" data-replay="stamp">Repetir carimbo</button>
-            <button class="btn btn-outline" type="button" data-replay="previous">Virar para trás</button>
-            <button class="btn btn-outline" type="button" data-replay="next">Virar para a frente</button>
+            <button class="btn btn-outline" type="button" data-replay="turning">Virar a folha do mês</button>
         </div>
         <pre><code>.stamp-in { animation: stamp var(--dur-2) var(--ease) both; }
-.month-turn { animation: turn var(--dur-2) var(--ease); } /* data-turn="next" ou "previous" no ancestral */</code></pre>
+.leaf { animation: turn var(--dur-turn) var(--ease-turn); } /* rotateY 0, 12deg, 0, presa na lombada */</code></pre>
     </section>
+</div>
+</div>
+
+<div class="book-index">
+    <nav aria-label="Peças">
+        <a class="index-tab" href="#livro" aria-current="true">Livro</a>
+        <a class="index-tab" href="#cores">Cores</a>
+        <a class="index-tab" href="#situacao">Situação</a>
+        <a class="index-tab" href="#mes">Mês</a>
+        <a class="index-tab" href="#ficha">Ficha</a>
+        <a class="index-tab" href="#movimento">Movimento</a>
+    </nav>
+</div>
 </main>
 
 <script>
     const colors = [
-        ['paper', 'papel, fundo da página'], ['surface', 'folha branca'], ['surface-2', 'dia de outro mês, orelha fechada'],
+        ['desk', 'mesa, atrás do livro'], ['paper', 'papel da página'], ['surface', 'folha branca'], ['surface-2', 'dia de outro mês, aba fechada'],
         ['ink', 'texto e linhas fortes'], ['ink-2', 'texto de apoio'], ['line', 'pauta'], ['line-strong', 'borda de campo'],
-        ['brand', 'vermelhão: ação principal, domingo, hoje'], ['cover', 'capa'], ['focus', 'foco do teclado'],
+        ['brand', 'vermelhão: ação principal, domingo, hoje'], ['cover', 'capa, 8 px em volta das folhas'], ['focus', 'foco do teclado'],
         ['quote-ink', 'orçamento'], ['held-ink', 'pré-reserva'], ['confirmed-ink', 'confirmada'], ['done-ink', 'realizada'], ['cancelled-ink', 'cancelada'], ['danger-ink', 'erro e atraso'],
     ];
     const root = document.documentElement;
@@ -207,15 +282,15 @@
 
     theme.addEventListener('click', () => paint(!root.classList.contains('dark')));
     document.querySelectorAll('[data-replay]').forEach((button) => button.addEventListener('click', () => {
-        if (button.dataset.replay === 'stamp') {
-            return replay(document.getElementById('stamp'), 'stamp-in');
-        }
-
-        const month = document.getElementById('turning');
-        month.dataset.turn = button.dataset.replay;
-        month.scrollIntoView({ block: 'center' });
-        replay(month.firstElementChild, 'month-turn');
+        const { replay: id } = button.dataset;
+        replay(document.getElementById(id), id === 'stamp' ? 'stamp-in' : 'leaf');
     }));
+
+    // A aba clicada fica ativa.
+    document.querySelector('.book-index').addEventListener('click', ({ target }) => {
+        document.querySelector('.index-tab[aria-current]').removeAttribute('aria-current');
+        target.closest('.index-tab').setAttribute('aria-current', 'true');
+    });
 
     paint(matchMedia('(prefers-color-scheme: dark)').matches);
 </script>
