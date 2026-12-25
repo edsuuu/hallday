@@ -1,17 +1,21 @@
-<div class="max-w-6xl">
+<div>
     <h1 class="page-title">Pacotes</h1>
     <p class="mt-1 text-sm text-ink-2">Mudar o preço não altera orçamentos já criados. Pacote desativado sai dos orçamentos novos.</p>
 
-    <div class="mt-6 grid items-start gap-6 xl:grid-cols-[20rem_minmax(0,1fr)]">
-        <form wire:submit="save" class="grid gap-4 sheet p-5">
-            <h2 class="section-title">{{ is_null($editingId) ? 'Novo pacote' : 'Editar pacote' }}</h2>
+    <div class="mt-6 grid grid-cols-1 gap-8">
+        <form wire:submit="save" class="grid gap-4 sheet p-5 @lg:grid-cols-2">
+            <h2 class="section-title @lg:col-span-2">{{ is_null($editingId) ? 'Novo pacote' : 'Editar pacote' }}</h2>
 
             <x-forms.input wire:model="name" id="package-name" label="Nome" required maxlength="120" />
             <x-money-input wire:model="price" label="Preço" required />
-            <x-forms.checkbox wire:model="perGuest" label="Preço por convidado" />
-            <x-forms.textarea wire:model="description" label="Descrição" rows="3" maxlength="2000" />
+            <div class="@lg:col-span-2">
+                <x-forms.checkbox wire:model="perGuest" label="Preço por convidado" />
+            </div>
+            <div class="@lg:col-span-2">
+                <x-forms.textarea wire:model="description" label="Descrição" rows="2" maxlength="2000" />
+            </div>
 
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap gap-2 @lg:col-span-2">
                 <x-forms.button type="submit" wire:loading.attr="disabled" wire:target="save">Salvar pacote</x-forms.button>
                 @if (! is_null($editingId))
                     <x-forms.button variant="ghost" wire:click="cancel">Cancelar edição</x-forms.button>

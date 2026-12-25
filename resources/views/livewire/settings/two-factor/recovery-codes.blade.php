@@ -14,7 +14,7 @@
     </div>
 
     <div class="px-6">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-col gap-3 @lg:flex-row @lg:items-center @lg:justify-between">
             <x-forms.button
                 x-show="! showRecoveryCodes"
                 variant="primary"

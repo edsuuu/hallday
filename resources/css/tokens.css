@@ -1,20 +1,20 @@
 :root {
     color-scheme: light;
 
+    --desk: #e6dac8;
     --paper: #faf6ef;
     --surface: #ffffff;
     --surface-2: #f1eadf;
     --ink: #211a1d;
     --ink-2: #5b5056;
     --line: #ddd2c2;
-    --line-strong: #8c7f73;
+    --line-strong: #84776b;
     --brand: #c8321f;
     --brand-strong: #a32817;
     --brand-ink: #ffffff;
     --cover: #a32817;
-    --cover-strong: #861d0f;
     --cover-ink: #fdf3e7;
-    --focus: #1d4ed8;
+    --focus: #c8321f;
 
     --quote-ink: #8a4b00;
     --quote-bg: #fcefd0;
@@ -35,17 +35,23 @@
     --radius-sheet: 2px;
     --radius-field: 4px;
 
-    --shadow: 0 1px 2px rgb(33 26 29 / 0.08), 0 8px 24px rgb(33 26 29 / 0.06);
+    /* A única sombra do livro: a lombada, 24 px para dentro de cada página. */
+    --spine: 24px;
+    --spine-ink: rgb(82 52 34 / 0.34);
+    /* Janela e aviso, que ficam por cima do livro. */
+    --shadow: 0 12px 32px rgb(33 26 29 / 0.28);
 
     --dur-1: 120ms;
     --dur-2: 240ms;
-    --dur-3: 480ms;
+    --dur-turn: 280ms;
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-turn: cubic-bezier(0.3, 0, 0.2, 1);
 }
 
 .dark {
     color-scheme: dark;
 
+    --desk: #0c090b;
     --paper: #171215;
     --surface: #211a1e;
     --surface-2: #2c2428;
@@ -56,10 +62,10 @@
     --brand: #ff7a5c;
     --brand-strong: #ff9a82;
     --brand-ink: #1b0f0b;
-    --cover: #45180f;
-    --cover-strong: #5c2216;
-    --cover-ink: #f6e2d5;
-    --focus: #8fb4ff;
+    --cover: #6b2416;
+    --cover-ink: #fdf3e7;
+    --focus: #ff7a5c;
+    --spine-ink: rgb(0 0 0 / 0.6);
 
     --quote-ink: #f6c566;
     --quote-bg: #3a2a0c;

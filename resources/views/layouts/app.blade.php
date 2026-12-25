@@ -24,42 +24,31 @@
 
         @livewireStyles
     </head>
-    <body class="min-h-screen bg-paper font-sans text-ink">
-        <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
+    <body class="min-h-screen font-sans text-ink">
+        <a href="#{{ $layout === 'book' && $opensAtMonth ? 'mes' : 'conteudo' }}" class="skip-link">Pular para o conteúdo</a>
 
-        @if ($layout === 'sidebar')
-            <div class="cover-gutter flex min-h-screen" x-data="{ sidebarOpen: false }">
-                <x-sidebar />
+        @if ($layout === 'book')
+            {{-- Abaixo de 64rem só uma página aparece: o mês em /calendario, a direita em todo o resto. --}}
+            <main @class(['book', 'opens-at-month' => $opensAtMonth])>
+                <section id="mes" tabindex="-1" aria-label="Calendário" class="page page-left">
+                    <livewire:calendar.month :$day :party-id="$partyId" :is-main="$opensAtMonth" />
+                </section>
 
-                <div class="flex min-w-0 flex-1 flex-col">
-                    <header class="cover flex items-center gap-2 px-2 py-2 lg:hidden print:hidden">
-                        <button
-                            type="button"
-                            x-on:click="sidebarOpen = true"
-                            x-bind:aria-expanded="sidebarOpen"
-                            aria-label="Abrir menu"
-                            class="flex size-11 cursor-pointer items-center justify-center rounded-sm hover:bg-(--cover-strong)"
-                        >
-                            <x-icon name="bars-2" />
-                        </button>
-
-                        <x-app-logo :href="route('today')" class="min-h-10" wire:navigate />
-                    </header>
-
-                    <main id="conteudo" tabindex="-1" class="flex-1 p-4 pb-20 outline-none md:p-8 md:pb-20">
-                        {{ $slot }}
-                    </main>
-                </div>
-            </div>
-        @else
-            {{-- A capa do livro, com a etiqueta colada no meio. --}}
-            <main id="conteudo" tabindex="-1" class="cover flex min-h-screen flex-col items-center justify-center gap-8 p-4 outline-none">
-                <x-app-logo href="/" class="text-4xl" />
-
-                <div class="cover-panel w-full max-w-sm p-1.5">
-                    <div class="border border-line-strong p-5 sm:p-7">
+                <div id="conteudo" tabindex="-1" class="page page-right">
+                    <div class="@container">
                         {{ $slot }}
                     </div>
+                </div>
+
+                <x-book-index />
+            </main>
+        @else
+            {{-- O livro fechado, com a etiqueta colada na capa. --}}
+            <main id="conteudo" tabindex="-1" class="closed-book">
+                <x-app-logo href="/" class="text-3xl" />
+
+                <div class="cover-label">
+                    {{ $slot }}
                 </div>
             </main>
         @endif

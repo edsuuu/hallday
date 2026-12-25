@@ -12,20 +12,45 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
  * @phpstan-type Entry array{id: int, title: string, space: string, status: PartyStatus, time: string, until: string, continued: bool, continues: bool, lane: int}
- * @phpstan-type Day array{date: string, number: int, weekday: string, inMonth: bool, isToday: bool, entries: list<Entry>}
+ * @phpstan-type MonthDay array{date: string, number: int, weekday: string, inMonth: bool, isToday: bool, isSelected: bool, isTabStop: bool, label: string, url: string, more: int, entries: list<Entry>}
  */
 final class Month extends Component
 {
+    private const int LANES = 3;
+
+    #[Locked]
+    public ?int $partyId = null;
+
+    #[Locked]
+    public bool $isMain = false;
+
+    #[Locked]
+    public string $day = '';
+
     #[Url(as: 'mes')]
     public string $month = '';
 
     #[Url(as: 'espaco')]
     public string $space = '';
+
+    /**
+     * O livro abre no mês do dia ou da festa que está na página direita.
+     */
+    public function mount(): void
+    {
+        $selected = $this->selectedDay();
+
+        if ($this->month === '' && ! is_null($selected) && ! $selected->isSameMonth(CarbonImmutable::today())) {
+            $this->month = $selected->format('Y-m');
+        }
+    }
 
     public function previousMonth(): void
     {
@@ -42,9 +67,11 @@ final class Month extends Component
         $this->month = '';
     }
 
+    #[On('party-updated')]
     public function render(): View
     {
         $firstDay = $this->firstDay();
+        $selected = $this->selectedDay();
         $from = $firstDay->startOfWeek(CarbonImmutable::SUNDAY);
         $to = $firstDay->endOfMonth()->endOfWeek(CarbonImmutable::SATURDAY)->addDay()->startOfDay();
 
@@ -63,18 +90,17 @@ final class Month extends Component
         $weeks = [];
 
         for ($week = $from; $week < $to; $week = $week->addWeek()) {
-            $weeks[$week->format('Y-m-d')] = $this->days($week, $firstDay, $parties);
+            $weeks[$week->format('Y-m-d')] = $this->days($week, $firstDay, $parties, $selected, $spaceId);
         }
 
         return view('livewire.calendar.month', [
             'title' => $firstDay->translatedFormat('F \d\e Y'),
-            'monthNumber' => $firstDay->format('m'),
             'previous' => $firstDay->subMonth()->translatedFormat('F'),
             'next' => $firstDay->addMonth()->translatedFormat('F'),
             'count' => $parties->filter(fn (Party $party): bool => $party->starts_at < $firstDay->addMonth() && $party->ends_at > $firstDay)->count(),
             'spaces' => $spaces,
             'spaceName' => is_null($spaceId) ? null : $spaces[$spaceId],
-            'weekdays' => ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'],
+            'weekdays' => ['Domingo' => 'dom', 'Segunda' => 'seg', 'Terça' => 'ter', 'Quarta' => 'qua', 'Quinta' => 'qui', 'Sexta' => 'sex', 'Sábado' => 'sáb'],
             'legend' => [
                 [PartyStatus::Quote, 'não segura a data'],
                 [PartyStatus::Held, 'segura a data, sem contrato'],
@@ -82,9 +108,18 @@ final class Month extends Component
                 [PartyStatus::Done, 'já aconteceu'],
             ],
             'weeks' => $weeks,
-            'lanes' => array_map(fn (array $days): int => max([1, ...array_column(array_merge(...array_column($days, 'entries')), 'lane')]), $weeks),
+            'maxLanes' => self::LANES,
             'agenda' => $this->agenda($weeks),
         ]);
+    }
+
+    private function selectedDay(): ?CarbonImmutable
+    {
+        if (! is_null($this->partyId)) {
+            return Party::query()->find($this->partyId)?->starts_at->startOfDay();
+        }
+
+        return $this->day === '' ? null : CarbonImmutable::parse($this->day);
     }
 
     private function firstDay(): CarbonImmutable
@@ -98,21 +133,35 @@ final class Month extends Component
 
     /**
      * @param  Collection<int, Party>  $parties
-     * @return list<Day>
+     * @return list<MonthDay>
      */
-    private function days(CarbonImmutable $week, CarbonImmutable $firstDay, Collection $parties): array
+    private function days(CarbonImmutable $week, CarbonImmutable $firstDay, Collection $parties, ?CarbonImmutable $selected, ?int $spaceId): array
     {
         $lanes = $this->lanes($week, $parties);
         $days = [];
 
+        // O Tab para uma vez só no mês: no dia aberto, em hoje ou no primeiro dia. As setas andam pelos outros.
+        $tabStop = collect([$selected, CarbonImmutable::today()])->first(fn (?CarbonImmutable $day): bool => $day?->isSameMonth($firstDay) === true) ?? $firstDay;
+
         for ($day = $week; $day < $week->addWeek(); $day = $day->addDay()) {
+            $entries = $this->entriesOn($day, $parties, $lanes);
+
             $days[] = [
                 'date' => $day->format('Y-m-d'),
                 'number' => $day->day,
                 'weekday' => Str::before($day->translatedFormat('l'), '-'),
                 'inMonth' => $day->month === $firstDay->month,
                 'isToday' => $day->isToday(),
-                'entries' => $this->entriesOn($day, $parties, $lanes),
+                'isSelected' => ! is_null($selected) && $day->isSameDay($selected),
+                'isTabStop' => $day->isSameDay($tabStop),
+                'label' => $day->translatedFormat('j \d\e F, l').', '.match (count($entries)) {
+                    0 => 'sem festas',
+                    1 => '1 festa',
+                    default => count($entries).' festas',
+                },
+                'url' => route('calendar', array_filter(['dia' => $day->format('Y-m-d'), 'espaco' => $spaceId])),
+                'more' => count(array_filter($entries, fn (array $entry): bool => $entry['lane'] > self::LANES)),
+                'entries' => $entries,
             ];
         }
 
@@ -198,8 +247,8 @@ final class Month extends Component
      * O mês em lista, para tela estreita: dias com festa e hoje, um a um; dias
      * livres seguidos viram uma linha só.
      *
-     * @param  array<string, list<Day>>  $weeks
-     * @return list<array{free: string, day: Day|null}>
+     * @param  array<string, list<MonthDay>>  $weeks
+     * @return list<array{free: string, day: MonthDay|null}>
      */
     private function agenda(array $weeks): array
     {

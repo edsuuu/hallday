@@ -1,22 +1,17 @@
-<div class="max-w-6xl">
+<div>
     <h1 class="page-title">Financeiro</h1>
 
-    <div role="group" aria-label="Escolher a lista de parcelas" class="mt-6 grid divide-y divide-line border-t-2 border-b border-t-ink border-b-line-strong sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+    <div role="group" aria-label="Escolher a lista de parcelas" class="ledger-heads mt-6">
         @foreach ($summary as $key => $item)
             <button
                 type="button"
                 wire:key="summary-{{ $key }}"
                 wire:click="show('{{ $key }}')"
                 aria-pressed="{{ $current === $key ? 'true' : 'false' }}"
-                @class([
-                    'cursor-pointer border-s-4 px-4 py-3 text-start hover:bg-surface-2',
-                    'border-s-brand bg-surface' => $current === $key,
-                    'border-s-transparent' => $current !== $key,
-                ])
             >
-                <span class="block text-sm font-medium">{{ $item['label'] }}</span>
-                <span class="block font-display text-2xl font-bold sm:max-xl:text-xl tabular-nums">{{ $item['total'] }}</span>
-                <span class="block text-sm text-ink-2 tabular-nums">{{ $item['count'] }}</span>
+                <span class="font-medium">{{ $item['label'] }}</span>
+                <strong>{{ $item['total'] }}</strong>
+                <span class="text-ink-2 tabular-nums">{{ $item['count'] }}</span>
             </button>
         @endforeach
     </div>
@@ -25,18 +20,22 @@
         @if ($rows === [])
             <p class="blank">{{ $emptyMessage }}</p>
         @else
-            <ul class="divide-y divide-line sheet">
-                @foreach ($rows as $row)
-                    <li wire:key="installment-{{ $row['id'] }}">
-                        <a href="{{ $row['url'] }}" wire:navigate class="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 p-4 row-link sm:grid-cols-[4.5rem_minmax(0,1fr)_auto]">
-                            <span class="text-center">
-                                <span class="sr-only">{{ $dateLabel }}</span>
-                                <span class="day-number block">{{ $row['day'] }}</span>
-                                <span class="block text-xs text-ink-2">{{ $row['month'] }}</span>
-                            </span>
-
-                            <span class="min-w-0 break-words">
-                                <strong class="block">{{ $row['title'] }}</strong>
+            <table class="ledger" role="table">
+                <caption class="sr-only">Parcelas: {{ $summary[$current]['label'] }}</caption>
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col" role="columnheader">{{ $dateLabel }}</th>
+                        <th scope="col" role="columnheader">Festa</th>
+                        <th scope="col" role="columnheader">Situação</th>
+                        <th scope="col" role="columnheader" class="is-amount">Valor</th>
+                    </tr>
+                </thead>
+                <tbody role="rowgroup">
+                    @foreach ($rows as $row)
+                        <tr role="row" wire:key="installment-{{ $row['id'] }}">
+                            <td role="cell" class="is-date"><span class="day-number">{{ $row['day'] }}</span> <span class="text-xs text-ink-2">{{ $row['month'] }}</span></td>
+                            <td role="cell">
+                                <a href="{{ $row['url'] }}" wire:navigate class="ledger-link">{{ $row['title'] }}</a>
                                 <span class="block text-sm text-ink-2">{{ $row['customer'] }}, parcela {{ $row['number'] }}</span>
                                 @if ($row['note'] !== '')
                                     <span @class([
@@ -45,16 +44,13 @@
                                         'text-confirmed' => $current === 'recebidas',
                                     ])>{{ $row['note'] }}</span>
                                 @endif
-                            </span>
-
-                            <span class="col-span-2 flex items-center justify-between gap-3 sm:col-span-1 sm:justify-end">
-                                <x-status-badge :status="$row['status']" />
-                                <span class="min-w-28 text-end text-lg font-semibold tabular-nums">{{ $row['amount'] }}</span>
-                            </span>
-                        </a>
-                    </li>
-                @endforeach
-            </ul>
+                            </td>
+                            <td role="cell"><x-status-badge :status="$row['status']" /></td>
+                            <td role="cell" class="is-amount">{{ $row['amount'] }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
         @endif
     </div>
 

@@ -1,15 +1,15 @@
-<div class="max-w-6xl">
+<div>
     <h1 class="page-title">Modelos de tarefa</h1>
     <p class="mt-1 text-sm text-ink-2">Ao confirmar uma festa, cada modelo ativo vira uma tarefa com prazo contado da data dela. Mudar o modelo não altera tarefas já criadas.</p>
 
-    <div class="mt-6 grid items-start gap-6 xl:grid-cols-[20rem_minmax(0,1fr)]">
-        <form wire:submit="save" class="grid gap-4 sheet p-5">
-            <h2 class="section-title">{{ is_null($editingId) ? 'Novo modelo' : 'Editar modelo' }}</h2>
+    <div class="mt-6 grid grid-cols-1 gap-8">
+        <form wire:submit="save" class="grid items-end gap-4 sheet p-5 @lg:grid-cols-[minmax(0,1fr)_10rem]">
+            <h2 class="section-title @lg:col-span-2">{{ is_null($editingId) ? 'Novo modelo' : 'Editar modelo' }}</h2>
 
             <x-forms.input wire:model="title" id="template-title" label="Tarefa" required maxlength="255" />
             <x-forms.input wire:model="daysBefore" label="Dias antes da festa" type="number" min="0" max="365" required />
 
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap gap-2 @lg:col-span-2">
                 <x-forms.button type="submit" wire:loading.attr="disabled" wire:target="save">Salvar modelo</x-forms.button>
                 @if (! is_null($editingId))
                     <x-forms.button variant="ghost" wire:click="cancel">Cancelar edição</x-forms.button>

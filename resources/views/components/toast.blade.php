@@ -18,7 +18,7 @@
     }"
     x-on:toast.window="push($event.detail)"
     role="status"
-    class="toasts pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-end gap-2 print:hidden"
+    class="toasts pointer-events-none fixed inset-x-4 bottom-4 lg:right-24 lg:bottom-12 z-50 flex flex-col items-end gap-2 print:hidden"
 >
     <template x-for="toast in toasts" :key="toast.id">
         <div

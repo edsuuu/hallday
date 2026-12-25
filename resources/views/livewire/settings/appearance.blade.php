@@ -7,7 +7,7 @@
         x-data="{ appearance: window.appearance.current }"
         role="group"
         aria-label="{{ __('Appearance') }}"
-        class="grid gap-2 sm:grid-cols-3"
+        class="grid gap-2 @lg:grid-cols-3"
     >
         <button
             type="button"

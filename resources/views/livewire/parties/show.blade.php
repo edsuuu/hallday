@@ -1,35 +1,35 @@
-<div class="max-w-6xl" wire:ignore.self data-status="{{ $party->status->value }}">
-    <header class="flex flex-wrap items-end justify-between gap-x-4 gap-y-4 lg:flex-nowrap lg:gap-x-8">
-        <div class="flex items-end gap-3 md:gap-4">
-            <span class="folio" aria-hidden="true">{{ $party->starts_at->format('d') }}</span>
-            <p class="text-sm leading-snug whitespace-nowrap" aria-hidden="true">
-                <strong class="block text-base">{{ $party->starts_at->translatedFormat('l') }}</strong>
-                {{ $party->starts_at->translatedFormat('F \d\e Y') }}
+<div wire:ignore.self data-status="{{ $party->status->value }}">
+    <header>
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="flex items-end gap-4" aria-hidden="true">
+                <span class="folio">{{ $party->starts_at->format('j') }}</span>
+                <p class="leading-snug">
+                    <strong class="block first-letter:uppercase">{{ $party->starts_at->translatedFormat('l') }}</strong>
+                    <span class="text-sm text-ink-2">{{ $party->starts_at->translatedFormat('F \d\e Y') }}</span>
+                </p>
+            </div>
+
+            <p class="px-2 py-1" wire:key="stamp-{{ $party->status->value }}">
+                <span class="sr-only">Situação:</span>
+                <x-stamp :status="$party->status" />
             </p>
         </div>
 
-        <div class="min-w-0 max-lg:order-last max-lg:w-full lg:grow">
-            <h1 class="page-title">{{ $party->title }}</h1>
-            <p class="mt-1.5 break-words text-ink-2">{{ $party->customer->name }}</p>
-        </div>
-
-        <p class="shrink-0 px-2 py-2 lg:self-center" wire:key="stamp-{{ $party->status->value }}">
-            <span class="sr-only">Situação:</span>
-            <x-stamp :status="$party->status" />
-        </p>
+        <h1 class="page-title mt-6">{{ $party->title }}</h1>
+        <p class="mt-1.5 break-words text-ink-2">{{ $party->customer->name }}</p>
     </header>
 
-    <dl class="mt-6 flex flex-wrap border-y-2 border-ink">
+    <dl class="facts mt-5">
         @foreach ($facts as $label => $value)
-            <div class="w-1/2 border-line py-3 pe-2 md:pe-6 max-md:first:w-full md:w-1/3 lg:w-auto lg:grow lg:not-first:border-s lg:not-first:ps-6">
-                <dt class="text-sm text-ink-2">{{ $label }}</dt>
-                <dd class="font-semibold break-words tabular-nums">{{ $value }}</dd>
+            <div @class(['is-wide' => $loop->first])>
+                <dt>{{ $label }}</dt>
+                <dd>{{ $value }}</dd>
             </div>
         @endforeach
         @if (! is_null($party->cancel_reason))
-            <div class="w-full border-t border-line py-3">
-                <dt class="text-sm text-ink-2">Motivo do cancelamento</dt>
-                <dd class="font-semibold break-words">{{ $party->cancel_reason }}</dd>
+            <div class="is-wide">
+                <dt>Motivo do cancelamento</dt>
+                <dd>{{ $party->cancel_reason }}</dd>
             </div>
         @endif
     </dl>

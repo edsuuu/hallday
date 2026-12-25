@@ -1,25 +1,27 @@
-<div class="max-w-6xl">
+<div>
     <h1 class="page-title">Usuários</h1>
     <p class="mt-1 text-sm text-ink-2">Quem saiu da equipe é desativado: perde o acesso na hora e continua no histórico. O sistema não envia e-mail, então passe a senha à pessoa.</p>
 
-    <div class="mt-6 grid items-start gap-6 xl:grid-cols-[20rem_minmax(0,1fr)]">
-        <form wire:submit="save" class="grid gap-4 sheet p-5">
-            <h2 class="section-title">{{ is_null($editingId) ? 'Novo usuário' : 'Editar usuário' }}</h2>
+    <div class="mt-6 grid grid-cols-1 gap-8">
+        <form wire:submit="save" class="grid gap-4 sheet p-5 @lg:grid-cols-2">
+            <h2 class="section-title @lg:col-span-2">{{ is_null($editingId) ? 'Novo usuário' : 'Editar usuário' }}</h2>
 
             <x-forms.input wire:model="name" id="user-name" label="Nome" required maxlength="255" />
             <x-forms.input wire:model="email" label="E-mail" type="email" required maxlength="255" autocomplete="off" />
-            <x-forms.select wire:model="role" label="Papel" :disabled="$editingSelf">
-                @foreach ($roles as $case)
-                    <option value="{{ $case->value }}">{{ $case->label() }}</option>
-                @endforeach
-            </x-forms.select>
+            <div class="@lg:col-span-2">
+                <x-forms.select wire:model="role" label="Papel" :disabled="$editingSelf">
+                    @foreach ($roles as $case)
+                        <option value="{{ $case->value }}">{{ $case->label() }}</option>
+                    @endforeach
+                </x-forms.select>
+            </div>
 
             @if (is_null($editingId))
                 <x-forms.input wire:model="password" label="Senha" type="password" viewable required autocomplete="new-password" />
                 <x-forms.input wire:model="password_confirmation" label="Repita a senha" type="password" viewable required autocomplete="new-password" />
             @endif
 
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap gap-2 @lg:col-span-2">
                 <x-forms.button type="submit" wire:loading.attr="disabled" wire:target="save">Salvar usuário</x-forms.button>
                 @if (! is_null($editingId))
                     <x-forms.button variant="ghost" wire:click="cancel">Cancelar edição</x-forms.button>
