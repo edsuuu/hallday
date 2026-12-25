@@ -17,7 +17,7 @@
                 @else
                     <ul class="divide-y divide-line">
                         @foreach ($rows as $index => $row)
-                            <li wire:key="row-{{ $index }}" class="grid grid-cols-[minmax(0,2fr)_minmax(9rem,3fr)] items-start gap-3 p-4 @3xl:grid-cols-[minmax(0,1fr)_6rem_10.5rem_auto_auto]">
+                            <li wire:key="row-{{ $index }}" class="grid grid-cols-[minmax(0,1fr)_minmax(9rem,2fr)] items-start gap-3 p-4 @3xl:grid-cols-[minmax(0,1fr)_6rem_10.5rem_auto_auto]">
                                 <div class="col-span-2 @3xl:col-span-1">
                                     <x-forms.input wire:model="rows.{{ $index }}.description" label="Descrição" maxlength="255" required />
                                 </div>
@@ -30,12 +30,14 @@
 
                                 <x-money-input wire:model="rows.{{ $index }}.unitPrice" label="Preço" required />
 
-                                <div class="self-start max-@3xl:self-center @3xl:pt-6">
-                                    <x-forms.checkbox wire:model.live="rows.{{ $index }}.perGuest" label="Por convidado" />
-                                </div>
+                                <div class="col-span-2 flex items-center justify-between gap-3 @3xl:contents">
+                                    <div class="@3xl:pt-6">
+                                        <x-forms.checkbox wire:model.live="rows.{{ $index }}.perGuest" label="Por convidado" />
+                                    </div>
 
-                                <div class="justify-self-end @3xl:pt-6">
-                                    <x-forms.button variant="ghost" wire:click="removeRow({{ $index }})" aria-label="Remover item {{ $index + 1 }}">Remover</x-forms.button>
+                                    <div class="justify-self-end @3xl:pt-6">
+                                        <x-forms.button variant="ghost" wire:click="removeRow({{ $index }})" aria-label="Remover item {{ $index + 1 }}">Remover</x-forms.button>
+                                    </div>
                                 </div>
                             </li>
                         @endforeach
