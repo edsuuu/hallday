@@ -30,6 +30,8 @@
         @if ($layout === 'book')
             {{-- Abaixo de 64rem só uma página aparece: o mês em /calendario, a direita em todo o resto. --}}
             <main @class(['book', 'opens-at-month' => $opensAtMonth])>
+                <x-book-index />
+
                 <section id="mes" tabindex="-1" aria-label="Calendário" class="page page-left">
                     <livewire:calendar.month :$day :party-id="$partyId" :is-main="$opensAtMonth" />
                 </section>
@@ -39,8 +41,6 @@
                         {{ $slot }}
                     </div>
                 </div>
-
-                <x-book-index />
             </main>
         @else
             {{-- O livro fechado, com a etiqueta colada na capa. --}}
