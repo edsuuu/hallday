@@ -3,12 +3,13 @@ const calendar = document.querySelector('[data-calendar]');
 
 if (calendar) {
     const days = [...calendar.querySelectorAll('.day-link')];
+    const free = calendar.querySelector('#dia-livre');
     const steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 
     const open = (link) => {
-        const sheet = calendar.querySelector(link.hash);
+        const sheet = calendar.querySelector(link.hash) ?? free;
 
-        if (link.hash === '#dia-livre') {
+        if (sheet === free) {
             sheet.querySelector('[data-free-number]').textContent = link.dataset.day;
         }
 
@@ -59,7 +60,23 @@ if (calendar) {
         answer.className = period ? 'is-danger' : 'is-free';
     }));
 
-    days.forEach((day) => (day.tabIndex = day.hasAttribute('aria-current') ? 0 : -1));
+    days.forEach((day) => {
+        day.tabIndex = day.hasAttribute('aria-current') ? 0 : -1;
+        // O dia livre também ganha endereço próprio, para abrir o dia certo em outra aba.
+        day.hash = `dia-${day.dataset.day}`;
+    });
+
+    // Endereço que já traz o dia: link copiado ou aberto em outra aba.
+    const openFromAddress = () => {
+        const link = days.find((day) => day.hash === location.hash);
+
+        if (link) {
+            open(link);
+        }
+    };
+
+    addEventListener('hashchange', openFromAddress);
+    openFromAddress();
 }
 
 // A aba do índice acompanha a página aberta.

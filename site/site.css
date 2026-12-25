@@ -257,15 +257,15 @@ a {
         flex: none;
         padding: 0.875rem 0;
         border: 1px solid var(--line-strong);
-        border-inline-start: 0;
+        border-left: 0;
         border-radius: 0 4px 4px 0;
         writing-mode: vertical-rl;
     }
 
-    /* A aba ativa é da mesma folha: cobre a capa e encosta na página. */
+    /* A aba ativa é da mesma folha: cobre a capa e encosta na página. Lados físicos, porque a escrita dela é vertical. */
     .index a[aria-current] {
         width: calc(2.75rem + 8px);
-        margin-inline-start: -8px;
+        margin-left: -8px;
         border-color: var(--cover);
         background: var(--paper);
         color: var(--ink);
@@ -571,12 +571,6 @@ ul {
     .month-day .entry.is-continued {
         padding-inline-start: 0.5rem;
     }
-}
-
-@container (width >= 35rem) {
-    .month-week {
-        min-height: 5rem;
-    }
 
     .month-day .entry-title {
         display: -webkit-box;
@@ -586,6 +580,12 @@ ul {
         font-weight: 600;
         hyphens: auto;
         line-height: 1.25;
+    }
+}
+
+@container (width >= 35rem) {
+    .month-week {
+        min-height: 5rem;
     }
 }
 
@@ -612,7 +612,39 @@ ul {
     color: var(--ink-2);
 }
 
-/* Dia, na página direita. Todas as fichas estão na página; uma fica aberta, e o link do dia abre outra. */
+/* Janela de notebook: o mês e a legenda cabem na primeira dobra. */
+@media (width >= 64rem) and (height < 57rem) {
+    .desk {
+        padding-top: 0.75rem;
+    }
+
+    .month-title {
+        margin-block: 0.75rem 0.5rem;
+    }
+
+    .month-week {
+        grid-template-rows: 1.875rem repeat(3, auto) minmax(0, 1fr);
+        min-height: 4rem;
+    }
+
+    .month-day .day-number {
+        padding-block: 0.25rem;
+    }
+
+    .month-day .entry {
+        padding-block: 0.125rem;
+    }
+
+    .month-day .entry-title {
+        line-height: 1.2;
+    }
+
+    .legend {
+        margin-top: 0.75rem;
+    }
+}
+
+/* Dia, na página direita. Todas as fichas estão na página; uma fica aberta, e o link do dia abre outra. Sem JavaScript, por `:target`. */
 
 .sheets {
     display: grid;
@@ -622,15 +654,16 @@ ul {
     display: none;
     grid-area: 1 / 1;
     min-width: 0;
+    scroll-margin-top: 5rem;
     outline: none;
 }
 
 .day.is-open,
-.day:target {
+html:not(.js) .day:target {
     display: block;
 }
 
-.sheets:has(:target) .is-open:not(:target) {
+html:not(.js) .sheets:has(:target) .is-open:not(:target) {
     display: none;
 }
 
@@ -643,14 +676,14 @@ ul {
 @media (width >= 64rem) {
     /* As fichas dividem o mesmo lugar: a página não muda de altura quando o dia muda. */
     .day,
-    .sheets:has(:target) .is-open:not(:target) {
+    html:not(.js) .sheets:has(:target) .is-open:not(:target) {
         display: flex;
         flex-direction: column;
         visibility: hidden;
     }
 
     .day.is-open,
-    .day:target {
+    html:not(.js) .day:target {
         display: flex;
         visibility: visible;
     }
@@ -1234,6 +1267,19 @@ footer :focus-visible {
 @keyframes turn {
     50% {
         transform: perspective(90rem) rotateY(12deg);
+    }
+}
+
+/* Dedo: alvo de 44 px de altura. */
+@media (pointer: coarse) {
+    .btn {
+        min-height: 2.75rem;
+    }
+
+    .links a {
+        display: flex;
+        min-height: 2.75rem;
+        align-items: center;
     }
 }
 
