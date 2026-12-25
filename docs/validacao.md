@@ -27,7 +27,7 @@ Validação final em 2026-12-23, das 04h52 às 05h10, por um QA que não escreve
 
 ```bash
 git clone <repositório> /private/tmp/hallday-qa && (cd /private/tmp/hallday-qa && composer setup)
-npm ci
+npm ci && npx playwright install chromium
 QA_APP=/private/tmp/hallday-qa node qa/roteiro.mjs   # apaga o banco do clone e regrava site/media/ e docs/evidencias/design/
 ```
 
@@ -140,7 +140,18 @@ Refeito em 2026-12-25, no macOS. Só a apresentação mudou: nenhuma rota, migra
 
 As telas foram olhadas em 320, 375, 768, 1024, 1440 e 1920 px. O que o olho achou e o teste não acusava: em 1440x900 a legenda do mês encostava na capa, o nome da festa que vem da véspera encostava no contorno do dia escolhido, e "Cancelar festa" sozinho ficava recuado.
 
-Não testado nesta rodada: o CI no Linux e a página publicada, porque nada foi enviado ao GitHub.
+Não testado nesta rodada: a página publicada, porque o desenho novo ainda não foi para a `main`.
+
+### Correções depois da revisão
+
+Em 2026-12-25: aba ativa encostada na folha, nome da festa no mês desde 1024 px e alvos de 44 px no toque. A suíte passou a medir também 1280 px, a sétima largura.
+
+| Conferência | Obtido |
+|---|---|
+| CI no Linux, commit `e6ffc65` ([execução](https://github.com/edsuuu/hallday/actions/runs/51819842049)) | `513 passed` no Playwright, nos três motores; `345 passed (7311 assertions)` no PHP; `88 pares passam em AA.`; `9 arquivos locais conferidos.` |
+| `node qa/roteiro.mjs` no Linux do GitHub, num clone novo ([execução](https://github.com/edsuuu/hallday/actions/runs/51823694354)) | `87 de 87 conferências passaram.` |
+
+As imagens anteriores eram de antes dessas correções. As de `site/media/` e de `evidencias/design/` foram regravadas nessa execução do roteiro, com o Chromium do Playwright, e olhadas uma a uma. As de 375 px saem de um contexto com toque, onde valem os 44 px. As folhas de 320 px vêm dos prints da suíte, da mesma execução. Só [antes e depois da disputa](evidencias/design/disputa-antes-depois-375.jpg) ficou como estava: é o registro de um defeito antigo.
 
 ## Além do roteiro
 

@@ -261,3 +261,5 @@ O dono pediu um desenho próprio para cada projeto. A página e o painel deixara
 - Com o dedo (`pointer: coarse`), botão, campo, link solto e olho da senha têm 44 px de altura. Com o mouse continuam em 40 px. O dia do mês em 320 px tem 41 px de largura, porque sete colunas não cabem com 44, e 60 px de altura.
 - Na página, `:target` só vale sem JavaScript. Com ele, o endereço do dia (`#dia-26`) abre a ficha ao carregar, e o dia livre também tem endereço próprio.
 - As abas vêm antes das páginas no HTML, para o Tab seguir a tela abaixo de 64rem. No computador elas continuam na borda direita e recebem o foco antes do mês, como na página.
+- O roteiro usa o Chromium do Playwright, o mesmo da suíte, e não mais o Chrome instalado. No Linux do GitHub o Chrome partia "Confraternização" sem hífen no quadrado do dia, e o Chromium, na mesma máquina, põe o hífen.
+- Os prints de 375 px são gravados com toque, para mostrar os alvos de 44 px. Os de 768 e 1440 px, com mouse.
