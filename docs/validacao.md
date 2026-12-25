@@ -6,6 +6,8 @@ Validação final em 2026-12-23, das 04h52 às 05h10, por um QA que não escreve
 
 **Atualização de 2026-12-23, 20h40:** telas e página testadas em seis larguras e três motores. Ver [Telas em todas as larguras](#telas-em-todas-as-larguras).
 
+**Atualização de 2026-12-25:** a página e o painel viraram o livro aberto, e tudo foi conferido de novo. Ver [O livro aberto](#o-livro-aberto).
+
 **Resultado: os 22 critérios passaram.** O B2 foi conferido por outra pessoa e está resolvido. O B1 também: a publicação parte de um histórico novo. Ver [Defeitos](#defeitos).
 
 ## Passos do README
@@ -44,7 +46,7 @@ Nesta rodada: `86 de 86 conferências passaram.`, saída 0. O roteiro foi rodado
 | 5 | Liberar, cancelar e remarcar | teste `RescheduleAndCancelTest`: 23 passed. Roteiro: liberar e cancelar zeram as ocupações; remarcar sobre outra festa mostra o conflito no diálogo e mantém o período antigo | passou |
 | 6 | Meia-noite, vários dias, virada de mês | teste `MidnightTest\|MonthTest`: 18 passed. Roteiro: 20:00 às 02:00 bloqueia a madrugada; sexta a domingo nos três dias; 31/01 a 01/02 em janeiro e fevereiro | passou |
 | 7 | Integridade depois de qualquer sequência | teste `RandomOperationsTest`: 1 passed (5972 assertions). `php artisan app:check-integrity` depois do roteiro: `Tudo certo em 44 festa(s).` | passou |
-| 8 | Visão mensal | teste `MonthTest`: 11 passed. Roteiro: situação em texto nas 16 entradas; borda tracejada no orçamento e pontilhada na pré-reserva; filtro e troca de mês; em 375 px vira lista sem rolagem lateral. Prints [calendário](../site/media/calendario.png) e [celular](../site/media/calendario-375.png) | passou |
+| 8 | Visão mensal | teste `MonthTest`: 11 passed. Roteiro: situação em texto nas 16 entradas; borda tracejada no orçamento e pontilhada na pré-reserva; filtro e troca de mês; em 375 px vira lista sem rolagem lateral. Prints [calendário](evidencias/design/calendario-1440-claro.jpg) e [celular](evidencias/design/calendario-375-claro.jpg) | passou |
 | 9 | Total do orçamento | teste `PartyTotalTest`: 4 passed. Pela tela: R$ 13.237,99 com 120 convidados, R$ 13.327,89 com 121; desconto maior que os itens recusado ao criar e ao editar | passou |
 | 10 | Preço congelado | teste `PriceSnapshotTest`: 1 passed. Pela tela: mudar o preço do pacote e o do espaço não mudou o total | passou |
 | 11 | Impressão do orçamento | Roteiro em modo de impressão: sem menus nem botões, com itens, total e validade. [Print](evidencias/design/papel-orcamento.jpg) | passou |
@@ -54,7 +56,7 @@ Nesta rodada: `86 de 86 conferências passaram.`, saída 0. O roteiro foi rodado
 | 15 | Contrato | teste `ContractTest`: 26 passed. Pela tela: texto com os dados reais, confirma a festa, assinado não oferece gerar de novo. [Impressão](evidencias/design/papel-contrato.jpg) | passou |
 | 16 | Tarefas | teste `TaskTest`: 17 passed. Pela tela: 4 tarefas na confirmação, concluir, adicionar e atribuir | passou |
 | 17 | Ciclo e histórico | teste `LifecycleTest`: 5 passed. Roteiro: orçamento a realizada, com autor e hora no histórico; clique duplo em Reservar grava uma vez (`quote_created,held`) | passou |
-| 18 | Painel Hoje | teste `TodayTest`: 6 passed. Pela tela: as cinco listas e link em cada item. [Print](../site/media/hoje.png) | passou |
+| 18 | Painel Hoje | teste `TodayTest`: 6 passed. Pela tela: as cinco listas e link em cada item. [Print](evidencias/design/hoje-1440-claro.jpg) | passou |
 | 19 | Acesso | teste `AccessTest\|UsersTest`: 33 passed. Pela tela: `/register` e `/forgot-password` 404; atendente recebe 403 nas cinco telas de configuração; desativado vai para `/login?desativado=1` no clique seguinte, inclusive na chamada do Livewire, e não entra de novo. [Print](evidencias/design/estado-desativado.jpg) | passou |
 | 20 | Teclado, contraste, movimento, temas | Roteiro: ciclo só com teclado, 223 paradas de foco, todas com contorno; quadros com animação: 24 normal, 0 com movimento reduzido; fundo escuro 21/255; 15 telas em 375 px sem rolagem lateral; console sem erro. `node qa/contrast.mjs`: `86 pares passam em AA.` | passou |
 | 21 | `composer ci:check` | Pint `passed`, Rector e PHPStan sem erro, `339 passed (7284 assertions)`, saída 0 | passou |
@@ -110,7 +112,7 @@ As correções de Minha conta, do calendário e do orçamento foram vistas repro
 
 O roteiro foi refeito num clone novo antes dessas três correções: `87 de 87 conferências passaram.` Os prints e o vídeo de `site/media/` e as telas de `evidencias/design/` são dessa rodada.
 
-Os prints foram olhados em 320, 375, 768 e 1440 px, nos dois temas. Em 320 px: [claro](evidencias/design/telas-320-claro.jpg) e [escuro](evidencias/design/telas-320-escuro.jpg).
+Os prints foram olhados em 320, 375, 768 e 1440 px, nos dois temas. Em 320 px, já no desenho do livro aberto: [claro](evidencias/design/telas-320-claro.jpg) e [escuro](evidencias/design/telas-320-escuro.jpg).
 
 **No GitHub, em 2026-12-24:**
 
@@ -122,6 +124,23 @@ Os prints foram olhados em 320, 375, 768 e 1440 px, nos dois temas. Em 320 px: [
 | Arquivos publicados comparados com `site/` | 28 de 28 iguais, byte a byte |
 
 A falha do login não se repetiu em 240 logins seguidos no WebKit do macOS nem nas três rodadas seguintes do CI. A causa não foi achada. O CI agora guarda o rastro do caso que falhar.
+
+## O livro aberto
+
+Refeito em 2026-12-25, no macOS. Só a apresentação mudou: nenhuma rota, migration, coluna ou regra.
+
+| Conferência | Obtido |
+|---|---|
+| `composer ci:check` | `345 passed (7311 assertions)`, saída 0. Os 5 testes a mais são da ficha do dia |
+| `node qa/roteiro.mjs` num clone novo | `87 de 87 conferências passaram.`, com 132 prints |
+| `npx playwright test --workers=1` | `504 passed`, 168 por motor: Chromium, Firefox e WebKit. Depois disso mudou só a grade dos itens do orçamento, e as telas de orçamento, itens e a página rodaram de novo nos três: `54 passed` |
+| Cópia temporária com Verdana no lugar da Instrument Sans, só no Chromium | `168 passed`. Antes da correção, 1 falha: o maior preço aceito não cabia em 320 px |
+| `node qa/contrast.mjs` | `88 pares passam em AA.` |
+| `node qa/check-site.mjs` | `9 arquivos locais conferidos.` |
+
+As telas foram olhadas em 320, 375, 768, 1024, 1440 e 1920 px. O que o olho achou e o teste não acusava: em 1440x900 a legenda do mês encostava na capa, o nome da festa que vem da véspera encostava no contorno do dia escolhido, e "Cancelar festa" sozinho ficava recuado.
+
+Não testado nesta rodada: o CI no Linux e a página publicada, porque nada foi enviado ao GitHub.
 
 ## Além do roteiro
 

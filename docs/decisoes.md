@@ -253,3 +253,5 @@ O dono pediu um desenho próprio para cada projeto. A página e o painel deixara
 - "Marcar outra festa aqui" mostra a recusa do produto, com as mesmas palavras. Em orçamento, diz que a data ainda está aberta.
 - Tocar num dia nunca rola a página, com uma exceção: no celular, se o alto da ficha ficou acima da tela, ela volta para o começo da ficha.
 - Os prints da página caíram de 18 para 4, um por tamanho e tema, todos da ficha do dia 26. O vídeo mostrava o painel antigo e saiu. `QA_VIDEO=1 node qa/roteiro.mjs` grava outro em `site/media/demo.mp4`.
+- A partir de 90rem a mesa em volta do livro tem 1rem em cima e embaixo, para o mês com três festas num dia e a legenda caberem em 1440x900.
+- A folga para letra larga foi medida com Verdana no lugar da Instrument Sans. Por isso o preço do item fica com dois terços da linha quando a página é estreita, e "Por convidado" e "Remover" ganharam uma linha própria. Substitui a medida de 9rem de 23/12.
