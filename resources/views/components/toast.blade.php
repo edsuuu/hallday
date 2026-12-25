@@ -32,7 +32,7 @@
         >
             <span class="min-w-0 py-2" x-text="toast.text"></span>
 
-            <button type="button" x-on:click="dismiss(toast.id)" aria-label="Fechar aviso" class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-sm">
+            <button type="button" x-on:click="dismiss(toast.id)" aria-label="Fechar aviso" class="flex size-10 pointer-coarse:size-11 shrink-0 cursor-pointer items-center justify-center rounded-sm">
                 <x-icon name="x-mark" class="size-4" />
             </button>
         </div>
