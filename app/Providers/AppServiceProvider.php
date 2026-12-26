@@ -25,6 +25,9 @@ final class AppServiceProvider extends ServiceProvider
         Gate::define('manage-settings', fn (User $user): bool => $user->isManager());
         Gate::define('cancel-confirmed', fn (User $user): bool => $user->isManager());
         Gate::define('undo-payment', fn (User $user): bool => $user->isManager());
+        // Hoje ainda vale. O dia vira no fuso do espaço, o de APP_TIMEZONE.
+        Gate::define('book-date', fn (User $user, CarbonImmutable $startsAt): bool => $user->isManager()
+            || $startsAt->greaterThanOrEqualTo(Date::today()));
     }
 
     /**

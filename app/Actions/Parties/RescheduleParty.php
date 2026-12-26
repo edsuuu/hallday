@@ -17,6 +17,7 @@ use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 final class RescheduleParty
@@ -50,6 +51,10 @@ final class RescheduleParty
 
                 if ($fresh->space_id === $spaceId && $fresh->starts_at->equalTo($startsAt) && $fresh->ends_at->equalTo($endsAt)) {
                     return $fresh;
+                }
+
+                if (Gate::forUser($actor)->denies('book-date', $startsAt)) {
+                    throw InvalidPeriod::alreadyPassed($startsAt);
                 }
 
                 $space = Space::query()->find($spaceId);

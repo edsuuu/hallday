@@ -14,6 +14,7 @@ use App\Models\User;
 use DateTimeInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 final class HoldParty
 {
@@ -32,6 +33,10 @@ final class HoldParty
 
                 if (! $fresh->status->canBecome(PartyStatus::Held)) {
                     throw InvalidTransition::between($fresh->status, PartyStatus::Held);
+                }
+
+                if (Gate::forUser($actor)->denies('book-date', $fresh->starts_at)) {
+                    throw InvalidPeriod::alreadyPassed($fresh->starts_at);
                 }
 
                 $this->occupy($fresh);
