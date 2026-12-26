@@ -47,6 +47,8 @@ php artisan db:seed --class=DemoSeeder
 
 Início e fim são sempre em hora cheia ou meia hora, e uma festa dura no máximo 72 horas.
 
+O atendente só marca de hoje em diante: orçar, reservar ou remarcar para um dia que já passou é recusado. Quem registra festa que já aconteceu é o gerente. O dia vira à meia-noite do fuso em `APP_TIMEZONE`.
+
 `php artisan app:check-integrity` confere se o que está gravado é coerente e sai com código 1 se não for.
 
 ## Cópia do banco
