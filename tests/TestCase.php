@@ -18,6 +18,9 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         $this->withoutVite();
+
+        // As festas dos testes são de 2027: com o relógio andando, elas virariam passado e seriam recusadas.
+        $this->travelTo('2026-12-22 10:00');
     }
 
     /**
