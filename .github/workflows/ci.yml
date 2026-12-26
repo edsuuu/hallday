@@ -41,3 +41,17 @@ jobs:
                   path: storage/framework/testing/playwright
                   if-no-files-found: ignore
                   retention-days: 7
+
+    # Job à parte: aviso novo de segurança não esconde o resultado dos testes.
+    audit:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.4'
+                  coverage: none
+
+            - run: composer audit --locked
