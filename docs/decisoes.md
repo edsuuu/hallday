@@ -274,3 +274,8 @@ A validação achou que dava para reservar e confirmar uma data passada, e o ped
 - Reservar também confere: um orçamento antigo não vira reserva depois que o dia passou. Confirmar não confere, porque a data já estava segurada e a assinatura pode chegar depois da festa.
 - É o quarto Gate, `book-date`, ao lado dos outros três. Nenhuma coluna, migration ou rota.
 - Os testes passaram a rodar com o relógio parado em 22/12/2026. As festas deles são de março de 2027, e sem isso a suíte quebraria sozinha quando essa data chegasse.
+
+## Avisos de segurança nas dependências (2026-12-26)
+
+- O `spomky-labs/pki-framework` foi para a 1.6.5, que já corrige o aviso, e não para a 1.7.0. Ele chega pelo Fortify, e o sistema não pede nada da versão nova.
+- O CI roda `composer audit --locked` num job à parte. Um aviso publicado hoje deixa o PR vermelho sem que o código tenha mudado, e separado ele não esconde o resultado dos testes.

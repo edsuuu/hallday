@@ -8,6 +8,8 @@ Booking system for party venues and caterers: calendar, quotes, contracts, insta
 
 The app is an open booking ledger: the month stays on the left page, and touching a day opens its sheet on the right one. Phones show one page at a time.
 
+Attendants can only book from today onwards: quoting, holding or rescheduling to a day that has already passed is refused. Recording a party that already happened is up to a manager. The day changes at midnight in the `APP_TIMEZONE` time zone.
+
 ![Project page: the ledger open on December 2026](docs/evidencias/design/pagina-topo-1440-claro.jpg)
 
 ## Install
