@@ -17,6 +17,8 @@ use Symfony\Component\Process\Process;
  * Os processos abrem o próprio arquivo de banco: a memória do teste não se divide.
  */
 beforeEach(function (): void {
+    // Os processos usam o relógio de verdade, e a data das festas sai dele.
+    $this->travelBack();
     $this->database = storage_path('framework/testing/disputa-'.bin2hex(random_bytes(6)).'.sqlite');
     touch($this->database);
     Config::set('database.connections.race', ['database' => $this->database] + Config::array('database.connections.sqlite'));
