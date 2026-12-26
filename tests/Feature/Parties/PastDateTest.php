@@ -16,6 +16,37 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Livewire\Livewire;
 
+function partyOn(string $day): Party
+{
+    return Party::factory()->create(['starts_at' => $day.' 14:00', 'ends_at' => $day.' 18:00']);
+}
+
+/**
+ * Os três caminhos que põem uma festa num dia.
+ */
+function bookOn(string $action, User $actor, string $day): Party
+{
+    return match ($action) {
+        'orçar' => resolve(CreateQuote::class)->handle($actor, [
+            'customer_id' => Customer::factory()->create()->id,
+            'space_id' => Space::factory()->create()->id,
+            'title' => 'Bodas de prata',
+            'starts_at' => $day.' 14:00',
+            'ends_at' => $day.' 18:00',
+            'guests' => 80,
+        ]),
+        'reservar' => resolve(HoldParty::class)->handle(partyOn($day), $actor, null),
+        'remarcar' => resolve(RescheduleParty::class)->handle(
+            $party = partyOn('2027-03-06'),
+            $actor,
+            $party->space_id,
+            CarbonImmutable::parse($day.' 14:00'),
+            CarbonImmutable::parse($day.' 18:00'),
+        ),
+        default => throw new LogicException($action),
+    };
+}
+
 /*
  * 26/12 01:30 em UTC ainda é 25/12 22:30 em São Paulo: quem contar o dia em UTC erra os dois lados.
  */
@@ -24,55 +55,36 @@ beforeEach(function (): void {
 
     $this->attendant = User::factory()->create();
     $this->manager = User::factory()->manager()->create();
-    $this->space = Space::factory()->create();
-    $this->party = fn (string $day): Party => Party::factory()->for($this->space)
-        ->create(['starts_at' => $day.' 14:00', 'ends_at' => $day.' 18:00']);
-    $this->quote = fn (User $actor, string $day): Party => resolve(CreateQuote::class)->handle($actor, [
-        'customer_id' => Customer::factory()->create()->id,
-        'space_id' => $this->space->id,
-        'title' => 'Bodas de prata',
-        'starts_at' => $day.' 14:00',
-        'ends_at' => $day.' 18:00',
-        'guests' => 80,
-    ]);
-    $this->hold = fn (User $actor, string $day): Party => resolve(HoldParty::class)->handle(($this->party)($day), $actor, null);
-    $this->reschedule = fn (User $actor, string $day): Party => resolve(RescheduleParty::class)->handle(
-        ($this->party)('2027-03-06'),
-        $actor,
-        $this->space->id,
-        CarbonImmutable::parse($day.' 14:00'),
-        CarbonImmutable::parse($day.' 18:00'),
-    );
 });
 
 test('atendente não orça, reserva nem remarca para um dia que já passou', function (string $action): void {
-    expect(fn (): Party => $this->{$action}->__invoke($this->attendant, '2026-12-24'))
+    expect(fn (): Party => bookOn($action, $this->attendant, '2026-12-24'))
         ->toThrow(InvalidPeriod::class, 'O dia 24/12/2026 já passou. Escolha de hoje em diante. Festa que já aconteceu, só o gerente registra.');
 
     $this->assertDatabaseCount('occupancies', 0);
     $this->assertDatabaseCount('party_logs', 0);
     expect(Party::query()->where('title', 'Bodas de prata')->exists())->toBeFalse()
         ->and(Party::query()->where('status', PartyStatus::Held)->exists())->toBeFalse();
-})->with(['quote', 'hold', 'reschedule']);
+})->with(['orçar', 'reservar', 'remarcar']);
 
 test('o dia vira à meia-noite do fuso do espaço, não à de UTC', function (string $action): void {
-    expect($this->{$action}->__invoke($this->attendant, '2026-12-25')->starts_at->format('Y-m-d H:i'))->toBe('2026-12-25 14:00');
+    expect(bookOn($action, $this->attendant, '2026-12-25')->starts_at->format('Y-m-d H:i'))->toBe('2026-12-25 14:00');
 
     $this->travelTo(CarbonImmutable::parse('2026-12-26 03:00', 'UTC'));
 
-    expect(fn (): Party => $this->{$action}->__invoke($this->attendant, '2026-12-25'))->toThrow(InvalidPeriod::class, 'O dia 25/12/2026 já passou.');
-})->with(['quote', 'hold', 'reschedule']);
+    expect(fn (): Party => bookOn($action, $this->attendant, '2026-12-25'))->toThrow(InvalidPeriod::class, 'O dia 25/12/2026 já passou.');
+})->with(['orçar', 'reservar', 'remarcar']);
 
 test('gerente registra festa que já aconteceu', function (string $action): void {
-    expect($this->{$action}->__invoke($this->manager, '2026-12-05')->starts_at->format('Y-m-d H:i'))->toBe('2026-12-05 14:00');
-})->with(['quote', 'hold', 'reschedule']);
+    expect(bookOn($action, $this->manager, '2026-12-05')->starts_at->format('Y-m-d H:i'))->toBe('2026-12-05 14:00');
+})->with(['orçar', 'reservar', 'remarcar']);
 
 test('a tela de orçamento avisa antes de enviar e não cria nada', function (): void {
     $this->actingAs($this->attendant);
 
     $screen = Livewire::test(Create::class)
         ->set('customerId', (string) Customer::factory()->create()->id)
-        ->set('spaceId', (string) $this->space->id)
+        ->set('spaceId', (string) Space::factory()->create()->id)
         ->set('title', 'Bodas de prata')
         ->set('startsOn', '2026-12-24')
         ->set('startsAt', '14:00')
@@ -80,26 +92,30 @@ test('a tela de orçamento avisa antes de enviar e não cria nada', function ():
         ->set('endsAt', '18:00')
         ->set('guests', '80');
 
-    $screen->assertSee('O dia 24/12/2026 já passou.')->assertDontSee('Livre neste horário');
-    $screen->call('save')->assertHasErrors('startsAt')->assertNoRedirect();
+    $screen->assertSee('O dia 24/12/2026 já passou.');
+    $screen->assertDontSee('Livre neste horário');
+    $screen->call('save');
+    $screen->assertHasErrors('startsAt');
+    $screen->assertNoRedirect();
 
     $this->assertDatabaseCount('parties', 0);
 });
 
 test('a ficha recusa reservar e remarcar para um dia que já passou', function (): void {
     $this->actingAs($this->attendant);
-    $past = ($this->party)('2026-12-24');
+    $past = partyOn('2026-12-24');
 
     Livewire::test(Show::class, ['partyId' => $past->id])
         ->call('hold')
         ->assertDispatched('toast', variant: 'danger', text: InvalidPeriod::alreadyPassed($past->starts_at)->getMessage());
 
-    Livewire::test(Show::class, ['partyId' => ($this->party)('2027-03-06')->id])
+    $screen = Livewire::test(Show::class, ['partyId' => partyOn('2027-03-06')->id])
         ->set('startsOn', '2026-12-24')
         ->set('endsOn', '2026-12-24')
-        ->call('reschedule')
-        ->assertHasErrors('period')
-        ->assertSee('O dia 24/12/2026 já passou.');
+        ->call('reschedule');
+
+    $screen->assertHasErrors('period');
+    $screen->assertSee('O dia 24/12/2026 já passou.');
 
     expect(Party::query()->where('status', PartyStatus::Held)->exists())->toBeFalse();
 });
