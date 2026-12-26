@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -206,8 +207,14 @@ final class Create extends Component
             return null;
         }
 
+        $startsAt = Date::parse($this->startsOn.' '.$this->startsAt);
+
+        if (Gate::denies('book-date', $startsAt)) {
+            return ['free' => false, 'message' => InvalidPeriod::alreadyPassed($startsAt)->getMessage()];
+        }
+
         try {
-            $conflict = $space->conflictingParty(Date::parse($this->startsOn.' '.$this->startsAt), Date::parse($this->endsOn.' '.$this->endsAt));
+            $conflict = $space->conflictingParty($startsAt, Date::parse($this->endsOn.' '.$this->endsAt));
         } catch (InvalidPeriod $invalidPeriod) {
             return ['free' => false, 'message' => $invalidPeriod->getMessage()];
         }

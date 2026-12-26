@@ -263,3 +263,14 @@ O dono pediu um desenho próprio para cada projeto. A página e o painel deixara
 - As abas vêm antes das páginas no HTML, para o Tab seguir a tela abaixo de 64rem. No computador elas continuam na borda direita e recebem o foco antes do mês, como na página.
 - O roteiro usa o Chromium do Playwright, o mesmo da suíte, e não mais o Chrome instalado. No Linux do GitHub o Chrome partia "Confraternização" sem hífen no quadrado do dia, e o Chromium, na mesma máquina, põe o hífen.
 - Os prints de 375 px são gravados com toque, para mostrar os alvos de 44 px. Os de 768 e 1440 px, com mouse.
+
+## Data que já passou (2026-12-26)
+
+A validação achou que dava para reservar e confirmar uma data passada, e o pedido foi barrar isso no pedido feito pelo cliente, sem tirar da gestão o registro de evento retroativo.
+
+- O cliente não tem acesso ao sistema: quem lança o pedido dele é a equipe. Por isso a regra ficou no papel. **Atendente** não orça, reserva nem remarca para um dia que já passou. **Gerente** pode, para registrar o que já aconteceu. Barrar os dois tiraria um uso que existe; barrar só na tela deixaria a action aberta.
+- Vale o dia, não a hora: festa de hoje que começou há pouco ainda entra. O dia vira à meia-noite de `APP_TIMEZONE`, que é o fuso de todos os espaços da instalação. Fuso por espaço pediria coluna nova, e uma instalação é um negócio só.
+- Conta o início. Festa que começou ontem e segue hoje é do gerente.
+- Reservar também confere: um orçamento antigo não vira reserva depois que o dia passou. Confirmar não confere, porque a data já estava segurada e a assinatura pode chegar depois da festa.
+- É o quarto Gate, `book-date`, ao lado dos outros três. Nenhuma coluna, migration ou rota.
+- Os testes passaram a rodar com o relógio parado em 22/12/2026. As festas deles são de março de 2027, e sem isso a suíte quebraria sozinha quando essa data chegasse.

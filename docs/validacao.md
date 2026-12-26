@@ -8,6 +8,8 @@ Validação final em 2026-12-23, das 04h52 às 05h10, por um QA que não escreve
 
 **Atualização de 2026-12-25:** a página e o painel viraram o livro aberto, e tudo foi conferido de novo. Ver [O livro aberto](#o-livro-aberto).
 
+**Atualização de 2026-12-26:** o atendente não reserva mais para um dia que já passou. Ver [Data que já passou](#data-que-já-passou).
+
 **Resultado: os 22 critérios passaram.** O B2 foi conferido por outra pessoa e está resolvido. O B1 também: a publicação parte de um histórico novo. Ver [Defeitos](#defeitos).
 
 ## Passos do README
@@ -164,6 +166,33 @@ As imagens anteriores eram de antes dessas correções. As de `site/media/` e de
 | Nome de usuário com 90 caracteres e palavra enorme | aparece inteiro no menu e na conta em 1440, 768 e 375 px, sem rolagem lateral |
 | Log do sistema depois de tudo | nenhum erro; só avisos de ação recusada |
 
+## Data que já passou
+
+O cliente não entra no sistema: a equipe lança o pedido dele. Por isso a regra ficou no papel de quem lança. As opções estão em [decisoes.md](decisoes.md), "Data que já passou".
+
+| Quem e o quê | Resultado |
+|---|---|
+| Atendente orça, reserva ou remarca para um dia passado | recusado: "O dia 24/12/2026 já passou. Escolha de hoje em diante. Festa que já aconteceu, só o gerente registra." |
+| Atendente, na virada do dia | vale a meia-noite de São Paulo, o fuso do espaço, e não a de UTC |
+| Gerente, nos mesmos três caminhos | registra |
+| Tela de orçamento e ficha da festa | mostram a recusa e não gravam nada; no orçamento, antes de enviar |
+
+Os casos estão em `tests/Feature/Parties/PastDateTest.php`. CI no commit `36a9b22` ([execução](https://github.com/edsuuu/hallday/actions/runs/51971355480)): PHPStan sem erro, `356 passed` na suíte e `513 passed` no Playwright, nos três motores.
+
+**Cada regra tirada faz um teste falhar.** Numa cópia, com `php artisan test --filter=PastDateTest` (11 testes):
+
+| O que foi tirado | Falharam |
+|---|---|
+| nada | 0 |
+| a recusa ao orçar | 3 |
+| a recusa ao reservar | 3 |
+| a recusa ao remarcar | 3 |
+| o aviso na tela de orçamento | 1 |
+| o fuso do espaço, trocado por UTC | 3 |
+| a exceção do gerente | 3 |
+
+**Não testado:** a mensagem nova olhada em print, no celular ou no computador; o roteiro `qa/roteiro.mjs` não foi repetido.
+
 ## Prova final
 
 ```text
@@ -191,7 +220,7 @@ contrast: saida=0                   86 pares passam em AA.
 
 ## Para o dono decidir
 
-- **Dá para reservar e confirmar uma data que já passou.** Em 23/12, o orçamento de 17/12 foi reservado e assinado. Nenhum critério proíbe, e serve para lançar o que já foi combinado. Se não for para aceitar, é regra nova.
+- **Data que já passou: resolvido em 26/12.** Em 23/12, o orçamento de 17/12 foi reservado e assinado. Agora o atendente é barrado e só o gerente registra o que já aconteceu. Ver [Data que já passou](#data-que-já-passou).
 - `git grep -nE '@(gmail|hotmail|outlook)\.'` não sai vazio: são 58 linhas de e-mails públicos dos autores dos pacotes no `composer.lock`. Exceção registrada.
 
 ## Não testado

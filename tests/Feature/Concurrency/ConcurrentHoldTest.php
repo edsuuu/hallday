@@ -17,6 +17,8 @@ use Symfony\Component\Process\Process;
  * Os processos abrem o próprio arquivo de banco: a memória do teste não se divide.
  */
 beforeEach(function (): void {
+    // Os processos usam o relógio de verdade, e a data das festas sai dele.
+    $this->travelBack();
     $this->database = storage_path('framework/testing/disputa-'.bin2hex(random_bytes(6)).'.sqlite');
     touch($this->database);
     Config::set('database.connections.race', ['database' => $this->database] + Config::array('database.connections.sqlite'));
@@ -70,7 +72,7 @@ test('20 processos sobrepostos: 1 reserva, 19 conflitos, nenhum outro erro', fun
     $parties = [];
 
     for ($index = 0; $index < 20; $index++) {
-        $startsAt = CarbonImmutable::parse('2027-03-06 18:00')->addMinutes(30 * ($index % 4));
+        $startsAt = CarbonImmutable::parse('tomorrow 18:00')->addMinutes(30 * ($index % 4));
         $parties[] = Party::factory()->for($space)->for($user, 'creator')->create(['starts_at' => $startsAt, 'ends_at' => $startsAt->addHours(6)]);
     }
 
@@ -91,7 +93,7 @@ test('20 processos em períodos separados: 20 reservas', function (): void {
     $parties = [];
 
     for ($index = 0; $index < 20; $index++) {
-        $startsAt = CarbonImmutable::parse('2027-03-06 00:00')->addHours(6 * $index);
+        $startsAt = CarbonImmutable::parse('tomorrow')->addHours(6 * $index);
         $parties[] = Party::factory()->for($space)->for($user, 'creator')->create(['starts_at' => $startsAt, 'ends_at' => $startsAt->addHours(6)]);
     }
 

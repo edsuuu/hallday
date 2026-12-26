@@ -46,7 +46,7 @@ Sai, com o motivo:
 
 | O que | Motivo |
 |---|---|
-| `spatie/laravel-permission` e a migration | dois papéis fixos cabem numa coluna e três Gates |
+| `spatie/laravel-permission` e a migration | dois papéis fixos cabem numa coluna e quatro Gates |
 | `owen-it/laravel-auditing` e a migration | o histórico da festa é função do produto e cabe numa tabela (`party_logs`) |
 | `opcodesio/log-viewer` | expõe log pela web sem necessidade |
 | `barryvdh/laravel-debugbar`, `laravel/sail` | sem uso |
@@ -216,6 +216,7 @@ quote, held, confirmed ──CancelParty──► cancelled
 - `CompleteParty` exige que a festa já tenha começado.
 - `CancelParty` apaga os slots, marca `cancelled_at` nas parcelas em aberto e mantém as pagas. Festa confirmada só o gerente cancela.
 - `RescheduleParty` vale para `quote` (só muda os campos) e `held` (troca os slots). Período e espaço só mudam por ela.
+- `CreateQuote`, `HoldParty` e `RescheduleParty` recusam com `InvalidPeriod` a festa que começa antes de hoje, no fuso de `APP_TIMEZONE`. A exceção é o gerente, pelo Gate `book-date`, para registrar o que já aconteceu.
 - Orçamento vencido (`quote_valid_until`) e pré-reserva vencida (`hold_until`) não são estado: são avisos calculados na consulta.
 
 Toda action que escreve relê a festa (e a parcela, quando é o caso) dentro da transação e confere a situação ali: as transições e também `UpdateQuote`, `GeneratePlan`, `UpdateInstallment`, `PayInstallment`, `UndoPayment` e `GenerateContract`. Clique duplo e aba velha caem em `InvalidTransition`, inclusive a aba que tenta gravar itens ou parcela depois da confirmação.
@@ -224,7 +225,7 @@ Toda action que escreve relê a festa (e a parcela, quando é o caso) dentro da 
 
 | Action | Festa em | Outras condições | Se falha |
 |---|---|---|---|
-| `CreateQuote` | (cria em `quote`) | período na grade; desconto até a soma dos itens | `InvalidPeriod`; erro de validação no campo do desconto |
+| `CreateQuote` | (cria em `quote`) | período na grade; início de hoje em diante, ou Gate `book-date` do gerente; desconto até a soma dos itens | `InvalidPeriod`; erro de validação no campo do desconto |
 | `UpdateQuote` | `quote`, `held` | só as chaves `title`, `guests`, `discount_cents`, `quote_valid_until`, `notes` e `items`; desconto até a soma dos itens | `InvalidTransition`; chave fora da lista é `InvalidArgumentException` e nada é gravado; erro de validação no desconto |
 | `GeneratePlan` | `quote`, `held` | pago até o total; sinal até o que falta | `InvalidTransition`; `PlanMismatch` |
 | `UpdateInstallment` | `quote`, `held` | parcela em aberto (sem `paid_at` e sem `cancelled_at`); valor maior que zero | `InvalidTransition` |
@@ -360,7 +361,7 @@ Ler o calendário: `Calendar\Month` busca as festas que tocam o intervalo visív
 - Usuário desativado não entra: `Fortify::authenticateUsing` confere e-mail, senha e `active`, e vale também para quem tem 2FA. O middleware `EnsureUserIsActive`, no grupo `web`, encerra a sessão de quem foi desativado na requisição seguinte, seja página ou chamada do Livewire, e manda para o login com aviso. Cobre também o cookie de "lembrar de mim".
 - Ninguém apaga usuário, nem o próprio. O gerente não desativa nem rebaixa a si mesmo, e o último gerente ativo não pode ser desativado nem rebaixado.
 - Senha: cada um troca a sua. A de outro usuário é definida pelo gerente na tela de usuários, digitada duas vezes e nunca mostrada depois. Gerente sem acesso: `php artisan app:create-manager` com o e-mail dele, depois de confirmar no terminal, redefine a senha, reativa e desliga o 2FA. Limite conhecido, no README: definir senha nova não encerra as sessões abertas daquele usuário; para tirar alguém do sistema, desativar. Caminho de melhoria: o middleware `AuthenticateSession` do Laravel.
-- Gates em `AppServiceProvider`: `manage-settings`, `cancel-confirmed`, `undo-payment`. Rotas de configuração com `can:manage-settings`; as actions conferem de novo.
+- Gates em `AppServiceProvider`: `manage-settings`, `cancel-confirmed`, `undo-payment`, `book-date`. Rotas de configuração com `can:manage-settings`; as actions conferem de novo.
 - Propriedade pública de Livewire é entrada não confiável: ids travados com `#[Locked]`, model recarregado e autorizado em cada ação, valor monetário sempre reprocessado por `Money::parse` no servidor.
 - `$fillable` explícito em todos os models.
 - Texto do usuário sai sempre escapado. O contrato é texto puro.

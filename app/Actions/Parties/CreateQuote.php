@@ -14,6 +14,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -35,6 +36,10 @@ final class CreateQuote
         $endsAt = $this->localTime($quote['ends_at']);
 
         SlotRange::slots($startsAt, $endsAt);
+
+        if (Gate::forUser($actor)->denies('book-date', $startsAt)) {
+            throw InvalidPeriod::alreadyPassed($startsAt);
+        }
 
         return DB::transaction(function () use ($actor, $quote, $startsAt, $endsAt): Party {
             $party = Party::query()->create([
